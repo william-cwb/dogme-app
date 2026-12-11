@@ -1,6 +1,31 @@
 /// Definição centralizada de rotas do Dogme App (padrão Compass App).
 abstract final class Routes {
   static const splash = '/splash';
-  static const home = '/';
   static const login = '/login';
+
+  // Rotas de Proprietário de Pet
+  static const home = '/';
+  static const pets = '/pets';
+  static const bookings = '/bookings';
+
+  // Rotas de Fornecedor / Prestador
+  static const providerDashboard = '/provider/dashboard';
+  static const providerSchedule = '/provider/schedule';
+  static const providerServices = '/provider/services';
+
+  // Rota compartilhada entre os dois modos
+  static const profile = '/profile';
+  static const profilePartners = '/profile/partners';
+
+  static bool isPetOwnerOnlyRoute(String location) {
+    return location == home ||
+        location == pets ||
+        location.startsWith('$pets/') ||
+        location == bookings ||
+        location.startsWith('$bookings/');
+  }
+
+  static bool isProviderOnlyRoute(String location) {
+    return location.startsWith('/provider');
+  }
 }

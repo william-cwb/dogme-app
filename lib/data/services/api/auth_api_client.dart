@@ -119,6 +119,101 @@ class AuthApiClient {
     }
   }
 
+  Future<Result<UserModel>> updateUserLanguage(
+    String token,
+    String lang,
+  ) async {
+    final client = _clientFactory();
+    try {
+      final uri = Uri.parse('$_baseUrl/user');
+      final httpRequest = await client.patchUrl(uri).timeout(ApiConfig.timeout);
+      _applyDefaultHeaders(httpRequest, token: token);
+      httpRequest.write(jsonEncode({'lang': lang}));
+
+      final response = await httpRequest.close().timeout(ApiConfig.timeout);
+      final body = await response.transform(utf8.decoder).join();
+      final decoded = _tryDecodeMap(body);
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        if (decoded == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        final userPayload = decoded['data'] is Map<String, dynamic>
+            ? decoded['data'] as Map<String, dynamic>
+            : decoded;
+        return Result.ok(UserModel.fromJson(userPayload));
+      }
+
+      return Result.error(_extractErrorMessage(decoded, response.statusCode));
+    } on Exception catch (e) {
+      return Result.error(e.toString());
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  Future<Result<List<TenantModel>>> fetchAccessibleTenants(String token) async {
+    final client = _clientFactory();
+    try {
+      final uri = Uri.parse('$_baseUrl/auth/tenants');
+      final httpRequest = await client.getUrl(uri).timeout(ApiConfig.timeout);
+      _applyDefaultHeaders(httpRequest, token: token);
+
+      final response = await httpRequest.close().timeout(ApiConfig.timeout);
+      final body = await response.transform(utf8.decoder).join();
+      final decoded = _tryDecodeMap(body);
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final rawList = decoded?['data'];
+        if (rawList is! List) {
+          return const Result.ok([]);
+        }
+        final tenants = rawList
+            .whereType<Map<String, dynamic>>()
+            .map(TenantModel.fromJson)
+            .toList();
+        return Result.ok(tenants);
+      }
+
+      return Result.error(_extractErrorMessage(decoded, response.statusCode));
+    } on Exception catch (e) {
+      return Result.error(e.toString());
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  Future<Result<TenantModel>> switchTenant(
+    String token,
+    String tenantId,
+  ) async {
+    final client = _clientFactory();
+    try {
+      final uri = Uri.parse('$_baseUrl/auth/tenant');
+      final httpRequest = await client.putUrl(uri).timeout(ApiConfig.timeout);
+      _applyDefaultHeaders(httpRequest, token: token);
+      httpRequest.write(jsonEncode({'tenant_id': tenantId}));
+
+      final response = await httpRequest.close().timeout(ApiConfig.timeout);
+      final body = await response.transform(utf8.decoder).join();
+      final decoded = _tryDecodeMap(body);
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final rawTenant = decoded?['tenant'];
+        if (rawTenant is! Map<String, dynamic>) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(TenantModel.fromJson(rawTenant));
+      }
+
+      return Result.error(_extractErrorMessage(decoded, response.statusCode));
+    } on Exception catch (e) {
+      return Result.error(e.toString());
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   void _applyDefaultHeaders(HttpClientRequest request, {String? token}) {
     request.headers.set(HttpHeaders.acceptHeader, 'application/json');
     request.headers.set(

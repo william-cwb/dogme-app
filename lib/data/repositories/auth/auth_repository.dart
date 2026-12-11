@@ -9,6 +9,7 @@ abstract class AuthRepository extends ChangeNotifier {
   bool get isInitialized;
   UserModel? get currentUser;
   TenantModel? get currentTenant;
+  List<TenantModel> get accessibleTenants => const [];
 
   Future<void> loadSession();
 
@@ -18,4 +19,16 @@ abstract class AuthRepository extends ChangeNotifier {
   });
 
   Future<Result<void>> logout();
+
+  Future<Result<void>> updateLanguage(String lang) async {
+    return const Result.ok(null);
+  }
+
+  Future<Result<List<TenantModel>>> loadAccessibleTenants() async {
+    return Result.ok(accessibleTenants);
+  }
+
+  Future<Result<void>> switchTenant(String tenantId) async {
+    return const Result.ok(null);
+  }
 }

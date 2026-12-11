@@ -155,14 +155,158 @@ class AppStrings {
   );
 
   String get activeBrandLabel => _t(
-    esMx: 'Marca activa',
-    ptBr: 'Marca ativa',
-    enUs: 'Active brand',
+    esMx: 'Socio activo',
+    ptBr: 'Parceiro ativo',
+    enUs: 'Active partner',
   );
 
   String get logoutButton => _t(
     esMx: 'Cerrar sesión',
     ptBr: 'Sair',
     enUs: 'Sign out',
+  );
+
+  // Modo de atuação (Proprietário de Pet vs Fornecedor)
+  String get roleModeSectionTitle => _t(
+    esMx: 'Modo de uso',
+    ptBr: 'Modo de uso',
+    enUs: 'App mode',
+  );
+
+  String get roleModeSectionSubtitle => _t(
+    esMx: 'Cambia entre propietario de mascota y proveedor cuando quieras.',
+    ptBr: 'Alterne entre proprietário de pet e fornecedor quando quiser.',
+    enUs: 'Switch between pet owner and service provider anytime.',
+  );
+
+  String get rolePetOwnerLabel => _t(
+    esMx: 'Propietario',
+    ptBr: 'Tutor de pet',
+    enUs: 'Pet owner',
+  );
+
+  String get roleProviderLabel => _t(
+    esMx: 'Proveedor',
+    ptBr: 'Fornecedor',
+    enUs: 'Provider',
+  );
+
+  String get roleSwitchTooltip => _t(
+    esMx: 'Cambiar modo de perfil',
+    ptBr: 'Trocar modo de perfil',
+    enUs: 'Switch profile mode',
+  );
+
+  // Abas — Proprietário de Pet
+  String get navExplore => _t(
+    esMx: 'Explorar',
+    ptBr: 'Explorar',
+    enUs: 'Explore',
+  );
+
+  String get navPets => _t(
+    esMx: 'Mascotas',
+    ptBr: 'Meus Pets',
+    enUs: 'My Pets',
+  );
+
+  String get navBookings => _t(
+    esMx: 'Citas',
+    ptBr: 'Reservas',
+    enUs: 'Bookings',
+  );
+
+  String get navProfile => _t(
+    esMx: 'Perfil',
+    ptBr: 'Perfil',
+    enUs: 'Profile',
+  );
+
+  // Abas — Fornecedor
+  String get navProviderDashboard => _t(
+    esMx: 'Panel',
+    ptBr: 'Painel',
+    enUs: 'Dashboard',
+  );
+
+  String get navProviderSchedule => _t(
+    esMx: 'Agenda',
+    ptBr: 'Agenda',
+    enUs: 'Schedule',
+  );
+
+  String get navProviderServices => _t(
+    esMx: 'Servicios',
+    ptBr: 'Serviços',
+    enUs: 'Services',
+  );
+
+  // Descrições das telas iniciais
+  String get petsScreenDescription => _t(
+    esMx: 'Administra el perfil, vacunas y documentos de tus mascotas.',
+    ptBr: 'Gerencie o perfil, vacinas e documentos dos seus pets.',
+    enUs: 'Manage your pets profiles, vaccines, and documents.',
+  );
+
+  String get bookingsScreenDescription => _t(
+    esMx: 'Consulta tus próximas citas y el historial de servicios.',
+    ptBr: 'Acompanhe seus próximos agendamentos e histórico de serviços.',
+    enUs: 'Track your upcoming bookings and service history.',
+  );
+
+  String get providerDashboardDescription => _t(
+    esMx: 'Resumen de solicitudes, calificaciones y rendimiento de tu negocio.',
+    ptBr: 'Resumo de solicitações, avaliações e desempenho do seu negócio.',
+    enUs: 'Overview of booking requests, ratings, and business metrics.',
+  );
+
+  String get providerScheduleDescription => _t(
+    esMx: 'Organiza tu disponibilidad y atiende tus citas confirmadas.',
+    ptBr: 'Organize sua disponibilidade e acompanhe seus atendimentos.',
+    enUs: 'Manage your availability and confirmed appointments.',
+  );
+
+  String get providerServicesDescription => _t(
+    esMx: 'Configura los servicios, precios y zonas de atención que ofreces.',
+    ptBr: 'Configure os serviços, preços e áreas de atendimento que você oferece.',
+    enUs: 'Configure the services, pricing, and coverage areas you offer.',
+  );
+
+  // Idioma no Perfil
+  String get languageSectionTitle => _t(
+    esMx: 'Idioma',
+    ptBr: 'Idioma',
+    enUs: 'Language',
+  );
+
+  String get languageSectionSubtitle => _t(
+    esMx: 'Elige el idioma de la aplicación y de las respuestas.',
+    ptBr: 'Escolha o idioma do aplicativo e das respostas.',
+    enUs: 'Choose the language for the app and responses.',
+  );
+
+  // Parceiro (Tenant) no Perfil
+  String get partnerSectionTitle => _t(
+    esMx: 'Socio',
+    ptBr: 'Parceiro',
+    enUs: 'Partner',
+  );
+
+  String get partnerSelectTitle => _t(
+    esMx: 'Seleccionar socio',
+    ptBr: 'Selecionar parceiro',
+    enUs: 'Select partner',
+  );
+
+  String get partnerSectionSubtitle => _t(
+    esMx: 'Elige el socio con el que deseas usar la aplicación.',
+    ptBr: 'Escolha o parceiro com o qual deseja usar o aplicativo.',
+    enUs: 'Choose the partner you want to use in the app.',
+  );
+
+  String get partnerEmpty => _t(
+    esMx: 'No hay socios disponibles.',
+    ptBr: 'Nenhum parceiro disponível.',
+    enUs: 'No partners available.',
   );
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/themes/colors.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/ui/role_mode_switcher_chip.dart';
 import '../view_models/home_viewmodel.dart';
 
 /// Tela inicial autenticada placeholder para fechar o fluxo Login -> Home -> Logout.
@@ -29,6 +30,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(tenant?.name ?? strings.appName),
         actions: [
+          const RoleModeSwitcherChip(),
           ListenableBuilder(
             listenable: viewModel.logout,
             builder: (context, _) {

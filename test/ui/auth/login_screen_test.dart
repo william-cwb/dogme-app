@@ -5,6 +5,8 @@ import 'package:dogme_app/data/services/api/model/auth_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/auth/login/view_models/login_viewmodel.dart';
 import 'package:dogme_app/ui/auth/login/widgets/login_screen.dart';
+import 'package:dogme_app/ui/core/localization/locale_controller.dart';
+import 'package:dogme_app/ui/core/role/user_role_mode_controller.dart';
 import 'package:dogme_app/ui/core/themes/colors.dart';
 import 'package:dogme_app/ui/core/themes/theme.dart';
 import 'package:dogme_app/ui/core/themes/theme_controller.dart';
@@ -186,11 +188,25 @@ void main() {
   ) async {
     final repo = FakeAuthRepository();
     final themeController = ThemeController();
+    final localeController = LocaleController(
+      readPreference: (_) async => '',
+      writePreference: (_, _) {},
+    );
+    final roleController = UserRoleModeController(
+      readPreference: (_) async => '',
+      writePreference: (_, _) {},
+    );
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider<ThemeController>.value(value: themeController),
+          ChangeNotifierProvider<LocaleController>.value(
+            value: localeController,
+          ),
+          ChangeNotifierProvider<UserRoleModeController>.value(
+            value: roleController,
+          ),
           ChangeNotifierProvider<AuthRepository>.value(value: repo),
         ],
         child: const DogmeApp(),

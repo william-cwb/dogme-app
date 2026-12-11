@@ -271,6 +271,57 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(Dimens.radiusMd),
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: dogmeColors.surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: colorScheme.primaryContainer,
+        elevation: 0,
+        height: 68,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return IconThemeData(color: colorScheme.primary, size: 24);
+          }
+          return IconThemeData(color: dogmeColors.inkMuted, size: 22);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return _textTheme.labelSmall?.copyWith(
+              color: colorScheme.primary,
+              fontWeight: FontWeight.w700,
+            );
+          }
+          return _textTheme.labelSmall?.copyWith(
+            color: dogmeColors.inkMuted,
+            fontWeight: FontWeight.w500,
+          );
+        }),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return colorScheme.primaryContainer;
+            }
+            return dogmeColors.surfaceCard;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return colorScheme.primary;
+            }
+            return colorScheme.onSurfaceVariant;
+          }),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: dogmeColors.lineSubtle),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Dimens.radiusMd),
+            ),
+          ),
+          textStyle: WidgetStatePropertyAll(_textTheme.labelLarge),
+        ),
+      ),
     );
   }
 }

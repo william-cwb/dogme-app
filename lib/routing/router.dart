@@ -5,44 +5,281 @@ import 'package:provider/provider.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../ui/auth/login/view_models/login_viewmodel.dart';
 import '../ui/auth/login/widgets/login_screen.dart';
+import '../ui/core/localization/app_strings.dart';
+import '../ui/core/localization/locale_controller.dart';
+import '../ui/core/role/user_role_mode_controller.dart';
+import '../ui/core/ui/app_navigation_shell.dart';
+import '../ui/core/ui/placeholder_section_screen.dart';
 import '../ui/home/view_models/home_viewmodel.dart';
 import '../ui/home/widgets/home_screen.dart';
+import '../ui/profile/view_models/profile_viewmodel.dart';
+import '../ui/profile/widgets/partner_selection_screen.dart';
+import '../ui/profile/widgets/profile_screen.dart';
 import 'routes.dart';
 
-/// Configuração principal do [GoRouter] reagindo ao estado do [AuthRepository].
-GoRouter router(AuthRepository authRepository) => GoRouter(
-  initialLocation: Routes.home,
-  refreshListenable: authRepository,
-  redirect: (context, state) => _redirect(authRepository, state),
-  routes: [
-    GoRoute(
-      path: Routes.splash,
-      builder: (context, state) => const _SplashScreen(),
-    ),
-    GoRoute(
-      path: Routes.login,
-      builder: (context, state) {
-        return LoginScreen(
-          viewModel: LoginViewModel(
-            authRepository: context.read<AuthRepository>(),
-          ),
-        );
-      },
-    ),
-    GoRoute(
-      path: Routes.home,
-      builder: (context, state) {
-        return HomeScreen(
-          viewModel: HomeViewModel(
-            authRepository: context.read<AuthRepository>(),
-          ),
-        );
-      },
-    ),
-  ],
-);
+/// Configuração principal do [GoRouter] reagindo ao [AuthRepository] e ao [UserRoleModeController].
+GoRouter router(
+  AuthRepository authRepository,
+  UserRoleModeController roleModeController,
+) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
+  final tabTracker = _TabTransitionTracker();
 
-String? _redirect(AuthRepository authRepository, GoRouterState state) {
+  CustomTransitionPage<void> buildTabPage({
+    required GoRouterState state,
+    required Widget child,
+  }) {
+    final targetIndex = _tabIndexFor(
+      state.matchedLocation,
+      roleModeController.mode,
+    );
+    final direction = tabTracker.computeDirection(targetIndex);
+
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      transitionDuration: const Duration(milliseconds: 240),
+      reverseTransitionDuration: const Duration(milliseconds: 240),
+      child: child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        if (direction == 0) {
+          return FadeTransition(
+            opacity: CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOut,
+            ),
+            child: child,
+          );
+        }
+
+        final curvedIn = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        final curvedOut = CurvedAnimation(
+          parent: secondaryAnimation,
+          curve: Curves.easeOutCubic,
+        );
+
+        final enterOffset = Tween<Offset>(
+          begin: Offset(direction, 0),
+          end: Offset.zero,
+        ).animate(curvedIn);
+
+        final exitOffset = Tween<Offset>(
+          begin: Offset.zero,
+          end: Offset(-tabTracker.lastDirection * 0.25, 0),
+        ).animate(curvedOut);
+
+        return SlideTransition(
+          position: exitOffset,
+          child: SlideTransition(
+            position: enterOffset,
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: Routes.home,
+    refreshListenable: Listenable.merge([authRepository, roleModeController]),
+    redirect: (context, state) => _redirect(
+      authRepository,
+      roleModeController,
+      state,
+    ),
+    routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) => const _SplashScreen(),
+      ),
+      GoRoute(
+        path: Routes.login,
+        builder: (context, state) {
+          return LoginScreen(
+            viewModel: LoginViewModel(
+              authRepository: context.read<AuthRepository>(),
+            ),
+          );
+        },
+      ),
+      ShellRoute(
+        builder: (context, state, child) {
+          return AppNavigationShell(
+            location: state.matchedLocation,
+            child: child,
+          );
+        },
+        routes: [
+          // Abas — Proprietário de Pet
+          GoRoute(
+            path: Routes.home,
+            pageBuilder: (context, state) {
+              return buildTabPage(
+                state: state,
+                child: HomeScreen(
+                  viewModel: HomeViewModel(
+                    authRepository: context.read<AuthRepository>(),
+                  ),
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.pets,
+            pageBuilder: (context, state) {
+              final strings = AppStrings.of(context);
+              return buildTabPage(
+                state: state,
+                child: PlaceholderSectionScreen(
+                  title: strings.navPets,
+                  description: strings.petsScreenDescription,
+                  icon: Icons.pets_rounded,
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.bookings,
+            pageBuilder: (context, state) {
+              final strings = AppStrings.of(context);
+              return buildTabPage(
+                state: state,
+                child: PlaceholderSectionScreen(
+                  title: strings.navBookings,
+                  description: strings.bookingsScreenDescription,
+                  icon: Icons.calendar_today_rounded,
+                ),
+              );
+            },
+          ),
+
+          // Abas — Fornecedor / Prestador
+          GoRoute(
+            path: Routes.providerDashboard,
+            pageBuilder: (context, state) {
+              final strings = AppStrings.of(context);
+              return buildTabPage(
+                state: state,
+                child: PlaceholderSectionScreen(
+                  title: strings.navProviderDashboard,
+                  description: strings.providerDashboardDescription,
+                  icon: Icons.dashboard_rounded,
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.providerSchedule,
+            pageBuilder: (context, state) {
+              final strings = AppStrings.of(context);
+              return buildTabPage(
+                state: state,
+                child: PlaceholderSectionScreen(
+                  title: strings.navProviderSchedule,
+                  description: strings.providerScheduleDescription,
+                  icon: Icons.event_note_rounded,
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.providerServices,
+            pageBuilder: (context, state) {
+              final strings = AppStrings.of(context);
+              return buildTabPage(
+                state: state,
+                child: PlaceholderSectionScreen(
+                  title: strings.navProviderServices,
+                  description: strings.providerServicesDescription,
+                  icon: Icons.work_rounded,
+                ),
+              );
+            },
+          ),
+
+          // Aba compartilhada — Perfil + Seletor de Modo, Parceiro e Idioma
+          GoRoute(
+            path: Routes.profile,
+            pageBuilder: (context, state) {
+              return buildTabPage(
+                state: state,
+                child: ProfileScreen(
+                  viewModel: ProfileViewModel(
+                    authRepository: context.read<AuthRepository>(),
+                    localeController: context.read<LocaleController>(),
+                  ),
+                ),
+              );
+            },
+            routes: [
+              GoRoute(
+                path: 'partners',
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) {
+                  return PartnerSelectionScreen(
+                    viewModel: ProfileViewModel(
+                      authRepository: context.read<AuthRepository>(),
+                      localeController: context.read<LocaleController>(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+int _tabIndexFor(String location, AppRoleMode mode) {
+  if (location == Routes.profile || location.startsWith('${Routes.profile}/')) {
+    return 3;
+  }
+
+  return switch (mode) {
+    AppRoleMode.petOwner => switch (location) {
+      Routes.home => 0,
+      Routes.pets => 1,
+      Routes.bookings => 2,
+      _ => 0,
+    },
+    AppRoleMode.provider => switch (location) {
+      Routes.providerDashboard => 0,
+      Routes.providerSchedule => 1,
+      Routes.providerServices => 2,
+      _ => 0,
+    },
+  };
+}
+
+class _TabTransitionTracker {
+  int? _lastIndex;
+  double lastDirection = 1.0;
+
+  /// Retorna `1.0` ao avançar (direita → esquerda), `-1.0` ao voltar (esquerda → direita),
+  /// ou `0.0` na primeira abertura / mesmo índice.
+  double computeDirection(int nextIndex) {
+    final previous = _lastIndex;
+    _lastIndex = nextIndex;
+
+    if (previous == null || previous == nextIndex) {
+      return 0.0;
+    }
+
+    lastDirection = nextIndex > previous ? 1.0 : -1.0;
+    return lastDirection;
+  }
+}
+
+String? _redirect(
+  AuthRepository authRepository,
+  UserRoleModeController roleModeController,
+  GoRouterState state,
+) {
   final location = state.matchedLocation;
 
   if (!authRepository.isInitialized) {
@@ -57,7 +294,19 @@ String? _redirect(AuthRepository authRepository, GoRouterState state) {
     return isGoingToLogin ? null : Routes.login;
   }
 
+  final defaultHome = roleModeController.isProvider
+      ? Routes.providerDashboard
+      : Routes.home;
+
   if (isGoingToLogin || isAtSplash) {
+    return defaultHome;
+  }
+
+  if (roleModeController.isProvider && Routes.isPetOwnerOnlyRoute(location)) {
+    return Routes.providerDashboard;
+  }
+
+  if (roleModeController.isPetOwner && Routes.isProviderOnlyRoute(location)) {
     return Routes.home;
   }
 

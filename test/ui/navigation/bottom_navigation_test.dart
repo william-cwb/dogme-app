@@ -1,0 +1,403 @@
+import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
+import 'package:dogme_app/data/services/api/model/auth_models.dart';
+import 'package:dogme_app/main.dart';
+import 'package:dogme_app/ui/core/localization/locale_controller.dart';
+import 'package:dogme_app/ui/core/role/user_role_mode_controller.dart';
+import 'package:dogme_app/ui/core/themes/theme.dart';
+import 'package:dogme_app/ui/core/themes/theme_controller.dart';
+import 'package:dogme_app/utils/result.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+class _AuthenticatedFakeAuthRepository extends AuthRepository {
+  _AuthenticatedFakeAuthRepository({
+    List<TenantModel>? tenants,
+  }) : _tenants = tenants ??
+            const [
+              TenantModel(
+                id: 't1',
+                code: 'dogme',
+                name: 'Dogme MX',
+                isMain: true,
+                colors: TenantColorOverrides(primary: Color(0xFFEA580C)),
+              ),
+              TenantModel(
+                id: 't2',
+                code: 'petclub',
+                name: 'PetClub Vet',
+                isMain: false,
+                colors: TenantColorOverrides(primary: Color(0xFF0D9488)),
+              ),
+            ] {
+    _currentTenant = _tenants.first;
+  }
+
+  final List<TenantModel> _tenants;
+  TenantModel? _currentTenant;
+  bool _authenticated = true;
+  String? updatedLang;
+
+  @override
+  bool get isAuthenticated => _authenticated;
+
+  @override
+  bool get isInitialized => true;
+
+  @override
+  UserModel? get currentUser => _authenticated
+      ? UserModel(
+          id: 'u1',
+          name: 'Ana Pet',
+          email: 'ana@dogme.pet',
+          lang: updatedLang ?? 'es_MX',
+        )
+      : null;
+
+  @override
+  TenantModel? get currentTenant => _authenticated ? _currentTenant : null;
+
+  @override
+  List<TenantModel> get accessibleTenants =>
+      _authenticated ? _tenants : const [];
+
+  @override
+  Future<void> loadSession() async {}
+
+  @override
+  Future<Result<void>> login({
+    required String email,
+    required String password,
+  }) async {
+    _authenticated = true;
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> logout() async {
+    _authenticated = false;
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> updateLanguage(String lang) async {
+    updatedLang = lang;
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<List<TenantModel>>> loadAccessibleTenants() async {
+    return Result.ok(_tenants);
+  }
+
+  @override
+  Future<Result<void>> switchTenant(String tenantId) async {
+    _currentTenant = _tenants.firstWhere((t) => t.id == tenantId);
+    notifyListeners();
+    return const Result.ok(null);
+  }
+}
+
+void main() {
+  testWidgets(
+    'menu inferior muda dinamicamente entre Proprietário de Pet e Fornecedor',
+    (tester) async {
+      String? persistedMode;
+      final roleController = UserRoleModeController(
+        readPreference: (_) async => persistedMode ?? '',
+        writePreference: (_, value) => persistedMode = value,
+      );
+      final localeController = LocaleController(
+        readPreference: (_) async => '',
+        writePreference: (_, _) {},
+      );
+      final themeController = ThemeController();
+      final authRepo = _AuthenticatedFakeAuthRepository();
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<ThemeController>.value(
+              value: themeController,
+            ),
+            ChangeNotifierProvider<LocaleController>.value(
+              value: localeController,
+            ),
+            ChangeNotifierProvider<UserRoleModeController>.value(
+              value: roleController,
+            ),
+            ChangeNotifierProvider<AuthRepository>.value(value: authRepo),
+          ],
+          child: const DogmeApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Modo inicial: Proprietário de Pet (sem chip no header)
+      expect(
+        find.byKey(const ValueKey('appbar_role_switcher')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('app_bottom_navigation_bar')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('nav_tab_explore')), findsOneWidget);
+      expect(find.byKey(const ValueKey('nav_tab_pets')), findsOneWidget);
+      expect(find.byKey(const ValueKey('nav_tab_bookings')), findsOneWidget);
+      expect(find.byKey(const ValueKey('nav_tab_profile')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('nav_tab_provider_dashboard')),
+        findsNothing,
+      );
+
+      // Navega para Perfil e troca para modo Fornecedor via SegmentedButton
+      await tester.tap(find.byKey(const ValueKey('nav_tab_profile')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('profile_role_mode_selector')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byIcon(Icons.storefront_rounded));
+      await tester.pumpAndSettle();
+
+      expect(roleController.isProvider, isTrue);
+      expect(persistedMode, 'provider');
+
+      // Menu inferior atualizado para Fornecedor (continuando na tela de Perfil)
+      expect(
+        find.byKey(const ValueKey('nav_tab_provider_dashboard')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('nav_tab_provider_schedule')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('nav_tab_provider_services')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('nav_tab_pets')), findsNothing);
+
+      // Navega para Serviços (rota exclusiva de Fornecedor -> chip visível no header)
+      await tester.tap(find.byKey(const ValueKey('nav_tab_provider_services')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('appbar_role_switcher')),
+        findsOneWidget,
+      );
+
+      // Alterna de volta para Proprietário via chip da AppBar -> redireciona para Home e oculta o chip
+      await tester.tap(find.byKey(const ValueKey('appbar_role_switcher')));
+      await tester.pumpAndSettle();
+
+      expect(roleController.isPetOwner, isTrue);
+      expect(persistedMode, 'pet_owner');
+      expect(
+        find.byKey(const ValueKey('appbar_role_switcher')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('nav_tab_explore')), findsOneWidget);
+      expect(find.textContaining('Ana Pet'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'animação entre abas entra pela direita ao avançar e pela esquerda ao voltar',
+    (tester) async {
+      final roleController = UserRoleModeController(
+        readPreference: (_) async => '',
+        writePreference: (_, _) {},
+      );
+      final localeController = LocaleController(
+        readPreference: (_) async => '',
+        writePreference: (_, _) {},
+      );
+      final themeController = ThemeController();
+      final authRepo = _AuthenticatedFakeAuthRepository();
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<ThemeController>.value(
+              value: themeController,
+            ),
+            ChangeNotifierProvider<LocaleController>.value(
+              value: localeController,
+            ),
+            ChangeNotifierProvider<UserRoleModeController>.value(
+              value: roleController,
+            ),
+            ChangeNotifierProvider<AuthRepository>.value(value: authRepo),
+          ],
+          child: const DogmeApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Avança da aba 0 (Explorar) para aba 1 (Meus Pets) -> entra pela direita (dx > 0)
+      await tester.tap(find.byKey(const ValueKey('nav_tab_pets')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+
+      final forwardSlide = tester.widgetList<SlideTransition>(
+        find.byType(SlideTransition),
+      );
+      expect(
+        forwardSlide.any((s) => s.position.value.dx > 0),
+        isTrue,
+      );
+
+      await tester.pumpAndSettle();
+
+      // Volta da aba 1 (Meus Pets) para aba 0 (Explorar) -> entra pela esquerda (dx < 0)
+      await tester.tap(find.byKey(const ValueKey('nav_tab_explore')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+
+      final backwardSlide = tester.widgetList<SlideTransition>(
+        find.byType(SlideTransition),
+      );
+      expect(
+        backwardSlide.any((s) => s.position.value.dx < 0),
+        isTrue,
+      );
+
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets('permite trocar o idioma no ProfileScreen e atualiza a UI', (
+    tester,
+  ) async {
+    String? persistedLocale;
+    final localeController = LocaleController(
+      readPreference: (_) async => persistedLocale ?? '',
+      writePreference: (_, value) => persistedLocale = value,
+    );
+    final roleController = UserRoleModeController(
+      readPreference: (_) async => '',
+      writePreference: (_, _) {},
+    );
+    final themeController = ThemeController();
+    final authRepo = _AuthenticatedFakeAuthRepository();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<ThemeController>.value(value: themeController),
+          ChangeNotifierProvider<LocaleController>.value(
+            value: localeController,
+          ),
+          ChangeNotifierProvider<UserRoleModeController>.value(
+            value: roleController,
+          ),
+          ChangeNotifierProvider<AuthRepository>.value(value: authRepo),
+        ],
+        child: const DogmeApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Abre a aba de Perfil (idioma inicial es_MX)
+    await tester.tap(find.byKey(const ValueKey('nav_tab_profile')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Español (MX)'), findsOneWidget);
+    expect(find.text('Cerrar sesión'), findsOneWidget);
+
+    // Troca para pt_BR
+    await tester.ensureVisible(find.text('PT'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('PT'));
+    await tester.pumpAndSettle();
+
+    expect(localeController.localeCode, 'pt_BR');
+    expect(persistedLocale, 'pt_BR');
+    expect(authRepo.updatedLang, 'pt_BR');
+    expect(find.text('Português (BR)'), findsOneWidget);
+    expect(find.text('Sair'), findsOneWidget);
+
+    // Troca para en_US
+    await tester.ensureVisible(find.text('EN'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('EN'));
+    await tester.pumpAndSettle();
+
+    expect(localeController.localeCode, 'en_US');
+    expect(persistedLocale, 'en_US');
+    expect(authRepo.updatedLang, 'en_US');
+    expect(find.text('English (US)'), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
+  });
+
+  testWidgets(
+    'navega para seleção de parceiro, aplica troca, atualiza o tema e retorna ao Perfil',
+    (tester) async {
+      final localeController = LocaleController(
+        initialLocale: AppLocale.ptBr,
+        readPreference: (_) async => '',
+        writePreference: (_, _) {},
+      );
+      final roleController = UserRoleModeController(
+        readPreference: (_) async => '',
+        writePreference: (_, _) {},
+      );
+      final themeController = ThemeController();
+      final authRepo = _AuthenticatedFakeAuthRepository();
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<ThemeController>.value(
+              value: themeController,
+            ),
+            ChangeNotifierProvider<LocaleController>.value(
+              value: localeController,
+            ),
+            ChangeNotifierProvider<UserRoleModeController>.value(
+              value: roleController,
+            ),
+            ChangeNotifierProvider<AuthRepository>.value(value: authRepo),
+          ],
+          child: const DogmeApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('nav_tab_profile')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Parceiro'), findsOneWidget);
+
+      final partnerTile = find.byKey(const ValueKey('profile_partner_tile'));
+      await tester.ensureVisible(partnerTile);
+      await tester.pumpAndSettle();
+      await tester.tap(partnerTile);
+      await tester.pumpAndSettle();
+
+      // Na página dedicada de seleção de parceiro
+      expect(find.text('Selecionar parceiro'), findsOneWidget);
+      expect(find.byKey(const ValueKey('partner_option_t1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('partner_option_t2')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('partner_option_t2')));
+      await tester.pumpAndSettle();
+
+      // Retornou automaticamente ao Perfil com o novo parceiro e tema aplicado
+      expect(find.byKey(const ValueKey('profile_partner_tile')), findsOneWidget);
+      expect(find.text('Selecionar parceiro'), findsNothing);
+      expect(authRepo.currentTenant?.id, 't2');
+      expect(
+        themeController.lightTheme.colorScheme.primary,
+        const Color(0xFF0D9488),
+      );
+    },
+  );
+}

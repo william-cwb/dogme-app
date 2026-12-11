@@ -5,6 +5,8 @@ import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
 import '../data/services/api/auth_api_client.dart';
 import '../data/services/secure_storage_service.dart';
+import '../ui/core/localization/locale_controller.dart';
+import '../ui/core/role/user_role_mode_controller.dart';
 import '../ui/core/themes/theme_controller.dart';
 
 /// Providers remotos no padrão de injeção de dependências do Flutter Compass App.
@@ -13,8 +15,19 @@ List<SingleChildWidget> get providersRemote {
     ChangeNotifierProvider<ThemeController>(
       create: (_) => ThemeController(),
     ),
+    ChangeNotifierProvider<LocaleController>(
+      create: (_) => LocaleController(),
+    ),
+    ChangeNotifierProvider<UserRoleModeController>(
+      create: (_) => UserRoleModeController(),
+    ),
     Provider<AuthApiClient>(
-      create: (_) => AuthApiClient(),
+      create: (context) {
+        final localeController = context.read<LocaleController>();
+        return AuthApiClient(
+          localeProvider: () => localeController.localeCode,
+        );
+      },
     ),
     Provider<SecureStorageService>(
       create: (_) => SecureStorageService(),
