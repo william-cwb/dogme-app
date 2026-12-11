@@ -11,7 +11,7 @@ import '../../core/themes/colors.dart';
 import '../../core/themes/dimens.dart';
 import '../view_models/profile_viewmodel.dart';
 
-/// Página dedicada para selecionar o parceiro (tenant) ativo e retornar à tela anterior.
+/// Página dedicada para selecionar um parceiro existente ou entrar em um novo por código.
 class PartnerSelectionScreen extends StatefulWidget {
   const PartnerSelectionScreen({
     super.key,
@@ -25,6 +25,9 @@ class PartnerSelectionScreen extends StatefulWidget {
 }
 
 class _PartnerSelectionScreenState extends State<PartnerSelectionScreen> {
+  final _joinFormKey = GlobalKey<FormState>();
+  final _codeController = TextEditingController();
+
   String? _selectingTenantId;
 
   @override
@@ -33,12 +36,18 @@ class _PartnerSelectionScreenState extends State<PartnerSelectionScreen> {
     Future<void>.microtask(widget.viewModel.loadTenants.execute);
   }
 
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
+  }
+
   Future<void> _handleSelect(
     TenantModel partner,
     String? activeTenantId,
   ) async {
     final command = widget.viewModel.switchTenant;
-    if (command.running) return;
+    if (command.running || widget.viewModel.joinTenant.running) return;
     if (partner.id == activeTenantId) {
       _returnToPrevious();
       return;
@@ -61,6 +70,24 @@ class _PartnerSelectionScreenState extends State<PartnerSelectionScreen> {
     setState(() {
       _selectingTenantId = null;
     });
+  }
+
+  Future<void> _handleJoinByCode() async {
+    final form = _joinFormKey.currentState;
+    if (form == null || !form.validate()) return;
+
+    final command = widget.viewModel.joinTenant;
+    if (command.running || widget.viewModel.switchTenant.running) return;
+
+    FocusScope.of(context).unfocus();
+    await command.execute(_codeController.text.trim());
+    if (!mounted) return;
+
+    if (command.completed) {
+      command.clearResult();
+      _codeController.clear();
+      _returnToPrevious();
+    }
   }
 
   void _returnToPrevious() {
@@ -92,16 +119,25 @@ class _PartnerSelectionScreenState extends State<PartnerSelectionScreen> {
           listenable: Listenable.merge([
             widget.viewModel.loadTenants,
             widget.viewModel.switchTenant,
+            widget.viewModel.joinTenant,
           ]),
           builder: (context, _) {
             final isLoading = widget.viewModel.loadTenants.running;
             final isSwitching = widget.viewModel.switchTenant.running;
-            final errorMessage = switch (widget.viewModel.switchTenant.result) {
+            final isJoining = widget.viewModel.joinTenant.running;
+            final isBusy = isSwitching || isJoining;
+
+            final listError = switch (widget.viewModel.switchTenant.result) {
               Error(:final error) => error,
               _ => switch (widget.viewModel.loadTenants.result) {
                 Error(:final error) => error,
                 _ => null,
               },
+            };
+
+            final joinError = switch (widget.viewModel.joinTenant.result) {
+              Error(:final error) => error,
+              _ => null,
             };
 
             final options = tenants.isNotEmpty
@@ -129,23 +165,8 @@ class _PartnerSelectionScreenState extends State<PartnerSelectionScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      if (errorMessage != null && errorMessage.isNotEmpty) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.errorContainer,
-                            borderRadius: BorderRadius.circular(Dimens.radiusMd),
-                          ),
-                          child: Text(
-                            errorMessage,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onErrorContainer,
-                            ),
-                          ),
-                        ),
+                      if (listError != null && listError.isNotEmpty) ...[
+                        _ErrorBox(message: listError),
                         const SizedBox(height: 16),
                       ],
                       if (options.isEmpty)
@@ -174,7 +195,7 @@ class _PartnerSelectionScreenState extends State<PartnerSelectionScreen> {
                                   isSelecting:
                                       isSwitching &&
                                       _selectingTenantId == options[i].id,
-                                  enabled: !isSwitching,
+                                  enabled: !isBusy,
                                   onTap: () => _handleSelect(
                                     options[i],
                                     activeTenant?.id,
@@ -184,12 +205,128 @@ class _PartnerSelectionScreenState extends State<PartnerSelectionScreen> {
                             ],
                           ),
                         ),
+                      const SizedBox(height: 20),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Form(
+                            key: _joinFormKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  strings.partnerJoinTitle,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  strings.partnerJoinSubtitle,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: dogmeColors.inkMuted,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                if (joinError != null &&
+                                    joinError.isNotEmpty) ...[
+                                  _ErrorBox(
+                                    key: const ValueKey(
+                                      'partner_join_error_banner',
+                                    ),
+                                    message: joinError,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                                TextFormField(
+                                  key: const ValueKey('partner_code_field'),
+                                  controller: _codeController,
+                                  enabled: !isBusy,
+                                  textInputAction: TextInputAction.done,
+                                  textCapitalization:
+                                      TextCapitalization.characters,
+                                  onChanged: (_) {
+                                    if (widget.viewModel.joinTenant.error) {
+                                      widget.viewModel.joinTenant.clearResult();
+                                    }
+                                  },
+                                  onFieldSubmitted: (_) => _handleJoinByCode(),
+                                  decoration: InputDecoration(
+                                    labelText: strings.partnerCodeLabel,
+                                    hintText: strings.partnerCodeHint,
+                                    prefixIcon: const Icon(
+                                      Icons.key_outlined,
+                                    ),
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return strings.partnerCodeRequired;
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 14),
+                                FilledButton(
+                                  key: const ValueKey('partner_join_button'),
+                                  onPressed: isBusy ? null : _handleJoinByCode,
+                                  child: isJoining
+                                      ? Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.2,
+                                                color: colorScheme.onPrimary,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Text(strings.partnerJoiningButton),
+                                          ],
+                                        )
+                                      : Text(strings.partnerJoinButton),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorBox extends StatelessWidget {
+  const _ErrorBox({
+    super.key,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(Dimens.radiusMd),
+      ),
+      child: Text(
+        message,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: colorScheme.onErrorContainer,
         ),
       ),
     );

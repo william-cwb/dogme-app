@@ -37,6 +37,7 @@ class _AuthenticatedFakeAuthRepository extends AuthRepository {
   TenantModel? _currentTenant;
   bool _authenticated = true;
   String? updatedLang;
+  String? lastJoinedCode;
 
   @override
   bool get isAuthenticated => _authenticated;
@@ -96,6 +97,24 @@ class _AuthenticatedFakeAuthRepository extends AuthRepository {
   @override
   Future<Result<void>> switchTenant(String tenantId) async {
     _currentTenant = _tenants.firstWhere((t) => t.id == tenantId);
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> joinTenantByCode(String code) async {
+    lastJoinedCode = code;
+    if (code.toUpperCase() != 'NEW999') {
+      return const Result.error('Parceiro não encontrado.');
+    }
+    const joined = TenantModel(
+      id: 't3',
+      code: 'NEW999',
+      name: 'Clínica Vida Pet',
+      isMain: false,
+      colors: TenantColorOverrides(primary: Color(0xFF10B981)),
+    );
+    _currentTenant = joined;
     notifyListeners();
     return const Result.ok(null);
   }
@@ -397,6 +416,82 @@ void main() {
       expect(
         themeController.lightTheme.colorScheme.primary,
         const Color(0xFF0D9488),
+      );
+    },
+  );
+
+  testWidgets(
+    'permite entrar em um novo parceiro pelo código, aplica tema e retorna ao Perfil',
+    (tester) async {
+      final localeController = LocaleController(
+        initialLocale: AppLocale.ptBr,
+        readPreference: (_) async => '',
+        writePreference: (_, _) {},
+      );
+      final roleController = UserRoleModeController(
+        readPreference: (_) async => '',
+        writePreference: (_, _) {},
+      );
+      final themeController = ThemeController();
+      final authRepo = _AuthenticatedFakeAuthRepository();
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<ThemeController>.value(
+              value: themeController,
+            ),
+            ChangeNotifierProvider<LocaleController>.value(
+              value: localeController,
+            ),
+            ChangeNotifierProvider<UserRoleModeController>.value(
+              value: roleController,
+            ),
+            ChangeNotifierProvider<AuthRepository>.value(value: authRepo),
+          ],
+          child: const DogmeApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('nav_tab_profile')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('profile_partner_tile')));
+      await tester.pumpAndSettle();
+
+      // Tenta com código inválido -> exibe erro
+      await tester.enterText(
+        find.byKey(const ValueKey('partner_code_field')),
+        'INVALIDO',
+      );
+      final joinButton = find.byKey(const ValueKey('partner_join_button'));
+      await tester.ensureVisible(joinButton);
+      await tester.pumpAndSettle();
+      await tester.tap(joinButton);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('partner_join_error_banner')),
+        findsOneWidget,
+      );
+      expect(find.text('Parceiro não encontrado.'), findsOneWidget);
+
+      // Envia código válido -> vincula, atualiza tema e retorna ao Perfil
+      await tester.enterText(
+        find.byKey(const ValueKey('partner_code_field')),
+        'NEW999',
+      );
+      await tester.tap(joinButton);
+      await tester.pumpAndSettle();
+
+      expect(authRepo.lastJoinedCode, 'NEW999');
+      expect(authRepo.currentTenant?.id, 't3');
+      expect(find.byKey(const ValueKey('profile_partner_tile')), findsOneWidget);
+      expect(find.text('Clínica Vida Pet'), findsAtLeastNWidgets(1));
+      expect(
+        themeController.lightTheme.colorScheme.primary,
+        const Color(0xFF10B981),
       );
     },
   );

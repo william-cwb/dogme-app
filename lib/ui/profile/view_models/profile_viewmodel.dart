@@ -16,6 +16,7 @@ class ProfileViewModel {
       _authRepository.loadAccessibleTenants,
     );
     switchTenant = Command1<void, String>(_authRepository.switchTenant);
+    joinTenant = Command1<void, String>(_authRepository.joinTenantByCode);
   }
 
   final AuthRepository _authRepository;
@@ -25,6 +26,7 @@ class ProfileViewModel {
   late final Command1<void, AppLocale> updateLocale;
   late final Command0<List<TenantModel>> loadTenants;
   late final Command1<void, String> switchTenant;
+  late final Command1<void, String> joinTenant;
 
   UserModel? get user => _authRepository.currentUser;
   TenantModel? get tenant => _authRepository.currentTenant;
@@ -40,5 +42,6 @@ class ProfileViewModel {
     updateLocale.dispose();
     loadTenants.dispose();
     switchTenant.dispose();
+    joinTenant.dispose();
   }
 }

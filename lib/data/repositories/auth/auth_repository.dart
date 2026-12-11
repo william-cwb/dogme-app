@@ -31,4 +31,8 @@ abstract class AuthRepository extends ChangeNotifier {
   Future<Result<void>> switchTenant(String tenantId) async {
     return const Result.ok(null);
   }
+
+  Future<Result<void>> joinTenantByCode(String code) async {
+    return const Result.ok(null);
+  }
 }

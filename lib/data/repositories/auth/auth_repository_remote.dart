@@ -88,13 +88,15 @@ class AuthRepositoryRemote extends AuthRepository {
   @override
   Future<Result<void>> logout() async {
     final token = _authToken;
-    if (token != null && token.isNotEmpty) {
-      await _authApiClient.logout(token);
+    try {
+      if (token != null && token.isNotEmpty) {
+        await _authApiClient.logout(token);
+      }
+    } finally {
+      await _secureStorageService.deleteToken();
+      _clearLocalState();
+      notifyListeners();
     }
-
-    await _secureStorageService.deleteToken();
-    _clearLocalState();
-    notifyListeners();
     return const Result.ok(null);
   }
 
@@ -145,6 +147,29 @@ class AuthRepositoryRemote extends AuthRepository {
     switch (result) {
       case Ok<TenantModel>():
         _currentTenant = result.value;
+        notifyListeners();
+        return const Result.ok(null);
+      case Error<TenantModel>():
+        return Result.error(result.error);
+    }
+  }
+
+  @override
+  Future<Result<void>> joinTenantByCode(String code) async {
+    final token = _authToken;
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    final result = await _authApiClient.joinTenantByCode(token, code);
+    switch (result) {
+      case Ok<TenantModel>():
+        final joined = result.value;
+        _currentTenant = joined;
+        final exists = _accessibleTenants.any((t) => t.id == joined.id);
+        if (!exists) {
+          _accessibleTenants = [..._accessibleTenants, joined];
+        }
         notifyListeners();
         return const Result.ok(null);
       case Error<TenantModel>():

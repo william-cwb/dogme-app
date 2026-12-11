@@ -214,6 +214,37 @@ class AuthApiClient {
     }
   }
 
+  Future<Result<TenantModel>> joinTenantByCode(
+    String token,
+    String code,
+  ) async {
+    final client = _clientFactory();
+    try {
+      final uri = Uri.parse('$_baseUrl/auth/tenants/join');
+      final httpRequest = await client.postUrl(uri).timeout(ApiConfig.timeout);
+      _applyDefaultHeaders(httpRequest, token: token);
+      httpRequest.write(jsonEncode({'code': code.trim()}));
+
+      final response = await httpRequest.close().timeout(ApiConfig.timeout);
+      final body = await response.transform(utf8.decoder).join();
+      final decoded = _tryDecodeMap(body);
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final rawTenant = decoded?['tenant'];
+        if (rawTenant is! Map<String, dynamic>) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(TenantModel.fromJson(rawTenant));
+      }
+
+      return Result.error(_extractErrorMessage(decoded, response.statusCode));
+    } on Exception catch (e) {
+      return Result.error(e.toString());
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   void _applyDefaultHeaders(HttpClientRequest request, {String? token}) {
     request.headers.set(HttpHeaders.acceptHeader, 'application/json');
     request.headers.set(

@@ -309,4 +309,46 @@ class AppStrings {
     ptBr: 'Nenhum parceiro disponível.',
     enUs: 'No partners available.',
   );
+
+  String get partnerJoinTitle => _t(
+    esMx: 'Unirse con código',
+    ptBr: 'Entrar com código',
+    enUs: 'Join with code',
+  );
+
+  String get partnerJoinSubtitle => _t(
+    esMx: 'Ingresa el código de un socio para vincular tu cuenta.',
+    ptBr: 'Informe o código de um parceiro para vincular sua conta.',
+    enUs: 'Enter a partner code to link your account.',
+  );
+
+  String get partnerCodeLabel => _t(
+    esMx: 'Código del socio',
+    ptBr: 'Código do parceiro',
+    enUs: 'Partner code',
+  );
+
+  String get partnerCodeHint => _t(
+    esMx: 'Ej.: 123456',
+    ptBr: 'Ex.: 123456',
+    enUs: 'e.g. 123456',
+  );
+
+  String get partnerCodeRequired => _t(
+    esMx: 'Ingresa el código del socio.',
+    ptBr: 'Informe o código do parceiro.',
+    enUs: 'Enter the partner code.',
+  );
+
+  String get partnerJoinButton => _t(
+    esMx: 'Unirme al socio',
+    ptBr: 'Entrar no parceiro',
+    enUs: 'Join partner',
+  );
+
+  String get partnerJoiningButton => _t(
+    esMx: 'Vinculando...',
+    ptBr: 'Vinculando...',
+    enUs: 'Joining...',
+  );
 }
