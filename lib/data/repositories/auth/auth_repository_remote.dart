@@ -1,0 +1,101 @@
+import '../../../utils/result.dart';
+import '../../services/api/auth_api_client.dart';
+import '../../services/api/model/auth_models.dart';
+import '../../services/secure_storage_service.dart';
+import 'auth_repository.dart';
+
+/// Implementação remota do [AuthRepository] usando Bearer token Sanctum + [SecureStorageService].
+class AuthRepositoryRemote extends AuthRepository {
+  AuthRepositoryRemote({
+    required this._authApiClient,
+    required this._secureStorageService,
+  });
+
+  final AuthApiClient _authApiClient;
+  final SecureStorageService _secureStorageService;
+
+  String? _authToken;
+  UserModel? _currentUser;
+  TenantModel? _currentTenant;
+  bool _isInitialized = false;
+
+  @override
+  bool get isAuthenticated => _authToken != null && _currentUser != null;
+
+  @override
+  bool get isInitialized => _isInitialized;
+
+  @override
+  UserModel? get currentUser => _currentUser;
+
+  @override
+  TenantModel? get currentTenant => _currentTenant;
+
+  @override
+  Future<void> loadSession() async {
+    if (_isInitialized) return;
+
+    try {
+      final storedToken = await _secureStorageService.fetchToken();
+      if (storedToken == null || storedToken.isEmpty) {
+        _clearLocalState();
+        return;
+      }
+
+      final result = await _authApiClient.me(storedToken);
+      switch (result) {
+        case Ok<MeResponse>():
+          _authToken = storedToken;
+          _currentUser = result.value.user;
+          _currentTenant = result.value.tenant;
+        case Error<MeResponse>():
+          await _secureStorageService.deleteToken();
+          _clearLocalState();
+      }
+    } finally {
+      _isInitialized = true;
+      notifyListeners();
+    }
+  }
+
+  @override
+  Future<Result<void>> login({
+    required String email,
+    required String password,
+  }) async {
+    final result = await _authApiClient.login(
+      LoginRequest(email: email, password: password),
+    );
+
+    switch (result) {
+      case Ok<LoginResponse>():
+        _authToken = result.value.token;
+        _currentUser = result.value.user;
+        _currentTenant = result.value.tenant;
+        await _secureStorageService.saveToken(result.value.token);
+        notifyListeners();
+        return const Result.ok(null);
+      case Error<LoginResponse>():
+        return Result.error(result.error);
+    }
+  }
+
+  @override
+  Future<Result<void>> logout() async {
+    final token = _authToken;
+    if (token != null && token.isNotEmpty) {
+      await _authApiClient.logout(token);
+    }
+
+    await _secureStorageService.deleteToken();
+    _clearLocalState();
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  void _clearLocalState() {
+    _authToken = null;
+    _currentUser = null;
+    _currentTenant = null;
+  }
+}

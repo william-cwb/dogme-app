@@ -1,0 +1,29 @@
+import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
+
+import '../data/repositories/auth/auth_repository.dart';
+import '../data/repositories/auth/auth_repository_remote.dart';
+import '../data/services/api/auth_api_client.dart';
+import '../data/services/secure_storage_service.dart';
+import '../ui/core/themes/theme_controller.dart';
+
+/// Providers remotos no padrão de injeção de dependências do Flutter Compass App.
+List<SingleChildWidget> get providersRemote {
+  return [
+    ChangeNotifierProvider<ThemeController>(
+      create: (_) => ThemeController(),
+    ),
+    Provider<AuthApiClient>(
+      create: (_) => AuthApiClient(),
+    ),
+    Provider<SecureStorageService>(
+      create: (_) => SecureStorageService(),
+    ),
+    ChangeNotifierProvider<AuthRepository>(
+      create: (context) => AuthRepositoryRemote(
+        authApiClient: context.read<AuthApiClient>(),
+        secureStorageService: context.read<SecureStorageService>(),
+      ),
+    ),
+  ];
+}

@@ -1,0 +1,21 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../utils/result.dart';
+import '../../services/api/model/auth_models.dart';
+
+/// Contrato de autenticação no padrão do Compass App (`ChangeNotifier` + `Result`).
+abstract class AuthRepository extends ChangeNotifier {
+  bool get isAuthenticated;
+  bool get isInitialized;
+  UserModel? get currentUser;
+  TenantModel? get currentTenant;
+
+  Future<void> loadSession();
+
+  Future<Result<void>> login({
+    required String email,
+    required String password,
+  });
+
+  Future<Result<void>> logout();
+}
