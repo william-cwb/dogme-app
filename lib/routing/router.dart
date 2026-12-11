@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
+import '../data/repositories/notifications/notification_repository.dart';
 import '../ui/auth/login/view_models/login_viewmodel.dart';
 import '../ui/auth/login/widgets/login_screen.dart';
 import '../ui/core/localization/app_strings.dart';
@@ -12,6 +13,8 @@ import '../ui/core/ui/app_navigation_shell.dart';
 import '../ui/core/ui/placeholder_section_screen.dart';
 import '../ui/home/view_models/home_viewmodel.dart';
 import '../ui/home/widgets/home_screen.dart';
+import '../ui/notifications/view_models/notifications_viewmodel.dart';
+import '../ui/notifications/widgets/notifications_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/profile/widgets/partner_selection_screen.dart';
 import '../ui/profile/widgets/profile_screen.dart';
@@ -101,6 +104,17 @@ GoRouter router(
           return LoginScreen(
             viewModel: LoginViewModel(
               authRepository: context.read<AuthRepository>(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.notifications,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          return NotificationsScreen(
+            viewModel: NotificationsViewModel(
+              repository: context.read<NotificationRepository>(),
             ),
           );
         },

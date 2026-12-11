@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/colors.dart';
 import '../themes/dimens.dart';
+import 'notifications_bell_button.dart';
 import 'role_mode_switcher_chip.dart';
 
 /// Tela base limpa para seções ainda em construção nas abas do menu inferior.
@@ -29,6 +30,7 @@ class PlaceholderSectionScreen extends StatelessWidget {
         title: Text(title),
         actions: const [
           RoleModeSwitcherChip(),
+          NotificationsBellButton(),
         ],
       ),
       body: SafeArea(

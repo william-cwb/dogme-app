@@ -351,4 +351,77 @@ class AppStrings {
     ptBr: 'Vinculando...',
     enUs: 'Joining...',
   );
+
+  // Notificações
+  String get notificationsTitle => _t(
+    esMx: 'Notificaciones',
+    ptBr: 'Notificações',
+    enUs: 'Notifications',
+  );
+
+  String get notificationsMarkAllRead => _t(
+    esMx: 'Marcar todas',
+    ptBr: 'Marcar todas',
+    enUs: 'Mark all',
+  );
+
+  String get notificationsMarkAsRead => _t(
+    esMx: 'Marcar como leída',
+    ptBr: 'Marcar como lida',
+    enUs: 'Mark as read',
+  );
+
+  String get notificationsFilterAll => _t(
+    esMx: 'Todas',
+    ptBr: 'Todas',
+    enUs: 'All',
+  );
+
+  String get notificationsFilterUnread => _t(
+    esMx: 'No leídas',
+    ptBr: 'Não lidas',
+    enUs: 'Unread',
+  );
+
+  String get notificationsFilterRead => _t(
+    esMx: 'Leídas',
+    ptBr: 'Lidas',
+    enUs: 'Read',
+  );
+
+  String get notificationsEmptyTitle => _t(
+    esMx: 'Sin notificaciones',
+    ptBr: 'Nenhuma notificação',
+    enUs: 'No notifications',
+  );
+
+  String get notificationsEmptySubtitle => _t(
+    esMx: 'Cuando haya novedades sobre tus mascotas o citas aparecerán aquí.',
+    ptBr: 'Quando houver novidades sobre seus pets ou agendamentos, elas aparecerão aqui.',
+    enUs: 'Updates about your pets and bookings will show up here.',
+  );
+
+  String get notificationsLoadMore => _t(
+    esMx: 'Cargar más',
+    ptBr: 'Carregar mais',
+    enUs: 'Load more',
+  );
+
+  String get retryButton => _t(
+    esMx: 'Reintentar',
+    ptBr: 'Tentar novamente',
+    enUs: 'Try again',
+  );
+
+  String get closeButton => _t(
+    esMx: 'Cerrar',
+    ptBr: 'Fechar',
+    enUs: 'Close',
+  );
+
+  String get timeJustNow => _t(
+    esMx: 'Ahora',
+    ptBr: 'Agora',
+    enUs: 'Now',
+  );
 }

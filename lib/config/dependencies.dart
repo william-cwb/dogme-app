@@ -3,7 +3,10 @@ import 'package:provider/single_child_widget.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
+import '../data/repositories/notifications/notification_repository.dart';
+import '../data/repositories/notifications/notification_repository_remote.dart';
 import '../data/services/api/auth_api_client.dart';
+import '../data/services/api/notification_api_client.dart';
 import '../data/services/secure_storage_service.dart';
 import '../ui/core/localization/locale_controller.dart';
 import '../ui/core/role/user_role_mode_controller.dart';
@@ -29,12 +32,26 @@ List<SingleChildWidget> get providersRemote {
         );
       },
     ),
+    Provider<NotificationApiClient>(
+      create: (context) {
+        final localeController = context.read<LocaleController>();
+        return NotificationApiClient(
+          localeProvider: () => localeController.localeCode,
+        );
+      },
+    ),
     Provider<SecureStorageService>(
       create: (_) => SecureStorageService(),
     ),
     ChangeNotifierProvider<AuthRepository>(
       create: (context) => AuthRepositoryRemote(
         authApiClient: context.read<AuthApiClient>(),
+        secureStorageService: context.read<SecureStorageService>(),
+      ),
+    ),
+    ChangeNotifierProvider<NotificationRepository>(
+      create: (context) => NotificationRepositoryRemote(
+        apiClient: context.read<NotificationApiClient>(),
         secureStorageService: context.read<SecureStorageService>(),
       ),
     ),

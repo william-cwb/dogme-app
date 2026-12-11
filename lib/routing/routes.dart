@@ -16,6 +16,7 @@ abstract final class Routes {
   // Rota compartilhada entre os dois modos
   static const profile = '/profile';
   static const profilePartners = '/profile/partners';
+  static const notifications = '/notifications';
 
   static bool isPetOwnerOnlyRoute(String location) {
     return location == home ||

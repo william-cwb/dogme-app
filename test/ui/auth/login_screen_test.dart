@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
+import 'package:dogme_app/data/repositories/notifications/notification_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/auth/login/view_models/login_viewmodel.dart';
@@ -14,6 +15,8 @@ import 'package:dogme_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+import '../../fakes/fake_notification_repository.dart';
 
 class FakeAuthRepository extends AuthRepository {
   FakeAuthRepository({
@@ -208,6 +211,9 @@ void main() {
             value: roleController,
           ),
           ChangeNotifierProvider<AuthRepository>.value(value: repo),
+          ChangeNotifierProvider<NotificationRepository>.value(
+            value: FakeNotificationRepository(),
+          ),
         ],
         child: const DogmeApp(),
       ),

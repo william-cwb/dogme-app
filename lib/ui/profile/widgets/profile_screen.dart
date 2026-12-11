@@ -9,6 +9,7 @@ import '../../core/localization/locale_controller.dart';
 import '../../core/role/user_role_mode_controller.dart';
 import '../../core/themes/colors.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/ui/notifications_bell_button.dart';
 import '../view_models/profile_viewmodel.dart';
 
 /// Tela de perfil com alternância de modo, seleção de parceiro e idioma.
@@ -37,6 +38,9 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.navProfile),
+        actions: const [
+          NotificationsBellButton(),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
