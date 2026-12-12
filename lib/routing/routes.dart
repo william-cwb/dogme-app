@@ -13,9 +13,10 @@ abstract final class Routes {
   static const providerSchedule = '/provider/schedule';
   static const providerServices = '/provider/services';
 
-  // Rota compartilhada entre os dois modos
-  static const profile = '/profile';
-  static const profilePartners = '/profile/partners';
+  // Rotas compartilhadas entre os dois modos
+  static const menu = '/menu';
+  static const profile = '/menu/profile';
+  static const profilePartners = '/menu/profile/partners';
   static const notifications = '/notifications';
 
   static bool isPetOwnerOnlyRoute(String location) {

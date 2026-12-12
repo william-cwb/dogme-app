@@ -222,6 +222,24 @@ class AppStrings {
     enUs: 'Profile',
   );
 
+  String get navMenu => _t(
+    esMx: 'Menú',
+    ptBr: 'Menu',
+    enUs: 'Menu',
+  );
+
+  String get menuProfileSubtitle => _t(
+    esMx: 'Socio, modo de uso, idioma y cuenta',
+    ptBr: 'Parceiro, modo de uso, idioma e conta',
+    enUs: 'Partner, app mode, language, and account',
+  );
+
+  String get menuNotificationsSubtitle => _t(
+    esMx: 'Avisos y actualizaciones recientes',
+    ptBr: 'Avisos e atualizações recentes',
+    enUs: 'Alerts and recent updates',
+  );
+
   // Abas — Fornecedor
   String get navProviderDashboard => _t(
     esMx: 'Panel',

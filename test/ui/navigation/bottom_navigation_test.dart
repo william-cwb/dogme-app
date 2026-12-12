@@ -173,14 +173,23 @@ void main() {
       expect(find.byKey(const ValueKey('nav_tab_explore')), findsOneWidget);
       expect(find.byKey(const ValueKey('nav_tab_pets')), findsOneWidget);
       expect(find.byKey(const ValueKey('nav_tab_bookings')), findsOneWidget);
-      expect(find.byKey(const ValueKey('nav_tab_profile')), findsOneWidget);
+      expect(find.byKey(const ValueKey('nav_tab_menu')), findsOneWidget);
       expect(
         find.byKey(const ValueKey('nav_tab_provider_dashboard')),
         findsNothing,
       );
 
-      // Navega para Perfil e troca para modo Fornecedor via SegmentedButton
-      await tester.tap(find.byKey(const ValueKey('nav_tab_profile')));
+      // Navega para Menu -> Perfil e troca para modo Fornecedor via SegmentedButton
+      await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('menu_profile_tile')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('menu_notifications_tile')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
       await tester.pumpAndSettle();
 
       expect(
@@ -193,6 +202,10 @@ void main() {
 
       expect(roleController.isProvider, isTrue);
       expect(persistedMode, 'provider');
+
+      // Volta ao Menu e valida que a barra inferior mudou para Fornecedor
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
       // Menu inferior atualizado para Fornecedor (continuando na tela de Perfil)
       expect(
@@ -336,8 +349,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Abre a aba de Perfil (idioma inicial es_MX)
-    await tester.tap(find.byKey(const ValueKey('nav_tab_profile')));
+    // Abre a aba Menu -> Perfil (idioma inicial es_MX)
+    await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
     await tester.pumpAndSettle();
 
     expect(find.text('Español (MX)'), findsOneWidget);
@@ -405,7 +420,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('nav_tab_profile')));
+      await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
       await tester.pumpAndSettle();
 
       expect(find.text('Parceiro'), findsOneWidget);
@@ -472,7 +489,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('nav_tab_profile')));
+      await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('profile_partner_tile')));
@@ -510,6 +529,18 @@ void main() {
       expect(
         themeController.lightTheme.colorScheme.primary,
         const Color(0xFF10B981),
+      );
+
+      // Volta ao Menu e abre Notificações pelo atalho do Menu
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('menu_notifications_tile')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('notifications_filter_selector')),
+        findsOneWidget,
       );
     },
   );

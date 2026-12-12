@@ -13,6 +13,7 @@ import '../ui/core/ui/app_navigation_shell.dart';
 import '../ui/core/ui/placeholder_section_screen.dart';
 import '../ui/home/view_models/home_viewmodel.dart';
 import '../ui/home/widgets/home_screen.dart';
+import '../ui/menu/widgets/menu_screen.dart';
 import '../ui/notifications/view_models/notifications_viewmodel.dart';
 import '../ui/notifications/widgets/notifications_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
@@ -214,32 +215,41 @@ GoRouter router(
             },
           ),
 
-          // Aba compartilhada — Perfil + Seletor de Modo, Parceiro e Idioma
+          // Aba compartilhada — Menu (com atalhos para Perfil e Notificações)
           GoRoute(
-            path: Routes.profile,
+            path: Routes.menu,
             pageBuilder: (context, state) {
               return buildTabPage(
                 state: state,
-                child: ProfileScreen(
-                  viewModel: ProfileViewModel(
-                    authRepository: context.read<AuthRepository>(),
-                    localeController: context.read<LocaleController>(),
-                  ),
-                ),
+                child: const MenuScreen(),
               );
             },
             routes: [
               GoRoute(
-                path: 'partners',
+                path: 'profile',
                 parentNavigatorKey: rootNavigatorKey,
                 builder: (context, state) {
-                  return PartnerSelectionScreen(
+                  return ProfileScreen(
                     viewModel: ProfileViewModel(
                       authRepository: context.read<AuthRepository>(),
                       localeController: context.read<LocaleController>(),
                     ),
                   );
                 },
+                routes: [
+                  GoRoute(
+                    path: 'partners',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) {
+                      return PartnerSelectionScreen(
+                        viewModel: ProfileViewModel(
+                          authRepository: context.read<AuthRepository>(),
+                          localeController: context.read<LocaleController>(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -250,7 +260,7 @@ GoRouter router(
 }
 
 int _tabIndexFor(String location, AppRoleMode mode) {
-  if (location == Routes.profile || location.startsWith('${Routes.profile}/')) {
+  if (location == Routes.menu || location.startsWith('${Routes.menu}/')) {
     return 3;
   }
 

@@ -62,11 +62,11 @@ class AppNavigationShell extends StatelessWidget {
           selectedIcon: Icons.calendar_today_rounded,
         ),
         _NavDestinationItem(
-          keyName: 'nav_tab_profile',
-          route: Routes.profile,
-          label: strings.navProfile,
-          icon: Icons.person_outline_rounded,
-          selectedIcon: Icons.person_rounded,
+          keyName: 'nav_tab_menu',
+          route: Routes.menu,
+          label: strings.navMenu,
+          icon: Icons.menu_outlined,
+          selectedIcon: Icons.menu_rounded,
         ),
       ],
       AppRoleMode.provider => [
@@ -92,11 +92,11 @@ class AppNavigationShell extends StatelessWidget {
           selectedIcon: Icons.work_rounded,
         ),
         _NavDestinationItem(
-          keyName: 'nav_tab_profile',
-          route: Routes.profile,
-          label: strings.navProfile,
-          icon: Icons.person_outline_rounded,
-          selectedIcon: Icons.person_rounded,
+          keyName: 'nav_tab_menu',
+          route: Routes.menu,
+          label: strings.navMenu,
+          icon: Icons.menu_outlined,
+          selectedIcon: Icons.menu_rounded,
         ),
       ],
     };

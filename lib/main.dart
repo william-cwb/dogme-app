@@ -12,12 +12,7 @@ import 'ui/core/themes/theme_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    MultiProvider(
-      providers: providersRemote,
-      child: const DogmeApp(),
-    ),
-  );
+  runApp(MultiProvider(providers: providersRemote, child: const DogmeApp()));
 }
 
 class DogmeApp extends StatefulWidget {
