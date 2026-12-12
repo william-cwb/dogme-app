@@ -103,6 +103,7 @@ class PetModel {
     this.allergies,
     this.medicalConditions,
     this.notes,
+    this.isOwner = true,
     this.createdAt,
     this.updatedAt,
   });
@@ -120,6 +121,7 @@ class PetModel {
   final String? allergies;
   final String? medicalConditions;
   final String? notes;
+  final bool isOwner;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -165,6 +167,7 @@ class PetModel {
       allergies: nullableString(json['allergies']),
       medicalConditions: nullableString(json['medical_conditions']),
       notes: nullableString(json['notes']),
+      isOwner: json['is_owner'] is bool ? json['is_owner'] as bool : true,
       createdAt: tryParseDate(json['created_at']),
       updatedAt: tryParseDate(json['updated_at']),
     );
@@ -296,4 +299,76 @@ class PetPhotoFile {
   final Uint8List bytes;
   final String filename;
   final String mimeType;
+}
+
+/// Convite retornado por `POST /api/pets/{pet}/invitations` (`UserInvitationResource`).
+class PetInvitationModel {
+  const PetInvitationModel({
+    required this.id,
+    required this.email,
+    required this.type,
+    required this.accountType,
+    required this.status,
+    this.expiresAt,
+    this.isExpired = false,
+    this.isRevoked = false,
+  });
+
+  final String id;
+  final String email;
+  final String type;
+  final String accountType;
+  final String status;
+  final DateTime? expiresAt;
+  final bool isExpired;
+  final bool isRevoked;
+
+  factory PetInvitationModel.fromJson(Map<String, dynamic> json) {
+    DateTime? tryParseDate(dynamic raw) {
+      if (raw is String && raw.trim().isNotEmpty) {
+        return DateTime.tryParse(raw.trim());
+      }
+      return null;
+    }
+
+    return PetInvitationModel(
+      id: (json['id'] ?? '').toString(),
+      email: (json['email'] ?? '').toString(),
+      type: (json['type'] ?? 'pet').toString(),
+      accountType: (json['account_type'] ?? 'guest').toString(),
+      status: (json['status'] ?? 'pending').toString(),
+      expiresAt: tryParseDate(json['expires_at']),
+      isExpired: json['is_expired'] == true,
+      isRevoked: json['is_revoked'] == true,
+    );
+  }
+}
+
+/// Usuário convidado vinculado ao pet (`GET /api/pets/{pet}/guests`).
+class PetGuestModel {
+  const PetGuestModel({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.avatarUrl,
+  });
+
+  final String id;
+  final String name;
+  final String email;
+  final String? avatarUrl;
+
+  factory PetGuestModel.fromJson(Map<String, dynamic> json) {
+    final rawAvatar = json['avatar_url'];
+    final avatar = rawAvatar is String && rawAvatar.trim().isNotEmpty
+        ? rawAvatar.trim()
+        : null;
+
+    return PetGuestModel(
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      email: (json['email'] ?? '').toString(),
+      avatarUrl: avatar,
+    );
+  }
 }

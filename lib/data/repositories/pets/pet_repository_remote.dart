@@ -162,6 +162,50 @@ class PetRepositoryRemote extends PetRepository {
     }
   }
 
+  @override
+  Future<Result<PetInvitationModel>> inviteToPet({
+    required String petId,
+    required String email,
+  }) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.inviteToPet(
+      token,
+      petId: petId,
+      email: email,
+    );
+  }
+
+  @override
+  Future<Result<List<PetGuestModel>>> loadPetGuests(String petId) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.fetchPetGuests(token, petId);
+  }
+
+  @override
+  Future<Result<void>> removePetGuest({
+    required String petId,
+    required String userId,
+  }) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.removePetGuest(
+      token,
+      petId: petId,
+      userId: userId,
+    );
+  }
+
   void _upsertPet(PetModel pet) {
     final updated = [
       for (final existing in _pets)

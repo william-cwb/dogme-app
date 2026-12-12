@@ -7,10 +7,17 @@ class FakePetRepository extends PetRepository {
     List<PetModel>? initialPets,
     List<SpeciesModel>? species,
     Map<String, List<BreedModel>>? breedsBySpecies,
+    Map<String, List<PetGuestModel>>? guestsByPet,
     this.createError,
     this.updateError,
     this.uploadPhotoError,
+    this.inviteError,
+    this.removeGuestError,
   }) : _pets = List<PetModel>.from(initialPets ?? const []),
+       _guestsByPet = {
+         for (final entry in (guestsByPet ?? const {}).entries)
+           entry.key: List<PetGuestModel>.from(entry.value),
+       },
        _species =
            species ??
            const [
@@ -42,17 +49,25 @@ class FakePetRepository extends PetRepository {
            };
 
   List<PetModel> _pets;
+  final Map<String, List<PetGuestModel>> _guestsByPet;
   final List<SpeciesModel> _species;
   final Map<String, List<BreedModel>> _breedsBySpecies;
 
   String? createError;
   String? updateError;
   String? uploadPhotoError;
+  String? inviteError;
+  String? removeGuestError;
   CreatePetRequest? lastCreateRequest;
   String? lastUpdatedPetId;
   UpdatePetRequest? lastUpdateRequest;
   String? lastUploadedPhotoPetId;
   PetPhotoFile? lastUploadedPhoto;
+  String? lastInvitedPetId;
+  String? lastInvitedEmail;
+  String? lastRemovedGuestPetId;
+  String? lastRemovedGuestUserId;
+  int _invitationSeq = 0;
 
   @override
   List<PetModel> get pets => List.unmodifiable(_pets);
@@ -210,6 +225,50 @@ class FakePetRepository extends PetRepository {
     );
     _upsert(updated);
     return Result.ok(updated);
+  }
+
+  @override
+  Future<Result<PetInvitationModel>> inviteToPet({
+    required String petId,
+    required String email,
+  }) async {
+    lastInvitedPetId = petId;
+    lastInvitedEmail = email;
+    if (inviteError != null) {
+      return Result.error(inviteError!);
+    }
+
+    _invitationSeq += 1;
+    return Result.ok(
+      PetInvitationModel(
+        id: 'inv-$_invitationSeq',
+        email: email,
+        type: 'pet',
+        accountType: 'guest',
+        status: 'pending',
+        expiresAt: DateTime.utc(2026, 12, 19),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<List<PetGuestModel>>> loadPetGuests(String petId) async {
+    return Result.ok(List.unmodifiable(_guestsByPet[petId] ?? const []));
+  }
+
+  @override
+  Future<Result<void>> removePetGuest({
+    required String petId,
+    required String userId,
+  }) async {
+    lastRemovedGuestPetId = petId;
+    lastRemovedGuestUserId = userId;
+    if (removeGuestError != null) {
+      return Result.error(removeGuestError!);
+    }
+
+    _guestsByPet[petId]?.removeWhere((guest) => guest.id == userId);
+    return const Result.ok(null);
   }
 
   void _upsert(PetModel pet) {

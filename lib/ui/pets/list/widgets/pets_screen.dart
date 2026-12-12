@@ -45,6 +45,10 @@ class _PetsScreenState extends State<PetsScreen> {
     await context.push(Routes.petEdit(pet.id));
   }
 
+  Future<void> _openInvitePet(PetModel pet) async {
+    await context.push(Routes.petInvite(pet.id));
+  }
+
   String _sexLabel(PetSex sex, AppStrings strings) {
     return switch (sex) {
       PetSex.male => strings.petSexMale,
@@ -223,8 +227,11 @@ class _PetsScreenState extends State<PetsScreen> {
                         sexLabel: _sexLabel(pet.sex, strings),
                         sizeLabel: _sizeLabel(pet.petSize, strings),
                         neuteredLabel: strings.petNeuteredLabel,
+                        guestBadgeLabel: strings.petGuestBadge,
                         editTooltip: strings.petEditTooltip,
+                        inviteTooltip: strings.petInviteTooltip,
                         onEdit: () => _openEditPet(pet),
+                        onInvite: () => _openInvitePet(pet),
                       );
                     },
                   ),
@@ -244,16 +251,22 @@ class _PetCard extends StatelessWidget {
     required this.sexLabel,
     required this.sizeLabel,
     required this.neuteredLabel,
+    required this.guestBadgeLabel,
     required this.editTooltip,
+    required this.inviteTooltip,
     required this.onEdit,
+    required this.onInvite,
   });
 
   final PetModel pet;
   final String sexLabel;
   final String sizeLabel;
   final String neuteredLabel;
+  final String guestBadgeLabel;
   final String editTooltip;
+  final String inviteTooltip;
   final VoidCallback onEdit;
+  final VoidCallback onInvite;
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +286,7 @@ class _PetCard extends StatelessWidget {
       key: ValueKey('pet_card_${pet.id}'),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onEdit,
+        onTap: pet.isOwner ? onEdit : null,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -310,9 +323,36 @@ class _PetCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      pet.name,
-                      style: theme.textTheme.titleMedium,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            pet.name,
+                            style: theme.textTheme.titleMedium,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (!pet.isOwner) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: dogmeColors.infoSoft,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              guestBadgeLabel,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: dogmeColors.info,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 6),
                     Wrap(
@@ -354,16 +394,28 @@ class _PetCard extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                key: ValueKey('pet_edit_button_${pet.id}'),
-                tooltip: editTooltip,
-                onPressed: onEdit,
-                icon: Icon(
-                  Icons.edit_outlined,
-                  size: 20,
-                  color: dogmeColors.inkMuted,
+              if (pet.isOwner) ...[
+                IconButton(
+                  key: ValueKey('pet_invite_button_${pet.id}'),
+                  tooltip: inviteTooltip,
+                  onPressed: onInvite,
+                  icon: Icon(
+                    Icons.person_add_alt_1_outlined,
+                    size: 20,
+                    color: dogmeColors.inkMuted,
+                  ),
                 ),
-              ),
+                IconButton(
+                  key: ValueKey('pet_edit_button_${pet.id}'),
+                  tooltip: editTooltip,
+                  onPressed: onEdit,
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    size: 20,
+                    color: dogmeColors.inkMuted,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

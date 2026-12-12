@@ -19,6 +19,8 @@ import '../ui/notifications/view_models/notifications_viewmodel.dart';
 import '../ui/notifications/widgets/notifications_screen.dart';
 import '../ui/pets/create/view_models/pet_create_viewmodel.dart';
 import '../ui/pets/create/widgets/pet_create_screen.dart';
+import '../ui/pets/invite/view_models/pet_invite_viewmodel.dart';
+import '../ui/pets/invite/widgets/pet_invite_screen.dart';
 import '../ui/pets/list/view_models/pets_viewmodel.dart';
 import '../ui/pets/list/widgets/pets_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
@@ -179,6 +181,19 @@ GoRouter router(
                   final petId = state.pathParameters['petId']!;
                   return PetCreateScreen(
                     viewModel: PetCreateViewModel(
+                      petRepository: context.read<PetRepository>(),
+                      petId: petId,
+                    ),
+                  );
+                },
+              ),
+              GoRoute(
+                path: ':petId/invite',
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) {
+                  final petId = state.pathParameters['petId']!;
+                  return PetInviteScreen(
+                    viewModel: PetInviteViewModel(
                       petRepository: context.read<PetRepository>(),
                       petId: petId,
                     ),

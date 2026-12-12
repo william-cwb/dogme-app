@@ -167,4 +167,64 @@ class PetApiClient extends BaseApiClient {
       },
     );
   }
+
+  Future<Result<PetInvitationModel>> inviteToPet(
+    String token, {
+    required String petId,
+    required String email,
+  }) {
+    return requestJson<PetInvitationModel>(
+      method: 'POST',
+      path: '/pets/$petId/invitations',
+      token: token,
+      body: {'email': email.trim()},
+      onSuccess: (body, _) {
+        final decoded = tryDecodeMap(body);
+        final rawInvitation = decoded?['invitation'];
+        if (rawInvitation is Map<String, dynamic>) {
+          return Result.ok(PetInvitationModel.fromJson(rawInvitation));
+        }
+        if (decoded != null && decoded.containsKey('email')) {
+          return Result.ok(PetInvitationModel.fromJson(decoded));
+        }
+        return const Result.error('Respuesta inválida del servidor.');
+      },
+    );
+  }
+
+  Future<Result<List<PetGuestModel>>> fetchPetGuests(
+    String token,
+    String petId,
+  ) {
+    return requestJson<List<PetGuestModel>>(
+      method: 'GET',
+      path: '/pets/$petId/guests',
+      token: token,
+      onSuccess: (body, _) {
+        final list = tryDecodeList(body);
+        if (list == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(
+          list
+              .whereType<Map<String, dynamic>>()
+              .map(PetGuestModel.fromJson)
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Future<Result<void>> removePetGuest(
+    String token, {
+    required String petId,
+    required String userId,
+  }) {
+    return requestJson<void>(
+      method: 'DELETE',
+      path: '/pets/$petId/guests/$userId',
+      token: token,
+      onSuccess: (_, _) => const Result.ok(null),
+    );
+  }
 }

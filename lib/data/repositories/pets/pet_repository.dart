@@ -29,5 +29,17 @@ abstract class PetRepository extends ChangeNotifier {
 
   Future<Result<PetModel>> uploadPetPhoto(String petId, PetPhotoFile photo);
 
+  Future<Result<PetInvitationModel>> inviteToPet({
+    required String petId,
+    required String email,
+  });
+
+  Future<Result<List<PetGuestModel>>> loadPetGuests(String petId);
+
+  Future<Result<void>> removePetGuest({
+    required String petId,
+    required String userId,
+  });
+
   void clear();
 }

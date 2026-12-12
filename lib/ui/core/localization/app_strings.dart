@@ -839,4 +839,115 @@ class AppStrings {
     ptBr: 'Editar pet',
     enUs: 'Edit pet',
   );
+
+  // Convite para compartilhar pet
+  String get petInviteTooltip => _t(
+    esMx: 'Invitar a cuidar',
+    ptBr: 'Convidar pessoa',
+    enUs: 'Invite someone',
+  );
+
+  String get petInviteTitle => _t(
+    esMx: 'Invitar a la mascota',
+    ptBr: 'Convidar para o pet',
+    enUs: 'Invite to pet',
+  );
+
+  String get petInviteSubtitle => _t(
+    esMx: 'Envía una invitación por correo para que otra persona tenga acceso como invitada a esta mascota.',
+    ptBr: 'Envie um convite por e-mail para que outra conta tenha acesso como convidada a este pet.',
+    enUs: 'Send an email invitation so another account can access this pet as a guest.',
+  );
+
+  String get petInviteEmailLabel => _t(
+    esMx: 'Correo de la persona invitada',
+    ptBr: 'E-mail da conta convidada',
+    enUs: 'Invitee email',
+  );
+
+  String get petInviteEmailHint => 'persona@ejemplo.com';
+
+  String get petInviteSendButton => _t(
+    esMx: 'Enviar invitación',
+    ptBr: 'Enviar convite',
+    enUs: 'Send invitation',
+  );
+
+  String get petInviteSendingButton => _t(
+    esMx: 'Enviando...',
+    ptBr: 'Enviando...',
+    enUs: 'Sending...',
+  );
+
+  String get petInviteSentSuccess => _t(
+    esMx: 'Invitación enviada correctamente.',
+    ptBr: 'Convite enviado com sucesso.',
+    enUs: 'Invitation sent successfully.',
+  );
+
+  String get petInviteSentListTitle => _t(
+    esMx: 'Invitaciones enviadas',
+    ptBr: 'Convites enviados',
+    enUs: 'Sent invitations',
+  );
+
+  String get petInviteStatusPending => _t(
+    esMx: 'Pendiente',
+    ptBr: 'Pendente',
+    enUs: 'Pending',
+  );
+
+  String petInviteExpiresOn(String date) => _t(
+    esMx: 'Vence el $date',
+    ptBr: 'Expira em $date',
+    enUs: 'Expires on $date',
+  );
+
+  String get petGuestBadge => _t(
+    esMx: 'Invitado',
+    ptBr: 'Convidado',
+    enUs: 'Guest',
+  );
+
+  String get petGuestsSectionTitle => _t(
+    esMx: 'Cuentas con acceso',
+    ptBr: 'Contas com acesso',
+    enUs: 'Accounts with access',
+  );
+
+  String get petGuestsEmpty => _t(
+    esMx: 'Ninguna cuenta invitada todavía.',
+    ptBr: 'Nenhuma conta convidada ainda.',
+    enUs: 'No guest accounts yet.',
+  );
+
+  String get petGuestRemoveTooltip => _t(
+    esMx: 'Quitar acceso',
+    ptBr: 'Remover acesso',
+    enUs: 'Remove access',
+  );
+
+  String get petGuestRemoveDialogTitle => _t(
+    esMx: 'Quitar cuenta invitada',
+    ptBr: 'Remover conta convidada',
+    enUs: 'Remove guest account',
+  );
+
+  String petGuestRemoveDialogMessage(String nameOrEmail) => _t(
+    esMx: '¿Seguro que deseas quitar el acceso de $nameOrEmail a esta mascota?',
+    ptBr: 'Tem certeza de que deseja remover o acesso de $nameOrEmail a este pet?',
+    enUs: 'Are you sure you want to remove $nameOrEmail from this pet?',
+  );
+
+  String get petGuestRemoveConfirmButton => _t(
+    esMx: 'Quitar',
+    ptBr: 'Remover',
+    enUs: 'Remove',
+  );
+
+  String get petGuestRemovedSuccess => _t(
+    esMx: 'Cuenta invitada removida correctamente.',
+    ptBr: 'Conta convidada removida com sucesso.',
+    enUs: 'Guest account removed successfully.',
+  );
 }
