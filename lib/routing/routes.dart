@@ -6,6 +6,8 @@ abstract final class Routes {
   // Rotas de Proprietário de Pet
   static const home = '/';
   static const pets = '/pets';
+  static const petCreate = '/pets/new';
+  static String petEdit(String petId) => '/pets/$petId/edit';
   static const bookings = '/bookings';
 
   // Rotas de Fornecedor / Prestador

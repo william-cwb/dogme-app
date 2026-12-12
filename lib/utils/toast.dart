@@ -88,7 +88,7 @@ class ToastView {
     dismiss();
   }
 
-  static dismiss() async {
+  static void dismiss() async {
     if (!_isVisible) {
       return;
     }

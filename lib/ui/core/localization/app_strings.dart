@@ -437,9 +437,406 @@ class AppStrings {
     enUs: 'Close',
   );
 
+  String get cancelButton => _t(
+    esMx: 'Cancelar',
+    ptBr: 'Cancelar',
+    enUs: 'Cancel',
+  );
+
+  String get doneButton => _t(
+    esMx: 'Listo',
+    ptBr: 'Concluir',
+    enUs: 'Done',
+  );
+
   String get timeJustNow => _t(
     esMx: 'Ahora',
     ptBr: 'Agora',
     enUs: 'Now',
+  );
+
+  // Pets & Cadastro de Pet
+  String get petsAddButton => _t(
+    esMx: 'Agregar mascota',
+    ptBr: 'Adicionar pet',
+    enUs: 'Add pet',
+  );
+
+  String get petsEmptyTitle => _t(
+    esMx: 'Aún no tienes mascotas registradas',
+    ptBr: 'Você ainda não tem pets cadastrados',
+    enUs: 'No pets registered yet',
+  );
+
+  String get petsEmptySubtitle => _t(
+    esMx: 'Registra a tu primera mascota para reservar servicios y llevar el control de sus vacunas.',
+    ptBr: 'Cadastre seu primeiro pet para agendar serviços e acompanhar vacinas e cuidados.',
+    enUs: 'Add your first pet to book services and keep track of vaccines and care.',
+  );
+
+  String get petCreateTitle => _t(
+    esMx: 'Nueva mascota',
+    ptBr: 'Novo pet',
+    enUs: 'New pet',
+  );
+
+  String get petCreateStepBasicTitle => _t(
+    esMx: 'Datos básicos',
+    ptBr: 'Dados básicos',
+    enUs: 'Basic details',
+  );
+
+  String get petCreateStepBasicSubtitle => _t(
+    esMx: 'Cuéntanos quién es tu mascota para personalizar la atención.',
+    ptBr: 'Conte quem é seu pet para personalizarmos o atendimento.',
+    enUs: 'Tell us about your pet to personalize their care.',
+  );
+
+  String get petCreateStepHealthTitle => _t(
+    esMx: 'Salud y cuidados',
+    ptBr: 'Saúde e cuidados',
+    enUs: 'Health & care',
+  );
+
+  String get petCreateStepHealthSubtitle => _t(
+    esMx: 'Estos datos son opcionales y ayudan a los proveedores a cuidar mejor a tu mascota.',
+    ptBr: 'Esses dados são opcionais e ajudam os fornecedores a cuidar melhor do seu pet.',
+    enUs: 'These details are optional and help providers take better care of your pet.',
+  );
+
+  String petCreateStepIndicator(int current, int total) => _t(
+    esMx: 'Paso $current de $total',
+    ptBr: 'Etapa $current de $total',
+    enUs: 'Step $current of $total',
+  );
+
+  String get petNameLabel => _t(
+    esMx: 'Nombre de la mascota',
+    ptBr: 'Nome do pet',
+    enUs: 'Pet name',
+  );
+
+  String get petNameHint => _t(
+    esMx: 'Ej.: Luna, Max, Thor',
+    ptBr: 'Ex.: Luna, Max, Thor',
+    enUs: 'e.g. Luna, Max, Thor',
+  );
+
+  String get petNameRequired => _t(
+    esMx: 'Ingresa el nombre de tu mascota.',
+    ptBr: 'Informe o nome do seu pet.',
+    enUs: 'Enter your pet name.',
+  );
+
+  String get petSpeciesLabel => _t(
+    esMx: 'Especie',
+    ptBr: 'Espécie',
+    enUs: 'Species',
+  );
+
+  String get petSpeciesRequired => _t(
+    esMx: 'Selecciona una especie.',
+    ptBr: 'Selecione uma espécie.',
+    enUs: 'Select a species.',
+  );
+
+  String get petSpeciesEmpty => _t(
+    esMx: 'No hay especies disponibles.',
+    ptBr: 'Nenhuma espécie disponível.',
+    enUs: 'No species available.',
+  );
+
+  String get petBreedLabel => _t(
+    esMx: 'Raza',
+    ptBr: 'Raça',
+    enUs: 'Breed',
+  );
+
+  String get petBreedHint => _t(
+    esMx: 'Selecciona una raza',
+    ptBr: 'Selecione uma raça',
+    enUs: 'Select a breed',
+  );
+
+  String get petBreedSelectSpeciesFirst => _t(
+    esMx: 'Selecciona primero una especie',
+    ptBr: 'Selecione primeiro uma espécie',
+    enUs: 'Select a species first',
+  );
+
+  String get petBreedRequired => _t(
+    esMx: 'Selecciona una raza.',
+    ptBr: 'Selecione uma raça.',
+    enUs: 'Select a breed.',
+  );
+
+  String get petBreedSearchHint => _t(
+    esMx: 'Buscar raza...',
+    ptBr: 'Buscar raça...',
+    enUs: 'Search breed...',
+  );
+
+  String get petBreedEmpty => _t(
+    esMx: 'No se encontraron razas.',
+    ptBr: 'Nenhuma raça encontrada.',
+    enUs: 'No breeds found.',
+  );
+
+  String get petSexLabel => _t(
+    esMx: 'Sexo',
+    ptBr: 'Sexo',
+    enUs: 'Sex',
+  );
+
+  String get petSexRequired => _t(
+    esMx: 'Selecciona el sexo.',
+    ptBr: 'Selecione o sexo.',
+    enUs: 'Select the sex.',
+  );
+
+  String get petSexMale => _t(
+    esMx: 'Macho',
+    ptBr: 'Macho',
+    enUs: 'Male',
+  );
+
+  String get petSexFemale => _t(
+    esMx: 'Hembra',
+    ptBr: 'Fêmea',
+    enUs: 'Female',
+  );
+
+  String get petSizeLabel => _t(
+    esMx: 'Tamaño',
+    ptBr: 'Porte',
+    enUs: 'Size',
+  );
+
+  String get petSizeRequired => _t(
+    esMx: 'Selecciona el tamaño.',
+    ptBr: 'Selecione o porte.',
+    enUs: 'Select the size.',
+  );
+
+  String get petSizeVerySmall => _t(
+    esMx: 'Muy pequeño',
+    ptBr: 'Mini',
+    enUs: 'Extra small',
+  );
+
+  String get petSizeSmall => _t(
+    esMx: 'Pequeño',
+    ptBr: 'Pequeno',
+    enUs: 'Small',
+  );
+
+  String get petSizeMedium => _t(
+    esMx: 'Mediano',
+    ptBr: 'Médio',
+    enUs: 'Medium',
+  );
+
+  String get petSizeLarge => _t(
+    esMx: 'Grande',
+    ptBr: 'Grande',
+    enUs: 'Large',
+  );
+
+  String get petSizeVeryLarge => _t(
+    esMx: 'Muy grande',
+    ptBr: 'Gigante',
+    enUs: 'Extra large',
+  );
+
+  String get petBirthDateLabel => _t(
+    esMx: 'Fecha de nacimiento',
+    ptBr: 'Data de nascimento',
+    enUs: 'Birth date',
+  );
+
+  String get petBirthDateHint => _t(
+    esMx: 'Seleccionar fecha (opcional)',
+    ptBr: 'Selecionar data (opcional)',
+    enUs: 'Select date (optional)',
+  );
+
+  String get petNeuteredLabel => _t(
+    esMx: 'Castrado / esterilizado',
+    ptBr: 'Castrado',
+    enUs: 'Neutered / spayed',
+  );
+
+  String get petNeuteredSubtitle => _t(
+    esMx: 'Indica si tu mascota ya fue esterilizada.',
+    ptBr: 'Informe se o seu pet já é castrado.',
+    enUs: 'Let providers know if your pet is spayed or neutered.',
+  );
+
+  String get petWeightLabel => _t(
+    esMx: 'Peso (kg)',
+    ptBr: 'Peso (kg)',
+    enUs: 'Weight (kg)',
+  );
+
+  String get petWeightHint => _t(
+    esMx: 'Ej.: 8.5',
+    ptBr: 'Ex.: 8.5',
+    enUs: 'e.g. 8.5',
+  );
+
+  String get petWeightInvalid => _t(
+    esMx: 'Ingresa un peso válido (ej.: 8.5).',
+    ptBr: 'Informe um peso válido (ex.: 8.5).',
+    enUs: 'Enter a valid weight (e.g. 8.5).',
+  );
+
+  String get petAllergiesLabel => _t(
+    esMx: 'Alergias',
+    ptBr: 'Alergias',
+    enUs: 'Allergies',
+  );
+
+  String get petAllergiesHint => _t(
+    esMx: 'Ej.: Pollo, perfumes fuertes...',
+    ptBr: 'Ex.: Frango, perfumes fortes...',
+    enUs: 'e.g. Chicken, strong fragrances...',
+  );
+
+  String get petMedicalConditionsLabel => _t(
+    esMx: 'Condiciones médicas',
+    ptBr: 'Condições médicas',
+    enUs: 'Medical conditions',
+  );
+
+  String get petMedicalConditionsHint => _t(
+    esMx: 'Ej.: Medicación diaria, sensibilidad articular...',
+    ptBr: 'Ex.: Medicação diária, sensibilidade articular...',
+    enUs: 'e.g. Daily medication, joint sensitivity...',
+  );
+
+  String get petNotesLabel => _t(
+    esMx: 'Observaciones',
+    ptBr: 'Observações',
+    enUs: 'Notes',
+  );
+
+  String get petNotesHint => _t(
+    esMx: 'Comportamiento, rutinas o preferencias especiales...',
+    ptBr: 'Comportamento, rotinas ou preferências especiais...',
+    enUs: 'Behavior, routines, or special preferences...',
+  );
+
+  String get continueButton => _t(
+    esMx: 'Continuar',
+    ptBr: 'Continuar',
+    enUs: 'Continue',
+  );
+
+  String get backButton => _t(
+    esMx: 'Volver',
+    ptBr: 'Voltar',
+    enUs: 'Back',
+  );
+
+  String get petSaveButton => _t(
+    esMx: 'Registrar mascota',
+    ptBr: 'Cadastrar pet',
+    enUs: 'Register pet',
+  );
+
+  String get petSavingButton => _t(
+    esMx: 'Registrando...',
+    ptBr: 'Cadastrando...',
+    enUs: 'Registering...',
+  );
+
+  String get petCreatedSuccess => _t(
+    esMx: 'Mascota registrada correctamente.',
+    ptBr: 'Pet cadastrado com sucesso.',
+    enUs: 'Pet registered successfully.',
+  );
+
+  String get petEditTitle => _t(
+    esMx: 'Editar mascota',
+    ptBr: 'Editar pet',
+    enUs: 'Edit pet',
+  );
+
+  String get petUpdateButton => _t(
+    esMx: 'Guardar cambios',
+    ptBr: 'Salvar alterações',
+    enUs: 'Save changes',
+  );
+
+  String get petUpdatingButton => _t(
+    esMx: 'Guardando...',
+    ptBr: 'Salvando...',
+    enUs: 'Saving...',
+  );
+
+  String get petUpdatedSuccess => _t(
+    esMx: 'Mascota actualizada correctamente.',
+    ptBr: 'Pet atualizado com sucesso.',
+    enUs: 'Pet updated successfully.',
+  );
+
+  String get petPhotoLabel => _t(
+    esMx: 'Foto de la mascota',
+    ptBr: 'Foto do pet',
+    enUs: 'Pet photo',
+  );
+
+  String get petPhotoAddAction => _t(
+    esMx: 'Agregar foto',
+    ptBr: 'Adicionar foto',
+    enUs: 'Add photo',
+  );
+
+  String get petPhotoChangeAction => _t(
+    esMx: 'Cambiar foto',
+    ptBr: 'Alterar foto',
+    enUs: 'Change photo',
+  );
+
+  String get petPhotoFromGallery => _t(
+    esMx: 'Elegir de la galería',
+    ptBr: 'Escolher da galeria',
+    enUs: 'Choose from gallery',
+  );
+
+  String get petPhotoFromCamera => _t(
+    esMx: 'Tomar foto',
+    ptBr: 'Tirar foto',
+    enUs: 'Take photo',
+  );
+
+  String get petPhotoClearSelection => _t(
+    esMx: 'Descartar selección',
+    ptBr: 'Descartar seleção',
+    enUs: 'Discard selection',
+  );
+
+  String get petPhotoTooLarge => _t(
+    esMx: 'La imagen supera el límite de 5 MB.',
+    ptBr: 'A imagem ultrapassa o limite de 5 MB.',
+    enUs: 'Image exceeds the 5 MB limit.',
+  );
+
+  String get petPhotoPickError => _t(
+    esMx: 'No se pudo seleccionar la imagen.',
+    ptBr: 'Não foi possível selecionar a imagem.',
+    enUs: 'Could not pick the image.',
+  );
+
+  String get petPhotoUploadPartialWarning => _t(
+    esMx: 'Mascota guardada, pero hubo un error al subir la foto.',
+    ptBr: 'Pet salvo, mas houve um erro ao enviar a foto.',
+    enUs: 'Pet saved, but uploading the photo failed.',
+  );
+
+  String get petEditTooltip => _t(
+    esMx: 'Editar mascota',
+    ptBr: 'Editar pet',
+    enUs: 'Edit pet',
   );
 }

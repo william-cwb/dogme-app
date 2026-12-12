@@ -18,6 +18,10 @@
 	<string>dogme_app</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Access to the camera is required to take photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Permission is required to upload documents, photos, and videos</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>

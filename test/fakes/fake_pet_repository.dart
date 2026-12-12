@@ -1,0 +1,229 @@
+import 'package:dogme_app/data/repositories/pets/pet_repository.dart';
+import 'package:dogme_app/data/services/api/model/pet_models.dart';
+import 'package:dogme_app/utils/result.dart';
+
+class FakePetRepository extends PetRepository {
+  FakePetRepository({
+    List<PetModel>? initialPets,
+    List<SpeciesModel>? species,
+    Map<String, List<BreedModel>>? breedsBySpecies,
+    this.createError,
+    this.updateError,
+    this.uploadPhotoError,
+  }) : _pets = List<PetModel>.from(initialPets ?? const []),
+       _species =
+           species ??
+           const [
+             SpeciesModel(id: 'sp-dog', name: 'Cachorro', sortOrder: 1),
+             SpeciesModel(id: 'sp-cat', name: 'Gato', sortOrder: 2),
+           ],
+       _breedsBySpecies =
+           breedsBySpecies ??
+           const {
+             'sp-dog': [
+               BreedModel(
+                 id: 'br-golden',
+                 speciesId: 'sp-dog',
+                 name: 'Golden Retriever',
+               ),
+               BreedModel(
+                 id: 'br-poodle',
+                 speciesId: 'sp-dog',
+                 name: 'Poodle',
+               ),
+             ],
+             'sp-cat': [
+               BreedModel(
+                 id: 'br-siam',
+                 speciesId: 'sp-cat',
+                 name: 'Siamês',
+               ),
+             ],
+           };
+
+  List<PetModel> _pets;
+  final List<SpeciesModel> _species;
+  final Map<String, List<BreedModel>> _breedsBySpecies;
+
+  String? createError;
+  String? updateError;
+  String? uploadPhotoError;
+  CreatePetRequest? lastCreateRequest;
+  String? lastUpdatedPetId;
+  UpdatePetRequest? lastUpdateRequest;
+  String? lastUploadedPhotoPetId;
+  PetPhotoFile? lastUploadedPhoto;
+
+  @override
+  List<PetModel> get pets => List.unmodifiable(_pets);
+
+  @override
+  List<SpeciesModel> get species => List.unmodifiable(_species);
+
+  @override
+  PetModel? findPetById(String petId) {
+    for (final pet in _pets) {
+      if (pet.id == petId) return pet;
+    }
+    return null;
+  }
+
+  @override
+  Future<Result<List<PetModel>>> loadUserPets(String userId) async {
+    return Result.ok(pets);
+  }
+
+  @override
+  Future<Result<PetModel>> loadPet(String petId) async {
+    final found = findPetById(petId);
+    if (found == null) {
+      return const Result.error('Pet não encontrado.');
+    }
+    return Result.ok(found);
+  }
+
+  @override
+  Future<Result<List<SpeciesModel>>> loadSpecies({
+    bool forceRefresh = false,
+  }) async {
+    return Result.ok(species);
+  }
+
+  @override
+  Future<Result<List<BreedModel>>> loadBreeds({
+    required String speciesId,
+    String? search,
+  }) async {
+    final list = _breedsBySpecies[speciesId] ?? const [];
+    return Result.ok(list);
+  }
+
+  @override
+  Future<Result<BreedModel>> loadBreedById(String breedId) async {
+    for (final list in _breedsBySpecies.values) {
+      for (final breed in list) {
+        if (breed.id == breedId) return Result.ok(breed);
+      }
+    }
+    return const Result.error('Raça não encontrada.');
+  }
+
+  @override
+  Future<Result<PetModel>> createPet(CreatePetRequest request) async {
+    lastCreateRequest = request;
+    if (createError != null) {
+      return Result.error(createError!);
+    }
+
+    final created = PetModel(
+      id: 'pet-${_pets.length + 1}',
+      name: request.name,
+      breedId: request.breedId,
+      petSize: request.petSize,
+      sex: request.sex,
+      birthDate: request.birthDate,
+      isNeutered: request.isNeutered,
+      weightKg: request.weightKg,
+      allergies: request.allergies?.trim().isEmpty ?? true
+          ? null
+          : request.allergies?.trim(),
+      medicalConditions: request.medicalConditions?.trim().isEmpty ?? true
+          ? null
+          : request.medicalConditions?.trim(),
+      notes: request.notes?.trim().isEmpty ?? true
+          ? null
+          : request.notes?.trim(),
+    );
+    _upsert(created);
+    return Result.ok(created);
+  }
+
+  @override
+  Future<Result<PetModel>> updatePet(
+    String petId,
+    UpdatePetRequest request,
+  ) async {
+    lastUpdatedPetId = petId;
+    lastUpdateRequest = request;
+    if (updateError != null) {
+      return Result.error(updateError!);
+    }
+
+    final existing = findPetById(petId);
+    final updated = PetModel(
+      id: petId,
+      name: request.name,
+      breedId: request.breedId,
+      petSize: request.petSize,
+      sex: request.sex,
+      birthDate: request.birthDate,
+      isNeutered: request.isNeutered,
+      weightKg: request.weightKg,
+      photoUrl: existing?.photoUrl,
+      thumbnailUrl: existing?.thumbnailUrl,
+      allergies: request.allergies?.trim().isEmpty ?? true
+          ? null
+          : request.allergies?.trim(),
+      medicalConditions: request.medicalConditions?.trim().isEmpty ?? true
+          ? null
+          : request.medicalConditions?.trim(),
+      notes: request.notes?.trim().isEmpty ?? true
+          ? null
+          : request.notes?.trim(),
+      updatedAt: DateTime.now().toUtc(),
+    );
+    _upsert(updated);
+    return Result.ok(updated);
+  }
+
+  @override
+  Future<Result<PetModel>> uploadPetPhoto(
+    String petId,
+    PetPhotoFile photo,
+  ) async {
+    lastUploadedPhotoPetId = petId;
+    lastUploadedPhoto = photo;
+    if (uploadPhotoError != null) {
+      return Result.error(uploadPhotoError!);
+    }
+
+    final existing = findPetById(petId);
+    if (existing == null) {
+      return const Result.error('Pet não encontrado.');
+    }
+
+    final updated = PetModel(
+      id: existing.id,
+      name: existing.name,
+      breedId: existing.breedId,
+      petSize: existing.petSize,
+      sex: existing.sex,
+      birthDate: existing.birthDate,
+      isNeutered: existing.isNeutered,
+      weightKg: existing.weightKg,
+      photoUrl: 'https://example.test/storage/pets/$petId/photo.jpg',
+      thumbnailUrl: 'https://example.test/storage/pets/$petId/thumbnail.jpg',
+      allergies: existing.allergies,
+      medicalConditions: existing.medicalConditions,
+      notes: existing.notes,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    _upsert(updated);
+    return Result.ok(updated);
+  }
+
+  void _upsert(PetModel pet) {
+    _pets = [
+      for (final item in _pets)
+        if (item.id != pet.id) item,
+      pet,
+    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    notifyListeners();
+  }
+
+  @override
+  void clear() {
+    _pets = [];
+    notifyListeners();
+  }
+}

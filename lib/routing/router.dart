@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/notifications/notification_repository.dart';
+import '../data/repositories/pets/pet_repository.dart';
 import '../ui/auth/login/view_models/login_viewmodel.dart';
 import '../ui/auth/login/widgets/login_screen.dart';
 import '../ui/core/localization/app_strings.dart';
@@ -16,6 +17,10 @@ import '../ui/home/widgets/home_screen.dart';
 import '../ui/menu/widgets/menu_screen.dart';
 import '../ui/notifications/view_models/notifications_viewmodel.dart';
 import '../ui/notifications/widgets/notifications_screen.dart';
+import '../ui/pets/create/view_models/pet_create_viewmodel.dart';
+import '../ui/pets/create/widgets/pet_create_screen.dart';
+import '../ui/pets/list/view_models/pets_viewmodel.dart';
+import '../ui/pets/list/widgets/pets_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/profile/widgets/partner_selection_screen.dart';
 import '../ui/profile/widgets/profile_screen.dart';
@@ -145,16 +150,42 @@ GoRouter router(
           GoRoute(
             path: Routes.pets,
             pageBuilder: (context, state) {
-              final strings = AppStrings.of(context);
               return buildTabPage(
                 state: state,
-                child: PlaceholderSectionScreen(
-                  title: strings.navPets,
-                  description: strings.petsScreenDescription,
-                  icon: Icons.pets_rounded,
+                child: PetsScreen(
+                  viewModel: PetsViewModel(
+                    petRepository: context.read<PetRepository>(),
+                    authRepository: context.read<AuthRepository>(),
+                  ),
                 ),
               );
             },
+            routes: [
+              GoRoute(
+                path: 'new',
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) {
+                  return PetCreateScreen(
+                    viewModel: PetCreateViewModel(
+                      petRepository: context.read<PetRepository>(),
+                    ),
+                  );
+                },
+              ),
+              GoRoute(
+                path: ':petId/edit',
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) {
+                  final petId = state.pathParameters['petId']!;
+                  return PetCreateScreen(
+                    viewModel: PetCreateViewModel(
+                      petRepository: context.read<PetRepository>(),
+                      petId: petId,
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             path: Routes.bookings,

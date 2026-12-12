@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'config/dependencies.dart';
 import 'data/repositories/auth/auth_repository.dart';
 import 'data/repositories/notifications/notification_repository.dart';
+import 'data/repositories/pets/pet_repository.dart';
 import 'routing/router.dart';
 import 'ui/core/localization/locale_controller.dart';
 import 'ui/core/role/user_role_mode_controller.dart';
@@ -25,6 +26,7 @@ class DogmeApp extends StatefulWidget {
 class _DogmeAppState extends State<DogmeApp> {
   late final AuthRepository _authRepository;
   late final NotificationRepository _notificationRepository;
+  late final PetRepository? _petRepository;
   late final ThemeController _themeController;
   late final LocaleController _localeController;
   late final UserRoleModeController _roleModeController;
@@ -36,6 +38,7 @@ class _DogmeAppState extends State<DogmeApp> {
     super.initState();
     _authRepository = context.read<AuthRepository>();
     _notificationRepository = context.read<NotificationRepository>();
+    _petRepository = context.read<PetRepository?>();
     _themeController = context.read<ThemeController>();
     _localeController = context.read<LocaleController>();
     _roleModeController = context.read<UserRoleModeController>();
@@ -72,6 +75,7 @@ class _DogmeAppState extends State<DogmeApp> {
       _wasAuthenticated = false;
       _themeController.resetTenantColors();
       _notificationRepository.clear();
+      _petRepository?.clear();
     }
   }
 

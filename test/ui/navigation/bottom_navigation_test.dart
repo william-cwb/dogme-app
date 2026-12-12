@@ -1,5 +1,6 @@
 import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
 import 'package:dogme_app/data/repositories/notifications/notification_repository.dart';
+import 'package:dogme_app/data/repositories/pets/pet_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/core/localization/locale_controller.dart';
@@ -12,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../fakes/fake_notification_repository.dart';
+import '../../fakes/fake_pet_repository.dart';
 
 class _AuthenticatedFakeAuthRepository extends AuthRepository {
   _AuthenticatedFakeAuthRepository({
@@ -275,6 +277,9 @@ void main() {
             ChangeNotifierProvider<AuthRepository>.value(value: authRepo),
             ChangeNotifierProvider<NotificationRepository>.value(
               value: FakeNotificationRepository(),
+            ),
+            ChangeNotifierProvider<PetRepository>.value(
+              value: FakePetRepository(),
             ),
           ],
           child: const DogmeApp(),
