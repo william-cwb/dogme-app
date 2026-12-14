@@ -1,5 +1,6 @@
 import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
 import 'package:dogme_app/data/repositories/notifications/notification_repository.dart';
+import 'package:dogme_app/data/repositories/providers/provider_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
 import 'package:dogme_app/data/services/api/model/notification_models.dart';
 import 'package:dogme_app/main.dart';
@@ -12,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../fakes/fake_notification_repository.dart';
+import '../../fakes/fake_provider_repository.dart';
 
 class _AuthRepoStub extends AuthRepository {
   @override
@@ -26,6 +28,8 @@ class _AuthRepoStub extends AuthRepository {
     name: 'Ana Pet',
     email: 'ana@dogme.pet',
     lang: 'pt_BR',
+    hasProvider: true,
+    providerId: 'prov-1',
   );
 
   @override
@@ -107,6 +111,9 @@ void main() {
             ),
             ChangeNotifierProvider<NotificationRepository>.value(
               value: notificationsRepo,
+            ),
+            ChangeNotifierProvider<ProviderRepository>(
+              create: (_) => FakeProviderRepository(),
             ),
           ],
           child: const DogmeApp(),

@@ -175,6 +175,49 @@ abstract class BaseApiClient {
     }
   }
 
+  @protected
+  Future<Result<({Uint8List bytes, String mimeType})>> requestBytes({
+    required String path,
+    String? token,
+  }) async {
+    final client = _clientFactory();
+    try {
+      final uri = buildUri(path);
+      final request = await client.getUrl(uri).timeout(ApiConfig.timeout);
+      request.headers.set(HttpHeaders.acceptHeader, '*/*');
+      request.headers.set(HttpHeaders.acceptLanguageHeader, _localeProvider());
+      if (token != null && token.isNotEmpty) {
+        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      }
+
+      final response = await request.close().timeout(ApiConfig.timeout);
+      final bytes = await consolidateHttpClientResponseBytes(response);
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final mimeType =
+            response.headers.contentType?.mimeType ?? 'application/octet-stream';
+        return Result.ok((bytes: bytes, mimeType: mimeType));
+      }
+
+      final bodyText = utf8.decode(bytes, allowMalformed: true);
+      return Result.error(
+        extractErrorMessage(tryDecodeMap(bodyText), response.statusCode),
+      );
+    } on SocketException {
+      return const Result.error(
+        'No fue posible conectar con el servidor. Verifica tu conexión.',
+      );
+    } on TimeoutException {
+      return const Result.error(
+        'Tiempo de espera agotado al conectar con el servidor.',
+      );
+    } on Exception catch (e) {
+      return Result.error(e.toString());
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   void _applyDefaultHeaders(
     HttpClientRequest request, {
     String? token,

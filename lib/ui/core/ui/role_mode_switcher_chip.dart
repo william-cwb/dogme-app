@@ -1,7 +1,9 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/auth/auth_repository.dart';
+import '../../../routing/routes.dart';
 import '../localization/app_strings.dart';
 import '../role/user_role_mode_controller.dart';
 import '../themes/dimens.dart';
@@ -30,7 +32,13 @@ class RoleModeSwitcherChip extends StatelessWidget {
         message: strings.roleSwitchTooltip,
         child: ActionChip(
           key: const ValueKey('appbar_role_switcher'),
-          onPressed: roleController.toggleMode,
+          onPressed: () {
+            roleController.toggleMode();
+            final goRouter = GoRouter.maybeOf(context);
+            if (goRouter != null && roleController.isPetOwner) {
+              goRouter.go(Routes.home);
+            }
+          },
           backgroundColor: colorScheme.secondaryContainer,
           side: BorderSide(
             color: colorScheme.secondary.withValues(alpha: 0.35),

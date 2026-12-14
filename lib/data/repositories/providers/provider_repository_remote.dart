@@ -26,6 +26,21 @@ class ProviderRepositoryRemote extends ProviderRepository {
   }
 
   @override
+  Future<Result<ProviderModel>> loadProvider(String providerId) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    final result = await _apiClient.fetchProvider(token, providerId);
+    if (result is Ok<ProviderModel>) {
+      _currentProvider = result.value;
+      notifyListeners();
+    }
+    return result;
+  }
+
+  @override
   Future<Result<ProviderModel>> createProvider(
     CreateProviderRequest request,
   ) async {
@@ -46,7 +61,25 @@ class ProviderRepositoryRemote extends ProviderRepository {
   }
 
   @override
-  Future<Result<void>> addProviderService(
+  Future<Result<ProviderModel>> updateProvider(
+    String providerId,
+    UpdateProviderRequest request,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    final result = await _apiClient.updateProvider(token, providerId, request);
+    if (result is Ok<ProviderModel>) {
+      _currentProvider = result.value;
+      notifyListeners();
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<ProviderServiceModel>> addProviderService(
     String providerId,
     CreateProviderServiceRequest request,
   ) async {
@@ -56,6 +89,19 @@ class ProviderRepositoryRemote extends ProviderRepository {
     }
 
     return _apiClient.createProviderService(token, providerId, request);
+  }
+
+  @override
+  Future<Result<void>> removeProviderService(
+    String providerId,
+    String serviceId,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.deleteProviderService(token, providerId, serviceId);
   }
 
   @override
@@ -74,6 +120,23 @@ class ProviderRepositoryRemote extends ProviderRepository {
       providerId: providerId,
       documentTypeId: documentTypeId,
       file: file,
+    );
+  }
+
+  @override
+  Future<Result<ProviderDocumentFile>> fetchProviderDocumentFile({
+    required String providerId,
+    required String documentId,
+  }) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.fetchProviderDocumentFile(
+      token,
+      providerId: providerId,
+      documentId: documentId,
     );
   }
 

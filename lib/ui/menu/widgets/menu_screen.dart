@@ -6,6 +6,7 @@ import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/repositories/notifications/notification_repository.dart';
 import '../../../routing/routes.dart';
 import '../../core/localization/app_strings.dart';
+import '../../core/role/user_role_mode_controller.dart';
 import '../../core/themes/colors.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/ui/role_mode_switcher_chip.dart';
@@ -23,12 +24,15 @@ class MenuScreen extends StatelessWidget {
     final strings = AppStrings.of(context);
 
     final authRepository = context.watch<AuthRepository>();
+    final roleController = context.watch<UserRoleModeController>();
     final unreadCount = context.select<NotificationRepository, int>(
       (repo) => repo.unreadCount,
     );
 
     final user = authRepository.currentUser;
     final tenant = authRepository.currentTenant;
+    final showProviderServices =
+        roleController.isProvider && (user?.canUseProviderMode ?? false);
 
     return Scaffold(
       appBar: AppBar(
@@ -114,6 +118,16 @@ class MenuScreen extends StatelessWidget {
                           badgeCount: unreadCount,
                           onTap: () => context.push(Routes.notifications),
                         ),
+                        if (showProviderServices) ...[
+                          const Divider(),
+                          _MenuItemTile(
+                            key: const ValueKey('menu_provider_services_tile'),
+                            icon: Icons.storefront_outlined,
+                            title: strings.providerManageTitle,
+                            subtitle: strings.menuProviderManageSubtitle,
+                            onTap: () => context.push(Routes.providerServices),
+                          ),
+                        ],
                         if (user?.canBecomeProvider == true) ...[
                           const Divider(),
                           _MenuItemTile(

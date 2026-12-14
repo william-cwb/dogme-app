@@ -85,13 +85,6 @@ class AppNavigationShell extends StatelessWidget {
           selectedIcon: Icons.event_note_rounded,
         ),
         _NavDestinationItem(
-          keyName: 'nav_tab_provider_services',
-          route: Routes.providerServices,
-          label: strings.navProviderServices,
-          icon: Icons.work_outline_rounded,
-          selectedIcon: Icons.work_rounded,
-        ),
-        _NavDestinationItem(
           keyName: 'nav_tab_menu',
           route: Routes.menu,
           label: strings.navMenu,

@@ -31,6 +31,8 @@ class ProviderModel {
     this.thumbnailUrl,
     this.createdAt,
     this.updatedAt,
+    this.services = const [],
+    this.documents = const [],
   });
 
   final String id;
@@ -45,6 +47,8 @@ class ProviderModel {
   final String? thumbnailUrl;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final List<ProviderServiceModel> services;
+  final List<ProviderDocumentModel> documents;
 
   factory ProviderModel.fromJson(Map<String, dynamic> json) {
     DateTime? tryParseDate(dynamic raw) {
@@ -60,6 +64,22 @@ class ProviderModel {
       return value.isEmpty ? null : value;
     }
 
+    final rawServices = json['services'];
+    final services = rawServices is List
+        ? rawServices
+              .whereType<Map<String, dynamic>>()
+              .map(ProviderServiceModel.fromJson)
+              .toList()
+        : const <ProviderServiceModel>[];
+
+    final rawDocs = json['documents'];
+    final documents = rawDocs is List
+        ? rawDocs
+              .whereType<Map<String, dynamic>>()
+              .map(ProviderDocumentModel.fromJson)
+              .toList()
+        : const <ProviderDocumentModel>[];
+
     return ProviderModel(
       id: (json['id'] ?? '').toString(),
       userId: (json['user_id'] ?? '').toString(),
@@ -73,7 +93,36 @@ class ProviderModel {
       thumbnailUrl: nullableString(json['thumbnail_url']),
       createdAt: tryParseDate(json['created_at']),
       updatedAt: tryParseDate(json['updated_at']),
+      services: services,
+      documents: documents,
     );
+  }
+}
+
+/// Payload enviado para `PUT /api/providers/{provider}`.
+class UpdateProviderRequest {
+  const UpdateProviderRequest({
+    required this.type,
+    required this.businessName,
+    required this.businessDocument,
+    this.description,
+  });
+
+  final ProviderType type;
+  final String businessName;
+  final String businessDocument;
+  final String? description;
+
+  Map<String, dynamic> toJson() {
+    final cleanedDescription = description?.trim();
+    return {
+      'type': type.apiValue,
+      'business_name': businessName.trim(),
+      'business_document': businessDocument.trim(),
+      'description': (cleanedDescription != null && cleanedDescription.isNotEmpty)
+          ? cleanedDescription
+          : null,
+    };
   }
 }
 
@@ -115,6 +164,53 @@ enum ServiceModality {
   const ServiceModality(this.apiValue);
 
   final String apiValue;
+
+  static ServiceModality fromApi(String? value) {
+    return switch (value) {
+      'on_site' => ServiceModality.onSite,
+      'remote' => ServiceModality.remote,
+      _ => ServiceModality.atHome,
+    };
+  }
+}
+
+/// Serviço vinculado ao fornecedor retornado por `ProviderServiceResource`.
+class ProviderServiceModel {
+  const ProviderServiceModel({
+    required this.id,
+    required this.providerId,
+    required this.catalogServiceId,
+    required this.modality,
+    required this.status,
+    this.catalogServiceName,
+  });
+
+  final String id;
+  final String providerId;
+  final String catalogServiceId;
+  final ServiceModality modality;
+  final String status;
+  final String? catalogServiceName;
+
+  factory ProviderServiceModel.fromJson(Map<String, dynamic> json) {
+    final catalogService = json['catalog_service'];
+    String? serviceName;
+    if (catalogService is Map<String, dynamic>) {
+      final rawName = catalogService['name'];
+      if (rawName is String && rawName.trim().isNotEmpty) {
+        serviceName = rawName.trim();
+      }
+    }
+
+    return ProviderServiceModel(
+      id: (json['id'] ?? '').toString(),
+      providerId: (json['provider_id'] ?? '').toString(),
+      catalogServiceId: (json['catalog_service_id'] ?? '').toString(),
+      modality: ServiceModality.fromApi(json['modality'] as String?),
+      status: (json['status'] ?? 'active').toString(),
+      catalogServiceName: serviceName,
+    );
+  }
 }
 
 /// Tipo de documento exigido por um serviço do catálogo.
@@ -227,6 +323,10 @@ class ProviderDocumentModel {
     required this.documentTypeId,
     required this.type,
     required this.status,
+    this.notes,
+    this.reviewedAt,
+    this.documentTypeCode,
+    this.documentTypeName,
   });
 
   final String id;
@@ -234,14 +334,49 @@ class ProviderDocumentModel {
   final String documentTypeId;
   final String type;
   final String status;
+  final String? notes;
+  final String? reviewedAt;
+  final String? documentTypeCode;
+  final String? documentTypeName;
+
+  bool get isRejected => status == 'rejected';
+  bool get isApproved => status == 'approved';
+  bool get isPending => status == 'pending';
 
   factory ProviderDocumentModel.fromJson(Map<String, dynamic> json) {
+    final rawNotes = json['notes'];
+    final notes = rawNotes is String && rawNotes.trim().isNotEmpty
+        ? rawNotes.trim()
+        : null;
+    final rawReviewedAt = json['reviewed_at'];
+    final reviewedAt = rawReviewedAt is String && rawReviewedAt.trim().isNotEmpty
+        ? rawReviewedAt.trim()
+        : null;
+
+    String? docCode;
+    String? docName;
+    final rawDocType = json['document_type'];
+    if (rawDocType is Map<String, dynamic>) {
+      final codeVal = rawDocType['code'];
+      if (codeVal is String && codeVal.trim().isNotEmpty) {
+        docCode = codeVal.trim();
+      }
+      final nameVal = rawDocType['name'];
+      if (nameVal is String && nameVal.trim().isNotEmpty) {
+        docName = nameVal.trim();
+      }
+    }
+
     return ProviderDocumentModel(
       id: (json['id'] ?? '').toString(),
       providerId: (json['provider_id'] ?? '').toString(),
       documentTypeId: (json['document_type_id'] ?? '').toString(),
       type: (json['type'] ?? '').toString(),
       status: (json['status'] ?? 'pending').toString(),
+      notes: notes,
+      reviewedAt: reviewedAt,
+      documentTypeCode: docCode,
+      documentTypeName: docName,
     );
   }
 }

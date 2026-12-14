@@ -37,6 +37,24 @@ class ProviderApiClient extends BaseApiClient {
     );
   }
 
+  Future<Result<ProviderModel>> fetchProvider(
+    String token,
+    String providerId,
+  ) {
+    return requestJson<ProviderModel>(
+      method: 'GET',
+      path: '/providers/$providerId',
+      token: token,
+      onSuccess: (body, _) {
+        final data = unwrapResourceMap(body);
+        if (data == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(ProviderModel.fromJson(data));
+      },
+    );
+  }
+
   Future<Result<ProviderModel>> createProvider(
     String token,
     CreateProviderRequest payload,
@@ -56,16 +74,55 @@ class ProviderApiClient extends BaseApiClient {
     );
   }
 
-  Future<Result<void>> createProviderService(
+  Future<Result<ProviderModel>> updateProvider(
+    String token,
+    String providerId,
+    UpdateProviderRequest payload,
+  ) {
+    return requestJson<ProviderModel>(
+      method: 'PUT',
+      path: '/providers/$providerId',
+      token: token,
+      body: payload.toJson(),
+      onSuccess: (body, _) {
+        final data = unwrapResourceMap(body);
+        if (data == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(ProviderModel.fromJson(data));
+      },
+    );
+  }
+
+  Future<Result<ProviderServiceModel>> createProviderService(
     String token,
     String providerId,
     CreateProviderServiceRequest payload,
   ) {
-    return requestJson<void>(
+    return requestJson<ProviderServiceModel>(
       method: 'POST',
       path: '/providers/$providerId/services',
       token: token,
       body: payload.toJson(),
+      onSuccess: (body, _) {
+        final data = unwrapResourceMap(body);
+        if (data == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(ProviderServiceModel.fromJson(data));
+      },
+    );
+  }
+
+  Future<Result<void>> deleteProviderService(
+    String token,
+    String providerId,
+    String serviceId,
+  ) {
+    return requestJson<void>(
+      method: 'DELETE',
+      path: '/providers/$providerId/services/$serviceId',
+      token: token,
       onSuccess: (_, _) => const Result.ok(null),
     );
   }
@@ -92,5 +149,33 @@ class ProviderApiClient extends BaseApiClient {
         return Result.ok(ProviderDocumentModel.fromJson(data));
       },
     );
+  }
+
+  Future<Result<ProviderDocumentFile>> fetchProviderDocumentFile(
+    String token, {
+    required String providerId,
+    required String documentId,
+  }) async {
+    final result = await requestBytes(
+      path: '/providers/$providerId/documents/$documentId/file',
+      token: token,
+    );
+    switch (result) {
+      case Ok(:final value):
+        final ext = value.mimeType.contains('pdf')
+            ? 'pdf'
+            : value.mimeType.contains('png')
+            ? 'png'
+            : 'jpg';
+        return Result.ok(
+          ProviderDocumentFile(
+            bytes: value.bytes,
+            filename: 'document.$ext',
+            mimeType: value.mimeType,
+          ),
+        );
+      case Error(:final error):
+        return Result.error(error);
+    }
   }
 }

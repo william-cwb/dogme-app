@@ -1,5 +1,6 @@
 import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
 import 'package:dogme_app/data/repositories/notifications/notification_repository.dart';
+import 'package:dogme_app/data/repositories/providers/provider_repository.dart';
 import 'package:dogme_app/data/repositories/pets/pet_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
 import 'package:dogme_app/main.dart';
@@ -13,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../fakes/fake_notification_repository.dart';
+import '../../fakes/fake_provider_repository.dart';
 import '../../fakes/fake_pet_repository.dart';
 
 class _AuthenticatedFakeAuthRepository extends AuthRepository {
@@ -159,6 +161,9 @@ void main() {
             ChangeNotifierProvider<NotificationRepository>.value(
               value: FakeNotificationRepository(),
             ),
+            ChangeNotifierProvider<ProviderRepository>(
+              create: (_) => FakeProviderRepository(),
+            ),
           ],
           child: const DogmeApp(),
         ),
@@ -211,7 +216,7 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
-      // Menu inferior atualizado para Fornecedor (continuando na tela de Perfil)
+      // Menu inferior atualizado para Fornecedor (Painel, Agenda e Menu; Serviços fica na tela de Menu)
       expect(
         find.byKey(const ValueKey('nav_tab_provider_dashboard')),
         findsOneWidget,
@@ -222,12 +227,18 @@ void main() {
       );
       expect(
         find.byKey(const ValueKey('nav_tab_provider_services')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.byKey(const ValueKey('nav_tab_pets')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('menu_provider_services_tile')),
+        findsOneWidget,
+      );
 
-      // Navega para Serviços (rota exclusiva de Fornecedor -> chip visível no header)
-      await tester.tap(find.byKey(const ValueKey('nav_tab_provider_services')));
+      // Navega para Serviços pelo Menu (rota exclusiva de Fornecedor -> chip visível no header)
+      await tester.tap(
+        find.byKey(const ValueKey('menu_provider_services_tile')),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -279,6 +290,9 @@ void main() {
             ChangeNotifierProvider<AuthRepository>.value(value: authRepo),
             ChangeNotifierProvider<NotificationRepository>.value(
               value: FakeNotificationRepository(),
+            ),
+            ChangeNotifierProvider<ProviderRepository>(
+              create: (_) => FakeProviderRepository(),
             ),
             ChangeNotifierProvider<PetRepository>.value(
               value: FakePetRepository(),
@@ -421,6 +435,9 @@ void main() {
             ChangeNotifierProvider<NotificationRepository>.value(
               value: FakeNotificationRepository(),
             ),
+            ChangeNotifierProvider<ProviderRepository>(
+              create: (_) => FakeProviderRepository(),
+            ),
           ],
           child: const DogmeApp(),
         ),
@@ -489,6 +506,9 @@ void main() {
             ChangeNotifierProvider<AuthRepository>.value(value: authRepo),
             ChangeNotifierProvider<NotificationRepository>.value(
               value: FakeNotificationRepository(),
+            ),
+            ChangeNotifierProvider<ProviderRepository>(
+              create: (_) => FakeProviderRepository(),
             ),
           ],
           child: const DogmeApp(),

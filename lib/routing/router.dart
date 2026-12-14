@@ -27,6 +27,8 @@ import '../ui/pets/list/widgets/pets_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/profile/widgets/partner_selection_screen.dart';
 import '../ui/profile/widgets/profile_screen.dart';
+import '../ui/provider/manage/view_models/provider_manage_viewmodel.dart';
+import '../ui/provider/manage/widgets/provider_manage_screen.dart';
 import '../ui/provider/register/view_models/provider_register_viewmodel.dart';
 import '../ui/provider/register/widgets/provider_register_screen.dart';
 import 'routes.dart';
@@ -136,6 +138,18 @@ GoRouter router(
         builder: (context, state) {
           return ProviderRegisterScreen(
             viewModel: ProviderRegisterViewModel(
+              providerRepository: context.read<ProviderRepository>(),
+              authRepository: context.read<AuthRepository>(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.providerServices,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          return ProviderManageScreen(
+            viewModel: ProviderManageViewModel(
               providerRepository: context.read<ProviderRepository>(),
               authRepository: context.read<AuthRepository>(),
             ),
@@ -261,20 +275,6 @@ GoRouter router(
               );
             },
           ),
-          GoRoute(
-            path: Routes.providerServices,
-            pageBuilder: (context, state) {
-              final strings = AppStrings.of(context);
-              return buildTabPage(
-                state: state,
-                child: PlaceholderSectionScreen(
-                  title: strings.navProviderServices,
-                  description: strings.providerServicesDescription,
-                  icon: Icons.work_rounded,
-                ),
-              );
-            },
-          ),
 
           // Aba compartilhada — Menu (com atalhos para Perfil e Notificações)
           GoRoute(
@@ -322,7 +322,7 @@ GoRouter router(
 
 int _tabIndexFor(String location, AppRoleMode mode) {
   if (location == Routes.menu || location.startsWith('${Routes.menu}/')) {
-    return 3;
+    return mode == AppRoleMode.provider ? 2 : 3;
   }
 
   return switch (mode) {
@@ -335,7 +335,6 @@ int _tabIndexFor(String location, AppRoleMode mode) {
     AppRoleMode.provider => switch (location) {
       Routes.providerDashboard => 0,
       Routes.providerSchedule => 1,
-      Routes.providerServices => 2,
       _ => 0,
     },
   };

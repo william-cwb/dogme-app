@@ -1251,4 +1251,203 @@ class AppStrings {
     ptBr: 'Cadastro criado, mas alguns serviços ou documentos não puderam ser enviados. Você poderá completá-los no painel.',
     enUs: 'Profile created, but some services or documents could not be uploaded. You can complete them in your dashboard.',
   );
+
+  // Gestão do Fornecedor (Perfil, Serviços e Documentos)
+  String get providerManageTitle => _t(
+    esMx: 'Configuración de proveedor',
+    ptBr: 'Configurações do fornecedor',
+    enUs: 'Provider settings',
+  );
+
+  String get menuProviderManageSubtitle => _t(
+    esMx: 'Perfil comercial, servicios ofrecidos y documentos',
+    ptBr: 'Perfil comercial, serviços oferecidos e documentos',
+    enUs: 'Business profile, offered services, and documents',
+  );
+
+  String get providerManageTabProfile => _t(
+    esMx: 'Perfil',
+    ptBr: 'Cadastro',
+    enUs: 'Profile',
+  );
+
+  String get providerManageTabServices => _t(
+    esMx: 'Servicios',
+    ptBr: 'Serviços',
+    enUs: 'Services',
+  );
+
+  String get providerManageTabDocuments => _t(
+    esMx: 'Documentos',
+    ptBr: 'Documentos',
+    enUs: 'Documents',
+  );
+
+  String get providerStatusIncomplete => _t(
+    esMx: 'Incompleto',
+    ptBr: 'Incompleto',
+    enUs: 'Incomplete',
+  );
+
+  String get providerStatusUnderReview => _t(
+    esMx: 'En revisión',
+    ptBr: 'Em análise',
+    enUs: 'Under review',
+  );
+
+  String get providerStatusActive => _t(
+    esMx: 'Aprobado / Activo',
+    ptBr: 'Aprovado / Ativo',
+    enUs: 'Approved / Active',
+  );
+
+  String get providerStatusRefused => _t(
+    esMx: 'Rechazado',
+    ptBr: 'Recusado',
+    enUs: 'Refused',
+  );
+
+  String get providerStatusSuspended => _t(
+    esMx: 'Suspendido',
+    ptBr: 'Suspenso',
+    enUs: 'Suspended',
+  );
+
+  String get providerStatusBlocked => _t(
+    esMx: 'Bloqueado',
+    ptBr: 'Bloqueado',
+    enUs: 'Blocked',
+  );
+
+  String get providerDocStatusPending => _t(
+    esMx: 'Pendiente',
+    ptBr: 'Pendente',
+    enUs: 'Pending',
+  );
+
+  String get providerDocStatusApproved => _t(
+    esMx: 'Aprobado',
+    ptBr: 'Aprovado',
+    enUs: 'Approved',
+  );
+
+  String get providerDocStatusRejected => _t(
+    esMx: 'Rechazado',
+    ptBr: 'Rejeitado',
+    enUs: 'Rejected',
+  );
+
+  String get providerDocStatusMissing => _t(
+    esMx: 'No enviado',
+    ptBr: 'Não enviado',
+    enUs: 'Not uploaded',
+  );
+
+  String get providerManageSaveButton => _t(
+    esMx: 'Guardar cambios',
+    ptBr: 'Salvar alterações',
+    enUs: 'Save changes',
+  );
+
+  String get providerManageSavingButton => _t(
+    esMx: 'Guardando...',
+    ptBr: 'Salvando...',
+    enUs: 'Saving...',
+  );
+
+  String get providerManageUpdatedSuccess => _t(
+    esMx: 'Datos del proveedor actualizados.',
+    ptBr: 'Dados do fornecedor atualizados.',
+    enUs: 'Provider details updated.',
+  );
+
+  String get providerManageAddServiceButton => _t(
+    esMx: 'Agregar servicio',
+    ptBr: 'Adicionar serviço',
+    enUs: 'Add service',
+  );
+
+  String get providerManageNoServices => _t(
+    esMx: 'Aún no tienes servicios agregados.',
+    ptBr: 'Você ainda não adicionou serviços.',
+    enUs: 'You have not added any services yet.',
+  );
+
+  String get providerManageAllServicesAdded => _t(
+    esMx: 'Ya agregaste todos los servicios disponibles del catálogo.',
+    ptBr: 'Você já adicionou todos os serviços disponíveis do catálogo.',
+    enUs: 'You have already added all available catalog services.',
+  );
+
+  String get providerManageServiceAddedSuccess => _t(
+    esMx: 'Servicio agregado correctamente.',
+    ptBr: 'Serviço adicionado com sucesso.',
+    enUs: 'Service added successfully.',
+  );
+
+  String get providerManageServiceRemovedSuccess => _t(
+    esMx: 'Servicio eliminado correctamente.',
+    ptBr: 'Serviço removido com sucesso.',
+    enUs: 'Service removed successfully.',
+  );
+
+  String get providerManageRemoveServiceTitle => _t(
+    esMx: 'Eliminar servicio',
+    ptBr: 'Remover serviço',
+    enUs: 'Remove service',
+  );
+
+  String providerManageRemoveServiceMessage(String name) => _t(
+    esMx: '¿Seguro que deseas quitar "$name" de tus servicios ofrecidos?',
+    ptBr: 'Tem certeza de que deseja remover "$name" dos seus serviços oferecidos?',
+    enUs: 'Are you sure you want to remove "$name" from your offered services?',
+  );
+
+  String get providerManageReuploadAction => _t(
+    esMx: 'Reenviar archivo',
+    ptBr: 'Reenviar arquivo',
+    enUs: 'Re-upload file',
+  );
+
+  String get providerManageDocumentUploadedSuccess => _t(
+    esMx: 'Documento enviado para revisión.',
+    ptBr: 'Documento enviado para análise.',
+    enUs: 'Document uploaded for review.',
+  );
+
+  String get providerManageRejectionReasonLabel => _t(
+    esMx: 'Motivo del rechazo:',
+    ptBr: 'Motivo da rejeição:',
+    enUs: 'Rejection reason:',
+  );
+
+  String get providerManageNoDocuments => _t(
+    esMx: 'No hay documentos requeridos para tus servicios actuales.',
+    ptBr: 'Não há documentos exigidos para os seus serviços atuais.',
+    enUs: 'No documents are required for your current services.',
+  );
+
+  String get providerManageLoadError => _t(
+    esMx: 'No se pudo cargar tu perfil de proveedor.',
+    ptBr: 'Não foi possível carregar seu perfil de fornecedor.',
+    enUs: 'Could not load your provider profile.',
+  );
+
+  String get providerManageViewDocumentAction => _t(
+    esMx: 'Ver archivo',
+    ptBr: 'Visualizar arquivo',
+    enUs: 'View file',
+  );
+
+  String get providerManageViewDocumentError => _t(
+    esMx: 'No se pudo cargar el archivo del documento.',
+    ptBr: 'Não foi possível carregar o arquivo do documento.',
+    enUs: 'Could not load the document file.',
+  );
+
+  String get providerManagePdfPreviewHint => _t(
+    esMx: 'Archivo PDF adjuntado correctamente.',
+    ptBr: 'Arquivo PDF anexado corretamente.',
+    enUs: 'PDF file attached successfully.',
+  );
 }
