@@ -18,10 +18,27 @@ abstract class AuthRepository extends ChangeNotifier {
     required String password,
   });
 
+  Future<Result<void>> register({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    return const Result.ok(null);
+  }
+
   Future<Result<void>> logout();
 
   Future<Result<void>> updateLanguage(String lang) async {
     return const Result.ok(null);
+  }
+
+  Future<Result<UserModel>> updateProfile(UpdateProfileRequest request) async {
+    final user = currentUser;
+    if (user != null) {
+      return Result.ok(user);
+    }
+    return const Result.error('Sesión no iniciada.');
   }
 
   Future<Result<List<TenantModel>>> loadAccessibleTenants() async {

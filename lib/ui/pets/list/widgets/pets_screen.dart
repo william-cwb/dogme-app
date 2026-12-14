@@ -49,6 +49,10 @@ class _PetsScreenState extends State<PetsScreen> {
     await context.push(Routes.petInvite(pet.id));
   }
 
+  Future<void> _openPetVaccines(PetModel pet) async {
+    await context.push(Routes.petVaccines(pet.id));
+  }
+
   String _sexLabel(PetSex sex, AppStrings strings) {
     return switch (sex) {
       PetSex.male => strings.petSexMale,
@@ -230,8 +234,10 @@ class _PetsScreenState extends State<PetsScreen> {
                         guestBadgeLabel: strings.petGuestBadge,
                         editTooltip: strings.petEditTooltip,
                         inviteTooltip: strings.petInviteTooltip,
+                        vaccinesTooltip: strings.petVaccinesTooltip,
                         onEdit: () => _openEditPet(pet),
                         onInvite: () => _openInvitePet(pet),
+                        onVaccines: () => _openPetVaccines(pet),
                       );
                     },
                   ),
@@ -254,8 +260,10 @@ class _PetCard extends StatelessWidget {
     required this.guestBadgeLabel,
     required this.editTooltip,
     required this.inviteTooltip,
+    required this.vaccinesTooltip,
     required this.onEdit,
     required this.onInvite,
+    required this.onVaccines,
   });
 
   final PetModel pet;
@@ -265,8 +273,10 @@ class _PetCard extends StatelessWidget {
   final String guestBadgeLabel;
   final String editTooltip;
   final String inviteTooltip;
+  final String vaccinesTooltip;
   final VoidCallback onEdit;
   final VoidCallback onInvite;
+  final VoidCallback onVaccines;
 
   @override
   Widget build(BuildContext context) {
@@ -392,6 +402,16 @@ class _PetCard extends StatelessWidget {
                       ),
                     ],
                   ],
+                ),
+              ),
+              IconButton(
+                key: ValueKey('pet_vaccines_button_${pet.id}'),
+                tooltip: vaccinesTooltip,
+                onPressed: onVaccines,
+                icon: Icon(
+                  Icons.vaccines_outlined,
+                  size: 20,
+                  color: dogmeColors.inkMuted,
                 ),
               ),
               if (pet.isOwner) ...[

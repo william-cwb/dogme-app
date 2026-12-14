@@ -372,3 +372,148 @@ class PetGuestModel {
     );
   }
 }
+
+/// Vacina do catálogo retornada por `GET /api/catalog-vaccines`.
+class CatalogVaccineModel {
+  const CatalogVaccineModel({
+    required this.id,
+    required this.name,
+    this.speciesId,
+    this.code,
+    this.description,
+    this.isMandatoryDefault = false,
+    this.validityDays,
+  });
+
+  final String id;
+  final String name;
+  final String? speciesId;
+  final String? code;
+  final String? description;
+  final bool isMandatoryDefault;
+  final int? validityDays;
+
+  factory CatalogVaccineModel.fromJson(Map<String, dynamic> json) {
+    String? clean(dynamic raw) {
+      if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+      return null;
+    }
+
+    return CatalogVaccineModel(
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      speciesId: clean(json['species_id']),
+      code: clean(json['code']),
+      description: clean(json['description']),
+      isMandatoryDefault: json['is_mandatory_default'] == true,
+      validityDays: (json['validity_days'] as num?)?.toInt(),
+    );
+  }
+}
+
+/// Registro de vacina aplicada ao pet (`PetVaccineResource`).
+class PetVaccineModel {
+  const PetVaccineModel({
+    required this.id,
+    required this.petId,
+    required this.catalogVaccineId,
+    this.appliedDate,
+    this.nextDoseDate,
+    this.batchNumber,
+    this.notes,
+    this.appliedByProviderName,
+    this.appliedByName,
+    this.catalogVaccine,
+  });
+
+  final String id;
+  final String petId;
+  final String catalogVaccineId;
+  final DateTime? appliedDate;
+  final DateTime? nextDoseDate;
+  final String? batchNumber;
+  final String? notes;
+  final String? appliedByProviderName;
+  final String? appliedByName;
+  final CatalogVaccineModel? catalogVaccine;
+
+  String get displayName => catalogVaccine?.name ?? catalogVaccineId;
+
+  factory PetVaccineModel.fromJson(Map<String, dynamic> json) {
+    DateTime? tryParseDate(dynamic raw) {
+      if (raw is String && raw.trim().isNotEmpty) {
+        return DateTime.tryParse(raw.trim());
+      }
+      return null;
+    }
+
+    String? clean(dynamic raw) {
+      if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+      return null;
+    }
+
+    final rawCatalog = json['catalog_vaccine'];
+
+    return PetVaccineModel(
+      id: (json['id'] ?? '').toString(),
+      petId: (json['pet_id'] ?? '').toString(),
+      catalogVaccineId: (json['catalog_vaccine_id'] ?? '').toString(),
+      appliedDate: tryParseDate(json['applied_date']),
+      nextDoseDate: tryParseDate(json['next_dose_date']),
+      batchNumber: clean(json['batch_number']),
+      notes: clean(json['notes']),
+      appliedByProviderName: clean(json['applied_by_provider_name']),
+      appliedByName: clean(json['applied_by_name']),
+      catalogVaccine: rawCatalog is Map<String, dynamic>
+          ? CatalogVaccineModel.fromJson(rawCatalog)
+          : null,
+    );
+  }
+}
+
+/// Payload para criação de vacina do pet (`POST /api/pets/vaccines`).
+class CreatePetVaccineRequest {
+  const CreatePetVaccineRequest({
+    required this.petId,
+    required this.catalogVaccineId,
+    this.appliedDate,
+    this.nextDoseDate,
+    this.batchNumber,
+    this.notes,
+    this.appliedByName,
+  });
+
+  final String petId;
+  final String catalogVaccineId;
+  final DateTime? appliedDate;
+  final DateTime? nextDoseDate;
+  final String? batchNumber;
+  final String? notes;
+  final String? appliedByName;
+
+  Map<String, dynamic> toJson() {
+    String? formatIsoDate(DateTime? date) {
+      if (date == null) return null;
+      final year = date.year.toString().padLeft(4, '0');
+      final month = date.month.toString().padLeft(2, '0');
+      final day = date.day.toString().padLeft(2, '0');
+      return '$year-$month-$day';
+    }
+
+    String? clean(String? value) {
+      if (value == null) return null;
+      final trimmed = value.trim();
+      return trimmed.isEmpty ? null : trimmed;
+    }
+
+    return {
+      'pet_id': petId,
+      'catalog_vaccine_id': catalogVaccineId,
+      'applied_date': formatIsoDate(appliedDate),
+      'next_dose_date': formatIsoDate(nextDoseDate),
+      'batch_number': clean(batchNumber),
+      'notes': clean(notes),
+      'applied_by_name': clean(appliedByName),
+    };
+  }
+}

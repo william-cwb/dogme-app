@@ -86,6 +86,42 @@ class AuthRepositoryRemote extends AuthRepository {
   }
 
   @override
+  Future<Result<void>> register({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final result = await _authApiClient.register(
+      RegisterRequest(
+        name: name,
+        email: email,
+        password: password,
+        passwordConfirmation: passwordConfirmation,
+      ),
+    );
+
+    switch (result) {
+      case Ok<LoginResponse>():
+        _authToken = result.value.token;
+        _currentUser = result.value.user;
+        _currentTenant = result.value.tenant;
+        await _secureStorageService.saveToken(result.value.token);
+        if (_currentTenant == null) {
+          final meResult = await _authApiClient.me(result.value.token);
+          if (meResult case Ok<MeResponse>(:final value)) {
+            _currentUser = value.user;
+            _currentTenant = value.tenant;
+          }
+        }
+        notifyListeners();
+        return const Result.ok(null);
+      case Error<LoginResponse>():
+        return Result.error(result.error);
+    }
+  }
+
+  @override
   Future<Result<void>> logout() async {
     final token = _authToken;
     try {
@@ -113,6 +149,24 @@ class AuthRepositoryRemote extends AuthRepository {
         _currentUser = result.value;
         notifyListeners();
         return const Result.ok(null);
+      case Error<UserModel>():
+        return Result.error(result.error);
+    }
+  }
+
+  @override
+  Future<Result<UserModel>> updateProfile(UpdateProfileRequest request) async {
+    final token = _authToken;
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    final result = await _authApiClient.updateProfile(token, request);
+    switch (result) {
+      case Ok<UserModel>():
+        _currentUser = result.value;
+        notifyListeners();
+        return Result.ok(result.value);
       case Error<UserModel>():
         return Result.error(result.error);
     }

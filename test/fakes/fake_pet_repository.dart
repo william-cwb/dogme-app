@@ -8,6 +8,8 @@ class FakePetRepository extends PetRepository {
     List<SpeciesModel>? species,
     Map<String, List<BreedModel>>? breedsBySpecies,
     Map<String, List<PetGuestModel>>? guestsByPet,
+    Map<String, List<PetVaccineModel>>? vaccinesByPet,
+    List<CatalogVaccineModel>? catalogVaccines,
     this.createError,
     this.updateError,
     this.uploadPhotoError,
@@ -18,6 +20,26 @@ class FakePetRepository extends PetRepository {
          for (final entry in (guestsByPet ?? const {}).entries)
            entry.key: List<PetGuestModel>.from(entry.value),
        },
+       _vaccinesByPet = {
+         for (final entry in (vaccinesByPet ?? const {}).entries)
+           entry.key: List<PetVaccineModel>.from(entry.value),
+       },
+       _catalogVaccines =
+           catalogVaccines ??
+           const [
+             CatalogVaccineModel(
+               id: 'vac-rabies',
+               speciesId: 'sp-dog',
+               name: 'Antirrábica',
+               validityDays: 365,
+             ),
+             CatalogVaccineModel(
+               id: 'vac-v10',
+               speciesId: 'sp-dog',
+               name: 'Polivalente V10',
+               validityDays: 365,
+             ),
+           ],
        _species =
            species ??
            const [
@@ -50,8 +72,11 @@ class FakePetRepository extends PetRepository {
 
   List<PetModel> _pets;
   final Map<String, List<PetGuestModel>> _guestsByPet;
+  final Map<String, List<PetVaccineModel>> _vaccinesByPet;
+  final List<CatalogVaccineModel> _catalogVaccines;
   final List<SpeciesModel> _species;
   final Map<String, List<BreedModel>> _breedsBySpecies;
+  int _vaccineSeq = 0;
 
   String? createError;
   String? updateError;
@@ -268,6 +293,62 @@ class FakePetRepository extends PetRepository {
     }
 
     _guestsByPet[petId]?.removeWhere((guest) => guest.id == userId);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<List<CatalogVaccineModel>>> loadCatalogVaccines({
+    String? speciesId,
+  }) async {
+    if (speciesId == null || speciesId.isEmpty) {
+      return Result.ok(List.unmodifiable(_catalogVaccines));
+    }
+    return Result.ok(
+      _catalogVaccines
+          .where((v) => v.speciesId == null || v.speciesId == speciesId)
+          .toList(),
+    );
+  }
+
+  @override
+  Future<Result<List<PetVaccineModel>>> loadPetVaccines(String petId) async {
+    return Result.ok(List.unmodifiable(_vaccinesByPet[petId] ?? const []));
+  }
+
+  @override
+  Future<Result<PetVaccineModel>> createPetVaccine(
+    CreatePetVaccineRequest request,
+  ) async {
+    _vaccineSeq += 1;
+    final catalog = _catalogVaccines
+        .where((v) => v.id == request.catalogVaccineId)
+        .firstOrNull;
+    final created = PetVaccineModel(
+      id: 'pv-$_vaccineSeq',
+      petId: request.petId,
+      catalogVaccineId: request.catalogVaccineId,
+      appliedDate: request.appliedDate,
+      nextDoseDate: request.nextDoseDate,
+      batchNumber: request.batchNumber?.trim().isEmpty ?? true
+          ? null
+          : request.batchNumber?.trim(),
+      appliedByName: request.appliedByName?.trim().isEmpty ?? true
+          ? null
+          : request.appliedByName?.trim(),
+      notes: request.notes?.trim().isEmpty ?? true
+          ? null
+          : request.notes?.trim(),
+      catalogVaccine: catalog,
+    );
+    _vaccinesByPet.putIfAbsent(request.petId, () => []).insert(0, created);
+    return Result.ok(created);
+  }
+
+  @override
+  Future<Result<void>> deletePetVaccine(String vaccineId) async {
+    for (final list in _vaccinesByPet.values) {
+      list.removeWhere((v) => v.id == vaccineId);
+    }
     return const Result.ok(null);
   }
 

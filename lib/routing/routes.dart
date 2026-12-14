@@ -2,6 +2,7 @@
 abstract final class Routes {
   static const splash = '/splash';
   static const login = '/login';
+  static const register = '/register';
 
   // Rotas de Proprietário de Pet
   static const home = '/';
@@ -9,6 +10,7 @@ abstract final class Routes {
   static const petCreate = '/pets/new';
   static String petEdit(String petId) => '/pets/$petId/edit';
   static String petInvite(String petId) => '/pets/$petId/invite';
+  static String petVaccines(String petId) => '/pets/$petId/vaccines';
   static const bookings = '/bookings';
 
   // Rotas de Fornecedor / Prestador

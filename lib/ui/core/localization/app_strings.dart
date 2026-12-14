@@ -1450,4 +1450,297 @@ class AppStrings {
     ptBr: 'Arquivo PDF anexado corretamente.',
     enUs: 'PDF file attached successfully.',
   );
+
+  // --- Pet Vaccines ---
+  String get petVaccinesTooltip => _t(
+    esMx: 'Vacunas',
+    ptBr: 'Vacinas',
+    enUs: 'Vaccines',
+  );
+
+  String get confirmButton => _t(
+    esMx: 'Confirmar',
+    ptBr: 'Confirmar',
+    enUs: 'Confirm',
+  );
+
+  String get petVaccinesTitle => _t(
+    esMx: 'Cartilla de vacunación',
+    ptBr: 'Carteira de vacinas',
+    enUs: 'Vaccination card',
+  );
+
+  String get petVaccinesAddButton => _t(
+    esMx: 'Registrar vacuna',
+    ptBr: 'Registrar vacina',
+    enUs: 'Add vaccine',
+  );
+
+  String get petVaccinesEmptyTitle => _t(
+    esMx: 'Aún no hay vacunas registradas',
+    ptBr: 'Nenhuma vacina registrada ainda',
+    enUs: 'No vaccines recorded yet',
+  );
+
+  String get petVaccinesEmptySubtitle => _t(
+    esMx: 'Lleva el historial de dosis aplicadas y próximos refuerzos de tu mascota.',
+    ptBr: 'Acompanhe o histórico de doses aplicadas e próximos reforços do seu pet.',
+    enUs: 'Keep track of applied doses and upcoming booster dates for your pet.',
+  );
+
+  String get petVaccineSelectLabel => _t(
+    esMx: 'Vacuna *',
+    ptBr: 'Vacina *',
+    enUs: 'Vaccine *',
+  );
+
+  String get petVaccineSelectRequired => _t(
+    esMx: 'Selecciona una vacuna del catálogo.',
+    ptBr: 'Selecione uma vacina do catálogo.',
+    enUs: 'Select a vaccine from the catalog.',
+  );
+
+  String get petVaccineAppliedDateLabel => _t(
+    esMx: 'Fecha de aplicación',
+    ptBr: 'Data da aplicação',
+    enUs: 'Applied date',
+  );
+
+  String get petVaccineNextDoseDateLabel => _t(
+    esMx: 'Próxima dosis (opcional)',
+    ptBr: 'Próxima dose (opcional)',
+    enUs: 'Next dose (optional)',
+  );
+
+  String get petVaccineBatchLabel => _t(
+    esMx: 'Lote (opcional)',
+    ptBr: 'Lote (opcional)',
+    enUs: 'Batch number (optional)',
+  );
+
+  String get petVaccineAppliedByLabel => _t(
+    esMx: 'Veterinario / clínica (opcional)',
+    ptBr: 'Veterinário / clínica (opcional)',
+    enUs: 'Veterinarian / clinic (optional)',
+  );
+
+  String get petVaccineNotesLabel => _t(
+    esMx: 'Observaciones (opcional)',
+    ptBr: 'Observações (opcional)',
+    enUs: 'Notes (optional)',
+  );
+
+  String get petVaccineSaveButton => _t(
+    esMx: 'Guardar vacuna',
+    ptBr: 'Salvar vacina',
+    enUs: 'Save vaccine',
+  );
+
+  String get petVaccineAddedSuccess => _t(
+    esMx: 'Vacuna registrada correctamente.',
+    ptBr: 'Vacina registrada com sucesso.',
+    enUs: 'Vaccine recorded successfully.',
+  );
+
+  String get petVaccineDeletedSuccess => _t(
+    esMx: 'Vacuna eliminada.',
+    ptBr: 'Vacina removida.',
+    enUs: 'Vaccine removed.',
+  );
+
+  String get petVaccineDeleteTitle => _t(
+    esMx: 'Eliminar vacuna',
+    ptBr: 'Remover vacina',
+    enUs: 'Remove vaccine',
+  );
+
+  String petVaccineDeleteMessage(String name) => _t(
+    esMx: '¿Deseas eliminar el registro de "$name"?',
+    ptBr: 'Deseja remover o registro de "$name"?',
+    enUs: 'Do you want to remove the "$name" record?',
+  );
+
+  String get petVaccineNoCatalog => _t(
+    esMx: 'No hay vacunas disponibles en el catálogo.',
+    ptBr: 'Não há vacinas disponíveis no catálogo.',
+    enUs: 'No vaccines available in the catalog.',
+  );
+
+  String get petVaccinePickDateHint => _t(
+    esMx: 'Seleccionar fecha',
+    ptBr: 'Selecionar data',
+    enUs: 'Select date',
+  );
+
+  String get petVaccineClearDate => _t(
+    esMx: 'Limpiar',
+    ptBr: 'Limpar',
+    enUs: 'Clear',
+  );
+
+  String get petVaccinePickerTitle => _t(
+    esMx: 'Seleccionar vacuna',
+    ptBr: 'Selecionar vacina',
+    enUs: 'Select vaccine',
+  );
+
+  String get petVaccinePickerPlaceholder => _t(
+    esMx: 'Toca para elegir una vacuna',
+    ptBr: 'Toque para escolher uma vacina',
+    enUs: 'Tap to choose a vaccine',
+  );
+
+  String get petVaccineSearchHint => _t(
+    esMx: 'Buscar vacuna por nombre o código...',
+    ptBr: 'Buscar vacina por nome ou código...',
+    enUs: 'Search vaccine by name or code...',
+  );
+
+  String get petVaccineSearchEmpty => _t(
+    esMx: 'Ninguna vacuna coincide con tu búsqueda.',
+    ptBr: 'Nenhuma vacina encontrada para a busca.',
+    enUs: 'No vaccines match your search.',
+  );
+
+  String get petVaccineMandatoryBadge => _t(
+    esMx: 'Recomendada',
+    ptBr: 'Obrigatória',
+    enUs: 'Mandatory',
+  );
+
+  String petVaccineValidityLabel(int days) => _t(
+    esMx: 'Validez: $days días',
+    ptBr: 'Validade: $days dias',
+    enUs: 'Validity: $days days',
+  );
+
+  // --- Register / Signup ---
+  String get registerTitle => _t(
+    esMx: 'Crear cuenta',
+    ptBr: 'Criar conta',
+    enUs: 'Create account',
+  );
+
+  String get registerSubtitle => _t(
+    esMx: 'Regístrate para gestionar tus mascotas y encontrar servicios pet.',
+    ptBr: 'Cadastre-se para gerenciar seus pets e encontrar serviços pet.',
+    enUs: 'Sign up to manage your pets and discover pet services.',
+  );
+
+  String get fullNameLabel => _t(
+    esMx: 'Nombre completo',
+    ptBr: 'Nome completo',
+    enUs: 'Full name',
+  );
+
+  String get fullNameHint => _t(
+    esMx: 'Ej.: Ana García',
+    ptBr: 'Ex.: Ana Silva',
+    enUs: 'e.g., Jane Doe',
+  );
+
+  String get fullNameRequired => _t(
+    esMx: 'Ingresa tu nombre.',
+    ptBr: 'Informe seu nome.',
+    enUs: 'Enter your name.',
+  );
+
+  String get confirmPasswordLabel => _t(
+    esMx: 'Confirmar contraseña',
+    ptBr: 'Confirmar senha',
+    enUs: 'Confirm password',
+  );
+
+  String get passwordMinLength => _t(
+    esMx: 'La contraseña debe tener al menos 8 caracteres.',
+    ptBr: 'A senha deve ter pelo menos 8 caracteres.',
+    enUs: 'Password must be at least 8 characters.',
+  );
+
+  String get passwordMismatch => _t(
+    esMx: 'Las contraseñas no coinciden.',
+    ptBr: 'As senhas não conferem.',
+    enUs: 'Passwords do not match.',
+  );
+
+  String get registerButton => _t(
+    esMx: 'Crear cuenta',
+    ptBr: 'Criar conta',
+    enUs: 'Create account',
+  );
+
+  String get registering => _t(
+    esMx: 'Creando cuenta...',
+    ptBr: 'Criando conta...',
+    enUs: 'Creating account...',
+  );
+
+  String get alreadyHaveAccountPrompt => _t(
+    esMx: '¿Ya tienes una cuenta?',
+    ptBr: 'Já tem uma conta?',
+    enUs: 'Already have an account?',
+  );
+
+  String get registerGenericError => _t(
+    esMx: 'No se pudo crear la cuenta. Intenta nuevamente.',
+    ptBr: 'Não foi possível criar a conta. Tente novamente.',
+    enUs: 'Could not create account. Please try again.',
+  );
+
+  // --- Profile Editing ---
+  String get profileEditTitle => _t(
+    esMx: 'Editar perfil',
+    ptBr: 'Editar perfil',
+    enUs: 'Edit profile',
+  );
+
+  String get profileEditAction => _t(
+    esMx: 'Editar datos',
+    ptBr: 'Editar dados',
+    enUs: 'Edit profile',
+  );
+
+  String get profilePhoneLabel => _t(
+    esMx: 'Teléfono (E.164, opcional)',
+    ptBr: 'Telefone (E.164, opcional)',
+    enUs: 'Phone (E.164, optional)',
+  );
+
+  String get profilePhoneHint => '+525512345678';
+
+  String get profilePhoneInvalid => _t(
+    esMx: 'Usa el formato internacional, ej.: +525512345678.',
+    ptBr: 'Use o formato internacional, ex.: +5511999999999.',
+    enUs: 'Use international format, e.g.: +14155550199.',
+  );
+
+  String get profileChangePhoto => _t(
+    esMx: 'Cambiar foto',
+    ptBr: 'Alterar foto',
+    enUs: 'Change photo',
+  );
+
+  String get profileRemovePhoto => _t(
+    esMx: 'Quitar foto',
+    ptBr: 'Remover foto',
+    enUs: 'Remove photo',
+  );
+
+  String get profileSaveButton => _t(
+    esMx: 'Guardar cambios',
+    ptBr: 'Salvar alterações',
+    enUs: 'Save changes',
+  );
+
+  String get profileSaving => _t(
+    esMx: 'Guardando...',
+    ptBr: 'Salvando...',
+    enUs: 'Saving...',
+  );
+
+  String get profileUpdatedSuccess => _t(
+    esMx: 'Perfil actualizado correctamente.',
+    ptBr: 'Perfil atualizado com sucesso.',
+    enUs: 'Profile updated successfully.',
+  );
 }

@@ -41,5 +41,17 @@ abstract class PetRepository extends ChangeNotifier {
     required String userId,
   });
 
+  Future<Result<List<CatalogVaccineModel>>> loadCatalogVaccines({
+    String? speciesId,
+  });
+
+  Future<Result<List<PetVaccineModel>>> loadPetVaccines(String petId);
+
+  Future<Result<PetVaccineModel>> createPetVaccine(
+    CreatePetVaccineRequest request,
+  );
+
+  Future<Result<void>> deletePetVaccine(String vaccineId);
+
   void clear();
 }

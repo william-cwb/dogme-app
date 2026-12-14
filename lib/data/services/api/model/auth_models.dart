@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../../ui/core/themes/theme.dart';
 
 class UserModel {
@@ -174,4 +176,54 @@ class MeResponse {
           : null,
     );
   }
+}
+
+class RegisterRequest {
+  const RegisterRequest({
+    required this.name,
+    required this.email,
+    required this.password,
+    required this.passwordConfirmation,
+    this.tenantId,
+  });
+
+  final String name;
+  final String email;
+  final String password;
+  final String passwordConfirmation;
+  final String? tenantId;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name.trim(),
+      'email': email.trim().toLowerCase(),
+      'password': password,
+      'password_confirmation': passwordConfirmation,
+      if (tenantId != null && tenantId!.isNotEmpty) 'tenant_id': tenantId,
+    };
+  }
+}
+
+class UpdateProfileRequest {
+  const UpdateProfileRequest({
+    required this.name,
+    this.phone,
+    this.avatarBytes,
+    this.avatarFilename,
+    this.avatarMimeType,
+    this.removeAvatar = false,
+  });
+
+  final String name;
+  final String? phone;
+  final Uint8List? avatarBytes;
+  final String? avatarFilename;
+  final String? avatarMimeType;
+  final bool removeAvatar;
+
+  bool get hasAvatarFile =>
+      avatarBytes != null &&
+      avatarBytes!.isNotEmpty &&
+      avatarFilename != null &&
+      avatarFilename!.isNotEmpty;
 }

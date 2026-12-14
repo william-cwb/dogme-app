@@ -17,6 +17,9 @@ class ProfileViewModel {
     );
     switchTenant = Command1<void, String>(_authRepository.switchTenant);
     joinTenant = Command1<void, String>(_authRepository.joinTenantByCode);
+    updateProfile = Command1<UserModel, UpdateProfileRequest>(
+      _authRepository.updateProfile,
+    );
   }
 
   final AuthRepository _authRepository;
@@ -27,6 +30,7 @@ class ProfileViewModel {
   late final Command0<List<TenantModel>> loadTenants;
   late final Command1<void, String> switchTenant;
   late final Command1<void, String> joinTenant;
+  late final Command1<UserModel, UpdateProfileRequest> updateProfile;
 
   UserModel? get user => _authRepository.currentUser;
   TenantModel? get tenant => _authRepository.currentTenant;
@@ -43,5 +47,6 @@ class ProfileViewModel {
     loadTenants.dispose();
     switchTenant.dispose();
     joinTenant.dispose();
+    updateProfile.dispose();
   }
 }

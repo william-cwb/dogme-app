@@ -267,13 +267,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(strings.createAccountSoon),
-                            ),
-                          );
-                        },
+                        key: const ValueKey('login_create_account_button'),
+                        onPressed: () =>
+                            GoRouter.maybeOf(context)?.push(Routes.register),
                         child: Text(strings.createAccount),
                       ),
                     ],

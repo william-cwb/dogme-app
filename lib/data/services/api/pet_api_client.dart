@@ -227,4 +227,91 @@ class PetApiClient extends BaseApiClient {
       onSuccess: (_, _) => const Result.ok(null),
     );
   }
+
+  Future<Result<List<CatalogVaccineModel>>> fetchCatalogVaccines(
+    String token, {
+    String? speciesId,
+  }) {
+    final params = <String, String>{
+      'paginate': 'false',
+      'filter[is_active]': '1',
+      'locale': currentLocale,
+      if (speciesId != null && speciesId.isNotEmpty)
+        'filter[species_id]': speciesId,
+    };
+
+    return requestJson<List<CatalogVaccineModel>>(
+      method: 'GET',
+      path: '/catalog-vaccines',
+      token: token,
+      queryParameters: params,
+      onSuccess: (body, _) {
+        final list = tryDecodeList(body);
+        if (list == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(
+          list
+              .whereType<Map<String, dynamic>>()
+              .map(CatalogVaccineModel.fromJson)
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Future<Result<List<PetVaccineModel>>> fetchPetVaccines(
+    String token,
+    String petId,
+  ) {
+    return requestJson<List<PetVaccineModel>>(
+      method: 'GET',
+      path: '/pets/$petId/vaccines',
+      token: token,
+      queryParameters: const {
+        'paginate': 'false',
+        'sort': '-applied_date',
+      },
+      onSuccess: (body, _) {
+        final list = tryDecodeList(body);
+        if (list == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(
+          list
+              .whereType<Map<String, dynamic>>()
+              .map(PetVaccineModel.fromJson)
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Future<Result<PetVaccineModel>> createPetVaccine(
+    String token,
+    CreatePetVaccineRequest payload,
+  ) {
+    return requestJson<PetVaccineModel>(
+      method: 'POST',
+      path: '/pets/vaccines',
+      token: token,
+      body: payload.toJson(),
+      onSuccess: (body, _) {
+        final data = unwrapResourceMap(body);
+        if (data == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(PetVaccineModel.fromJson(data));
+      },
+    );
+  }
+
+  Future<Result<void>> deletePetVaccine(String token, String vaccineId) {
+    return requestJson<void>(
+      method: 'DELETE',
+      path: '/pets/vaccines/$vaccineId',
+      token: token,
+      onSuccess: (_, _) => const Result.ok(null),
+    );
+  }
 }

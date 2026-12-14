@@ -206,6 +206,50 @@ class PetRepositoryRemote extends PetRepository {
     );
   }
 
+  @override
+  Future<Result<List<CatalogVaccineModel>>> loadCatalogVaccines({
+    String? speciesId,
+  }) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.fetchCatalogVaccines(token, speciesId: speciesId);
+  }
+
+  @override
+  Future<Result<List<PetVaccineModel>>> loadPetVaccines(String petId) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.fetchPetVaccines(token, petId);
+  }
+
+  @override
+  Future<Result<PetVaccineModel>> createPetVaccine(
+    CreatePetVaccineRequest request,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.createPetVaccine(token, request);
+  }
+
+  @override
+  Future<Result<void>> deletePetVaccine(String vaccineId) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.deletePetVaccine(token, vaccineId);
+  }
+
   void _upsertPet(PetModel pet) {
     final updated = [
       for (final existing in _pets)

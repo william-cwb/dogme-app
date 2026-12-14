@@ -31,6 +31,25 @@ class AuthApiClient extends BaseApiClient {
     );
   }
 
+  Future<Result<LoginResponse>> register(RegisterRequest request) {
+    return requestJson<LoginResponse>(
+      method: 'POST',
+      path: '/auth/register',
+      body: request.toJson(),
+      onSuccess: (body, _) {
+        final decoded = tryDecodeMap(body);
+        if (decoded == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        final registerResponse = LoginResponse.fromJson(decoded);
+        if (registerResponse.token.isEmpty) {
+          return const Result.error('Token de acceso no recibido.');
+        }
+        return Result.ok(registerResponse);
+      },
+    );
+  }
+
   Future<Result<MeResponse>> me(String token) {
     return requestJson<MeResponse>(
       method: 'GET',
@@ -62,6 +81,56 @@ class AuthApiClient extends BaseApiClient {
       path: '/user',
       token: token,
       body: {'lang': lang},
+      onSuccess: (body, _) {
+        final payload = unwrapResourceMap(body);
+        if (payload == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(UserModel.fromJson(payload));
+      },
+    );
+  }
+
+  Future<Result<UserModel>> updateProfile(
+    String token,
+    UpdateProfileRequest request,
+  ) {
+    final trimmedPhone = request.phone?.trim() ?? '';
+
+    if (request.hasAvatarFile) {
+      final fields = <String, String>{
+        '_method': 'PATCH',
+        'name': request.name.trim(),
+        if (trimmedPhone.isNotEmpty) 'phone': trimmedPhone,
+      };
+
+      return postMultipartFile<UserModel>(
+        path: '/user',
+        fieldName: 'avatar',
+        bytes: request.avatarBytes!,
+        filename: request.avatarFilename!,
+        mimeType: request.avatarMimeType ?? 'image/jpeg',
+        fields: fields,
+        token: token,
+        onSuccess: (body, _) {
+          final payload = unwrapResourceMap(body);
+          if (payload == null) {
+            return const Result.error('Respuesta inválida del servidor.');
+          }
+          return Result.ok(UserModel.fromJson(payload));
+        },
+      );
+    }
+
+    return requestJson<UserModel>(
+      method: 'PATCH',
+      path: '/user',
+      token: token,
+      body: {
+        'name': request.name.trim(),
+        'phone': trimmedPhone.isEmpty ? null : trimmedPhone,
+        if (request.removeAvatar) 'remove_avatar': true,
+      },
       onSuccess: (body, _) {
         final payload = unwrapResourceMap(body);
         if (payload == null) {

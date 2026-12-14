@@ -8,6 +8,8 @@ import '../data/repositories/pets/pet_repository.dart';
 import '../data/repositories/providers/provider_repository.dart';
 import '../ui/auth/login/view_models/login_viewmodel.dart';
 import '../ui/auth/login/widgets/login_screen.dart';
+import '../ui/auth/register/view_models/register_viewmodel.dart';
+import '../ui/auth/register/widgets/register_screen.dart';
 import '../ui/core/localization/app_strings.dart';
 import '../ui/core/localization/locale_controller.dart';
 import '../ui/core/role/user_role_mode_controller.dart';
@@ -24,6 +26,8 @@ import '../ui/pets/invite/view_models/pet_invite_viewmodel.dart';
 import '../ui/pets/invite/widgets/pet_invite_screen.dart';
 import '../ui/pets/list/view_models/pets_viewmodel.dart';
 import '../ui/pets/list/widgets/pets_screen.dart';
+import '../ui/pets/vaccines/view_models/pet_vaccines_viewmodel.dart';
+import '../ui/pets/vaccines/widgets/pet_vaccines_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/profile/widgets/partner_selection_screen.dart';
 import '../ui/profile/widgets/profile_screen.dart';
@@ -116,6 +120,16 @@ GoRouter router(
         builder: (context, state) {
           return LoginScreen(
             viewModel: LoginViewModel(
+              authRepository: context.read<AuthRepository>(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.register,
+        builder: (context, state) {
+          return RegisterScreen(
+            viewModel: RegisterViewModel(
               authRepository: context.read<AuthRepository>(),
             ),
           );
@@ -223,6 +237,19 @@ GoRouter router(
                   final petId = state.pathParameters['petId']!;
                   return PetInviteScreen(
                     viewModel: PetInviteViewModel(
+                      petRepository: context.read<PetRepository>(),
+                      petId: petId,
+                    ),
+                  );
+                },
+              ),
+              GoRoute(
+                path: ':petId/vaccines',
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) {
+                  final petId = state.pathParameters['petId']!;
+                  return PetVaccinesScreen(
+                    viewModel: PetVaccinesViewModel(
                       petRepository: context.read<PetRepository>(),
                       petId: petId,
                     ),
@@ -371,11 +398,12 @@ String? _redirect(
   }
 
   final isLoggedIn = authRepository.isAuthenticated;
-  final isGoingToLogin = location == Routes.login;
+  final isGoingToAuth =
+      location == Routes.login || location == Routes.register;
   final isAtSplash = location == Routes.splash;
 
   if (!isLoggedIn) {
-    return isGoingToLogin ? null : Routes.login;
+    return isGoingToAuth ? null : Routes.login;
   }
 
   final user = authRepository.currentUser;
@@ -388,7 +416,7 @@ String? _redirect(
       ? Routes.providerDashboard
       : Routes.home;
 
-  if (isGoingToLogin || isAtSplash) {
+  if (isGoingToAuth || isAtSplash) {
     return defaultHome;
   }
 
