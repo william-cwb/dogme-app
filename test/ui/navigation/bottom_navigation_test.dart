@@ -57,6 +57,8 @@ class _AuthenticatedFakeAuthRepository extends AuthRepository {
           name: 'Ana Pet',
           email: 'ana@dogme.pet',
           lang: updatedLang ?? 'es_MX',
+          hasProvider: true,
+          providerId: 'prov-1',
         )
       : null;
 

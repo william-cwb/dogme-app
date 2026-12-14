@@ -950,4 +950,305 @@ class AppStrings {
     ptBr: 'Conta convidada removida com sucesso.',
     enUs: 'Guest account removed successfully.',
   );
+
+  // Cadastro de Fornecedor
+  String get becomeProviderTitle => _t(
+    esMx: 'Quiero ser proveedor',
+    ptBr: 'Quero ser fornecedor',
+    enUs: 'Become a provider',
+  );
+
+  String get becomeProviderSubtitle => _t(
+    esMx: 'Registra tu perfil profesional para ofrecer servicios a mascotas.',
+    ptBr: 'Cadastre seu perfil profissional para oferecer serviços para pets.',
+    enUs: 'Register your professional profile to offer pet services.',
+  );
+
+  String get providerRegisterTitle => _t(
+    esMx: 'Registro de proveedor',
+    ptBr: 'Cadastro de fornecedor',
+    enUs: 'Provider registration',
+  );
+
+  String get providerRegisterHeadline => _t(
+    esMx: 'Empieza a ofrecer tus servicios',
+    ptBr: 'Comece a oferecer seus serviços',
+    enUs: 'Start offering your services',
+  );
+
+  String get providerRegisterSubtitle => _t(
+    esMx: 'Completa los datos básicos de tu negocio. Tu perfil entrará en revisión y ya podrás configurar tu agenda y servicios.',
+    ptBr: 'Preencha os dados básicos do seu negócio. Seu cadastro entrará em análise e você já poderá configurar agenda e serviços.',
+    enUs: 'Fill in your basic business details. Your profile will enter review and you can already set up your schedule and services.',
+  );
+
+  String get providerTypeLabel => _t(
+    esMx: 'Tipo de cuenta',
+    ptBr: 'Tipo de cadastro',
+    enUs: 'Account type',
+  );
+
+  String get providerTypeIndividual => _t(
+    esMx: 'Independiente',
+    ptBr: 'Autônomo',
+    enUs: 'Individual',
+  );
+
+  String get providerTypeOrganization => _t(
+    esMx: 'Empresa / Clínica',
+    ptBr: 'Empresa / Clínica',
+    enUs: 'Business / Clinic',
+  );
+
+  String get providerBusinessNameIndividualLabel => _t(
+    esMx: 'Nombre profesional',
+    ptBr: 'Nome profissional',
+    enUs: 'Professional name',
+  );
+
+  String get providerBusinessNameOrganizationLabel => _t(
+    esMx: 'Nombre comercial o clínica',
+    ptBr: 'Nome fantasia / clínica',
+    enUs: 'Business or clinic name',
+  );
+
+  String get providerBusinessNameIndividualHint => _t(
+    esMx: 'Ej.: Dra. Ana López — Veterinaria',
+    ptBr: 'Ex.: Dra. Ana Silva — Veterinária',
+    enUs: 'e.g. Dr. Jane Doe — Mobile Vet',
+  );
+
+  String get providerBusinessNameOrganizationHint => _t(
+    esMx: 'Ej.: Clínica Veterinaria Patitas',
+    ptBr: 'Ex.: Clínica Veterinária Patinhas',
+    enUs: 'e.g. Happy Paws Pet Clinic',
+  );
+
+  String get providerBusinessNameRequired => _t(
+    esMx: 'Ingresa el nombre de tu actividad o negocio.',
+    ptBr: 'Informe o nome profissional ou do negócio.',
+    enUs: 'Enter your professional or business name.',
+  );
+
+  String get providerDocumentIndividualLabel => _t(
+    esMx: 'Documento fiscal o identificación',
+    ptBr: 'CPF ou documento profissional',
+    enUs: 'Tax ID or national ID',
+  );
+
+  String get providerDocumentOrganizationLabel => _t(
+    esMx: 'RFC / Registro fiscal de la empresa',
+    ptBr: 'CNPJ / Documento da empresa',
+    enUs: 'Business tax ID / registration',
+  );
+
+  String get providerDocumentHint => _t(
+    esMx: 'Ej.: XAXX010101000',
+    ptBr: 'Ex.: 00.000.000/0001-00',
+    enUs: 'e.g. 12-3456789',
+  );
+
+  String get providerDocumentRequired => _t(
+    esMx: 'Ingresa el documento de identificación o fiscal.',
+    ptBr: 'Informe o documento de identificação ou fiscal.',
+    enUs: 'Enter your identification or tax document.',
+  );
+
+  String get providerDescriptionLabel => _t(
+    esMx: 'Descripción (opcional)',
+    ptBr: 'Descrição (opcional)',
+    enUs: 'Description (optional)',
+  );
+
+  String get providerDescriptionHint => _t(
+    esMx: 'Cuéntales a los tutores tu experiencia, especialidades y cuidados...',
+    ptBr: 'Conte aos tutores sua experiência, especialidades e diferenciais...',
+    enUs: 'Tell pet owners about your experience, specialties, and care...',
+  );
+
+  String get providerRegisterSubmitButton => _t(
+    esMx: 'Registrarme como proveedor',
+    ptBr: 'Cadastrar como fornecedor',
+    enUs: 'Register as provider',
+  );
+
+  String get providerRegisterSubmittingButton => _t(
+    esMx: 'Registrando...',
+    ptBr: 'Cadastrando...',
+    enUs: 'Registering...',
+  );
+
+  String get providerRegisterSuccess => _t(
+    esMx: 'Registro de proveedor creado. ¡Bienvenido al modo Proveedor!',
+    ptBr: 'Cadastro de fornecedor criado! Modo Fornecedor liberado.',
+    enUs: 'Provider profile created! Provider mode is now unlocked.',
+  );
+
+  String providerStepIndicator(int current, int total) => _t(
+    esMx: 'Paso $current de $total',
+    ptBr: 'Etapa $current de $total',
+    enUs: 'Step $current of $total',
+  );
+
+  String get providerStepBusinessTitle => _t(
+    esMx: 'Datos del negocio',
+    ptBr: 'Dados do negócio',
+    enUs: 'Business details',
+  );
+
+  String get providerStepServicesTitle => _t(
+    esMx: 'Servicios ofrecidos',
+    ptBr: 'Serviços oferecidos',
+    enUs: 'Services offered',
+  );
+
+  String get providerStepServicesSubtitle => _t(
+    esMx: 'Selecciona los servicios que puedes prestar y elige la modalidad de atención para cada uno.',
+    ptBr: 'Selecione os serviços que você pode oferecer e escolha a modalidade de atendimento de cada um.',
+    enUs: 'Select the services you can offer and choose the service modality for each one.',
+  );
+
+  String get providerStepDocumentsTitle => _t(
+    esMx: 'Documentos requeridos',
+    ptBr: 'Documentos exigidos',
+    enUs: 'Required documents',
+  );
+
+  String get providerStepDocumentsSubtitle => _t(
+    esMx: 'Sube los documentos solicitados según los servicios que seleccionaste para validar tu perfil.',
+    ptBr: 'Envie os documentos solicitados conforme os serviços selecionados para validar seu cadastro.',
+    enUs: 'Upload the documents requested for your selected services to verify your profile.',
+  );
+
+  String get providerServicesSearchHint => _t(
+    esMx: 'Buscar servicio...',
+    ptBr: 'Buscar serviço...',
+    enUs: 'Search service...',
+  );
+
+  String get providerServicesEmpty => _t(
+    esMx: 'No hay servicios disponibles en este momento.',
+    ptBr: 'Nenhum serviço disponível no momento.',
+    enUs: 'No services available right now.',
+  );
+
+  String get providerServicesSearchEmpty => _t(
+    esMx: 'No se encontraron servicios para esta búsqueda.',
+    ptBr: 'Nenhum serviço encontrado para esta busca.',
+    enUs: 'No services match your search.',
+  );
+
+  String get providerServicesRequiredError => _t(
+    esMx: 'Selecciona al menos un servicio para continuar.',
+    ptBr: 'Selecione pelo menos um serviço para continuar.',
+    enUs: 'Select at least one service to continue.',
+  );
+
+  String providerServicesSelectedCount(int count) => _t(
+    esMx: count == 1 ? '1 servicio seleccionado' : '$count servicios seleccionados',
+    ptBr: count == 1 ? '1 serviço selecionado' : '$count serviços selecionados',
+    enUs: count == 1 ? '1 service selected' : '$count services selected',
+  );
+
+  String get providerServicesLoadError => _t(
+    esMx: 'No se pudieron cargar los servicios del catálogo.',
+    ptBr: 'Não foi possível carregar os serviços do catálogo.',
+    enUs: 'Could not load catalog services.',
+  );
+
+  String get providerServiceModalityLabel => _t(
+    esMx: 'Modalidad',
+    ptBr: 'Modalidade',
+    enUs: 'Modality',
+  );
+
+  String get providerModalityAtHome => _t(
+    esMx: 'A domicilio',
+    ptBr: 'Em domicílio',
+    enUs: 'At home',
+  );
+
+  String get providerModalityOnSite => _t(
+    esMx: 'En local',
+    ptBr: 'No local',
+    enUs: 'On site',
+  );
+
+  String get providerModalityRemote => _t(
+    esMx: 'Remoto',
+    ptBr: 'Remoto',
+    enUs: 'Remote',
+  );
+
+  String providerServiceDocsRequiredCount(int count) => _t(
+    esMx: count == 1 ? '1 doc obligatorio' : '$count docs obligatorios',
+    ptBr: count == 1 ? '1 doc obrigatório' : '$count docs obrigatórios',
+    enUs: count == 1 ? '1 required doc' : '$count required docs',
+  );
+
+  String get providerDocumentRequiredBadge => _t(
+    esMx: 'Obligatorio',
+    ptBr: 'Obrigatório',
+    enUs: 'Required',
+  );
+
+  String get providerDocumentOptionalBadge => _t(
+    esMx: 'Opcional',
+    ptBr: 'Opcional',
+    enUs: 'Optional',
+  );
+
+  String get providerDocumentUploadAction => _t(
+    esMx: 'Subir archivo',
+    ptBr: 'Enviar arquivo',
+    enUs: 'Upload file',
+  );
+
+  String get providerDocumentChangeAction => _t(
+    esMx: 'Cambiar archivo',
+    ptBr: 'Alterar arquivo',
+    enUs: 'Change file',
+  );
+
+  String get providerDocumentRemoveAction => _t(
+    esMx: 'Quitar archivo',
+    ptBr: 'Remover arquivo',
+    enUs: 'Remove file',
+  );
+
+  String get providerDocumentTooLarge => _t(
+    esMx: 'El archivo supera el límite de 10 MB.',
+    ptBr: 'O arquivo ultrapassa o limite de 10 MB.',
+    enUs: 'File exceeds the 10 MB limit.',
+  );
+
+  String get providerDocumentPickError => _t(
+    esMx: 'No se pudo seleccionar el archivo.',
+    ptBr: 'Não foi possível selecionar o arquivo.',
+    enUs: 'Could not pick the file.',
+  );
+
+  String get providerDocumentsRequiredMissing => _t(
+    esMx: 'Adjunta todos los documentos obligatorios antes de finalizar.',
+    ptBr: 'Anexe todos os documentos obrigatórios antes de finalizar.',
+    enUs: 'Attach all required documents before submitting.',
+  );
+
+  String get providerDocumentsNoneRequiredTitle => _t(
+    esMx: 'Sin documentos obligatorios',
+    ptBr: 'Nenhum documento exigido',
+    enUs: 'No documents required',
+  );
+
+  String get providerDocumentsNoneRequiredSubtitle => _t(
+    esMx: 'Los servicios seleccionados no requieren envío de documentos adicionales. Puedes finalizar tu registro.',
+    ptBr: 'Os serviços selecionados não exigem o envio de documentos adicionais. Você já pode concluir seu cadastro.',
+    enUs: 'Your selected services do not require additional documents. You can finish your registration now.',
+  );
+
+  String get providerRegisterPartialWarning => _t(
+    esMx: 'Registro creado, pero algunos servicios o documentos no pudieron enviarse. Podrás completarlos en tu panel.',
+    ptBr: 'Cadastro criado, mas alguns serviços ou documentos não puderam ser enviados. Você poderá completá-los no painel.',
+    enUs: 'Profile created, but some services or documents could not be uploaded. You can complete them in your dashboard.',
+  );
 }

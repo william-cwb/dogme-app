@@ -12,6 +12,7 @@ abstract final class Routes {
   static const bookings = '/bookings';
 
   // Rotas de Fornecedor / Prestador
+  static const providerRegister = '/provider/register';
   static const providerDashboard = '/provider/dashboard';
   static const providerSchedule = '/provider/schedule';
   static const providerServices = '/provider/services';
@@ -31,6 +32,7 @@ abstract final class Routes {
   }
 
   static bool isProviderOnlyRoute(String location) {
+    if (location == providerRegister) return false;
     return location.startsWith('/provider');
   }
 }

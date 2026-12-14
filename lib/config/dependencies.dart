@@ -7,9 +7,12 @@ import '../data/repositories/notifications/notification_repository.dart';
 import '../data/repositories/notifications/notification_repository_remote.dart';
 import '../data/repositories/pets/pet_repository.dart';
 import '../data/repositories/pets/pet_repository_remote.dart';
+import '../data/repositories/providers/provider_repository.dart';
+import '../data/repositories/providers/provider_repository_remote.dart';
 import '../data/services/api/auth_api_client.dart';
 import '../data/services/api/notification_api_client.dart';
 import '../data/services/api/pet_api_client.dart';
+import '../data/services/api/provider_api_client.dart';
 import '../data/services/secure_storage_service.dart';
 import '../ui/core/localization/locale_controller.dart';
 import '../ui/core/role/user_role_mode_controller.dart';
@@ -51,6 +54,14 @@ List<SingleChildWidget> get providersRemote {
         );
       },
     ),
+    Provider<ProviderApiClient>(
+      create: (context) {
+        final localeController = context.read<LocaleController>();
+        return ProviderApiClient(
+          localeProvider: () => localeController.localeCode,
+        );
+      },
+    ),
     Provider<SecureStorageService>(
       create: (_) => SecureStorageService(),
     ),
@@ -69,6 +80,12 @@ List<SingleChildWidget> get providersRemote {
     ChangeNotifierProvider<PetRepository>(
       create: (context) => PetRepositoryRemote(
         apiClient: context.read<PetApiClient>(),
+        secureStorageService: context.read<SecureStorageService>(),
+      ),
+    ),
+    ChangeNotifierProvider<ProviderRepository>(
+      create: (context) => ProviderRepositoryRemote(
+        apiClient: context.read<ProviderApiClient>(),
         secureStorageService: context.read<SecureStorageService>(),
       ),
     ),

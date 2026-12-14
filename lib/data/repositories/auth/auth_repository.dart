@@ -35,4 +35,7 @@ abstract class AuthRepository extends ChangeNotifier {
   Future<Result<void>> joinTenantByCode(String code) async {
     return const Result.ok(null);
   }
+
+  /// Atualiza o usuário em memória após o cadastro de fornecedor ser concluído.
+  void markProviderRegistered(String providerId) {}
 }

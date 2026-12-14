@@ -8,6 +8,9 @@ class UserModel {
     this.phone,
     this.avatarUrl,
     this.lang,
+    this.role = 'user',
+    this.hasProvider = false,
+    this.providerId,
   });
 
   final String id;
@@ -16,8 +19,41 @@ class UserModel {
   final String? phone;
   final String? avatarUrl;
   final String? lang;
+  final String role;
+  final bool hasProvider;
+  final String? providerId;
+
+  bool get isMaster => role == 'master';
+  bool get isStandardUser => role == 'user';
+  bool get canBecomeProvider => isStandardUser && !hasProvider;
+  bool get canUseProviderMode => hasProvider;
+
+  UserModel copyWith({
+    String? id,
+    String? name,
+    String? email,
+    String? phone,
+    String? avatarUrl,
+    String? lang,
+    String? role,
+    bool? hasProvider,
+    String? providerId,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      lang: lang ?? this.lang,
+      role: role ?? this.role,
+      hasProvider: hasProvider ?? this.hasProvider,
+      providerId: providerId ?? this.providerId,
+    );
+  }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
+    final providerId = json['provider_id'] as String?;
     return UserModel(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
@@ -25,6 +61,13 @@ class UserModel {
       phone: json['phone'] as String?,
       avatarUrl: json['avatar_url'] as String?,
       lang: json['lang'] as String?,
+      role: (json['role'] as String?)?.trim().isNotEmpty == true
+          ? (json['role'] as String).trim()
+          : 'user',
+      hasProvider:
+          json['has_provider'] == true ||
+          (providerId != null && providerId.isNotEmpty),
+      providerId: providerId,
     );
   }
 }

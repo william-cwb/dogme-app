@@ -33,9 +33,7 @@ class MenuScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.navMenu),
-        actions: const [
-          RoleModeSwitcherChip(),
-        ],
+        actions: const [RoleModeSwitcherChip()],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -116,6 +114,16 @@ class MenuScreen extends StatelessWidget {
                           badgeCount: unreadCount,
                           onTap: () => context.push(Routes.notifications),
                         ),
+                        if (user?.canBecomeProvider == true) ...[
+                          const Divider(),
+                          _MenuItemTile(
+                            key: const ValueKey('menu_become_provider_tile'),
+                            icon: Icons.storefront_outlined,
+                            title: strings.becomeProviderTitle,
+                            subtitle: strings.becomeProviderSubtitle,
+                            onTap: () => context.push(Routes.providerRegister),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -169,21 +177,12 @@ class _MenuItemTile extends StatelessWidget {
           color: colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(Dimens.radiusMd),
         ),
-        child: Icon(
-          icon,
-          size: 20,
-          color: colorScheme.primary,
-        ),
+        child: Icon(icon, size: 20, color: colorScheme.primary),
       ),
-      title: Text(
-        title,
-        style: theme.textTheme.titleSmall,
-      ),
+      title: Text(title, style: theme.textTheme.titleSmall),
       subtitle: Text(
         subtitle,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: dogmeColors.inkMuted,
-        ),
+        style: theme.textTheme.bodySmall?.copyWith(color: dogmeColors.inkMuted),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -195,10 +194,7 @@ class _MenuItemTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          Icon(
-            Icons.chevron_right_rounded,
-            color: dogmeColors.inkMuted,
-          ),
+          Icon(Icons.chevron_right_rounded, color: dogmeColors.inkMuted),
         ],
       ),
     );

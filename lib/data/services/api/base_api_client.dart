@@ -102,6 +102,7 @@ abstract class BaseApiClient {
     required String filename,
     required String mimeType,
     required Result<T> Function(String body, int statusCode) onSuccess,
+    Map<String, String>? fields,
     String? token,
   }) async {
     final client = _clientFactory();
@@ -111,6 +112,18 @@ abstract class BaseApiClient {
           '----DogmeMultipartBoundary${DateTime.now().microsecondsSinceEpoch}';
       final safeFilename = filename.replaceAll('"', '');
 
+      final fieldsBuffer = StringBuffer();
+      if (fields != null) {
+        for (final entry in fields.entries) {
+          fieldsBuffer.write(
+            '--$boundary\r\n'
+            'Content-Disposition: form-data; name="${entry.key}"\r\n\r\n'
+            '${entry.value}\r\n',
+          );
+        }
+      }
+
+      final fieldsPart = utf8.encode(fieldsBuffer.toString());
       final headerPart = utf8.encode(
         '--$boundary\r\n'
         'Content-Disposition: form-data; name="$fieldName"; filename="$safeFilename"\r\n'
@@ -125,8 +138,14 @@ abstract class BaseApiClient {
         contentType: 'multipart/form-data; boundary=$boundary',
       );
       request.contentLength =
-          headerPart.length + bytes.length + footerPart.length;
+          fieldsPart.length +
+          headerPart.length +
+          bytes.length +
+          footerPart.length;
 
+      if (fieldsPart.isNotEmpty) {
+        request.add(fieldsPart);
+      }
       request.add(headerPart);
       request.add(bytes);
       request.add(footerPart);

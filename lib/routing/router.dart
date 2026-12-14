@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/notifications/notification_repository.dart';
 import '../data/repositories/pets/pet_repository.dart';
+import '../data/repositories/providers/provider_repository.dart';
 import '../ui/auth/login/view_models/login_viewmodel.dart';
 import '../ui/auth/login/widgets/login_screen.dart';
 import '../ui/core/localization/app_strings.dart';
@@ -26,6 +27,8 @@ import '../ui/pets/list/widgets/pets_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
 import '../ui/profile/widgets/partner_selection_screen.dart';
 import '../ui/profile/widgets/profile_screen.dart';
+import '../ui/provider/register/view_models/provider_register_viewmodel.dart';
+import '../ui/provider/register/widgets/provider_register_screen.dart';
 import 'routes.dart';
 
 /// Configuração principal do [GoRouter] reagindo ao [AuthRepository] e ao [UserRoleModeController].
@@ -123,6 +126,18 @@ GoRouter router(
           return NotificationsScreen(
             viewModel: NotificationsViewModel(
               repository: context.read<NotificationRepository>(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.providerRegister,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          return ProviderRegisterScreen(
+            viewModel: ProviderRegisterViewModel(
+              providerRepository: context.read<ProviderRepository>(),
+              authRepository: context.read<AuthRepository>(),
             ),
           );
         },
@@ -364,7 +379,13 @@ String? _redirect(
     return isGoingToLogin ? null : Routes.login;
   }
 
-  final defaultHome = roleModeController.isProvider
+  final user = authRepository.currentUser;
+  final canUseProviderMode = user?.canUseProviderMode ?? false;
+  final canBecomeProvider = user?.canBecomeProvider ?? false;
+  final isEffectiveProviderMode =
+      roleModeController.isProvider && canUseProviderMode;
+
+  final defaultHome = isEffectiveProviderMode
       ? Routes.providerDashboard
       : Routes.home;
 
@@ -372,11 +393,15 @@ String? _redirect(
     return defaultHome;
   }
 
-  if (roleModeController.isProvider && Routes.isPetOwnerOnlyRoute(location)) {
+  if (location == Routes.providerRegister && !canBecomeProvider) {
+    return defaultHome;
+  }
+
+  if (isEffectiveProviderMode && Routes.isPetOwnerOnlyRoute(location)) {
     return Routes.providerDashboard;
   }
 
-  if (roleModeController.isPetOwner && Routes.isProviderOnlyRoute(location)) {
+  if (!isEffectiveProviderMode && Routes.isProviderOnlyRoute(location)) {
     return Routes.home;
   }
 

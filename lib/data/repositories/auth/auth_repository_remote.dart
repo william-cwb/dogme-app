@@ -183,4 +183,15 @@ class AuthRepositoryRemote extends AuthRepository {
     _currentTenant = null;
     _accessibleTenants = const [];
   }
+
+  @override
+  void markProviderRegistered(String providerId) {
+    final user = _currentUser;
+    if (user == null) return;
+    _currentUser = user.copyWith(
+      hasProvider: true,
+      providerId: providerId,
+    );
+    notifyListeners();
+  }
 }

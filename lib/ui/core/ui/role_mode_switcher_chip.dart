@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/repositories/auth/auth_repository.dart';
 import '../localization/app_strings.dart';
 import '../role/user_role_mode_controller.dart';
 import '../themes/dimens.dart';
 
-/// Badge/atalho exibido na AppBar apenas quando o usuário está no modo Fornecedor,
-/// permitindo retornar rapidamente ao modo Proprietário de Pet.
+/// Badge/atalho exibido na AppBar apenas quando o usuário tem cadastro de fornecedor
+/// e está no modo Fornecedor, permitindo retornar rapidamente ao modo Proprietário de Pet.
 class RoleModeSwitcherChip extends StatelessWidget {
   const RoleModeSwitcherChip({super.key});
 
   @override
   Widget build(BuildContext context) {
     final roleController = context.watch<UserRoleModeController>();
-    if (!roleController.isProvider) {
+    final canUseProviderMode = context.select<AuthRepository, bool>(
+      (auth) => auth.currentUser?.canUseProviderMode ?? false,
+    );
+    if (!roleController.isProvider || !canUseProviderMode) {
       return const SizedBox.shrink();
     }
 
