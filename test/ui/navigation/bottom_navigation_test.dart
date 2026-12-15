@@ -170,10 +170,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Modo inicial: Proprietário de Pet (sem chip no header)
+      // Modo inicial: Proprietário de Pet (usuário é provider -> ícone visível na AppBar)
       expect(
         find.byKey(const ValueKey('appbar_role_switcher')),
-        findsNothing,
+        findsOneWidget,
       );
       expect(
         find.byKey(const ValueKey('app_bottom_navigation_bar')),
@@ -246,7 +246,7 @@ void main() {
         findsOneWidget,
       );
 
-      // Alterna de volta para Proprietário via chip da AppBar -> redireciona para Home e oculta o chip
+      // Alterna de volta para Proprietário via chip da AppBar -> redireciona para Home e mantém o ícone visível
       await tester.tap(find.byKey(const ValueKey('appbar_role_switcher')));
       await tester.pumpAndSettle();
 
@@ -254,10 +254,18 @@ void main() {
       expect(persistedMode, 'pet_owner');
       expect(
         find.byKey(const ValueKey('appbar_role_switcher')),
-        findsNothing,
+        findsOneWidget,
       );
       expect(find.byKey(const ValueKey('nav_tab_explore')), findsOneWidget);
       expect(find.textContaining('Ana Pet'), findsOneWidget);
+
+      // Aguarda o tempo de recolhimento do texto temporário
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('appbar_role_switcher_label')),
+        findsNothing,
+      );
     },
   );
 

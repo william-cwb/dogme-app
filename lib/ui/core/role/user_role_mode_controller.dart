@@ -35,10 +35,12 @@ class UserRoleModeController extends ChangeNotifier {
   final void Function(String key, String value) _writePreference;
 
   AppRoleMode _mode;
+  DateTime? _lastModeChangedAt;
 
   AppRoleMode get mode => _mode;
   bool get isPetOwner => _mode == AppRoleMode.petOwner;
   bool get isProvider => _mode == AppRoleMode.provider;
+  DateTime? get lastModeChangedAt => _lastModeChangedAt;
 
   Future<void> loadSavedMode() async {
     final stored = await _readPreference(_storageKey);
@@ -54,6 +56,7 @@ class UserRoleModeController extends ChangeNotifier {
   void setMode(AppRoleMode nextMode) {
     if (_mode == nextMode) return;
     _mode = nextMode;
+    _lastModeChangedAt = DateTime.now();
     _writePreference(_storageKey, nextMode.storageValue);
     notifyListeners();
   }
