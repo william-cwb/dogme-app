@@ -145,8 +145,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Aba Serviços: lista serviço existente, adiciona outro e remove o existente
+      // 1. Tela Serviços: lista serviço existente, adiciona outro e remove o existente
       expect(find.text('Passeios da Ana'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('provider_manage_menu_services')),
+      );
+      await tester.pumpAndSettle();
+
       expect(find.text('Passeio de cães'), findsOneWidget);
 
       await tester.tap(
@@ -171,8 +176,14 @@ void main() {
 
       expect(providerRepo.removedServiceIds, contains('ps-existing'));
 
-      // 2. Aba Documentos: mostra documento rejeitado + motivo, permite visualizar e reenviar
-      await tester.tap(find.text('Documentos (1)'));
+      // Volta ao hub e abre tela Documentos
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // 2. Tela Documentos: mostra documento rejeitado + motivo, permite visualizar e reenviar
+      await tester.tap(
+        find.byKey(const ValueKey('provider_manage_menu_documents')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Foto borrada, envie novamente.'), findsOneWidget);
@@ -206,8 +217,14 @@ void main() {
       expect(providerRepo.uploadedDocuments, hasLength(1));
       expect(providerRepo.uploadedDocuments.first.documentTypeId, 'doc-id');
 
-      // 3. Aba Cadastro: edita nome comercial e salva
-      await tester.tap(find.text('Cadastro'));
+      // Volta ao hub e abre tela Cadastro
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // 3. Tela Cadastro: edita nome comercial e salva
+      await tester.tap(
+        find.byKey(const ValueKey('provider_manage_menu_profile')),
+      );
       await tester.pumpAndSettle();
 
       await tester.enterText(
@@ -371,7 +388,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Documentos'));
+      await tester.tap(
+        find.byKey(const ValueKey('provider_manage_menu_documents')),
+      );
       await tester.pumpAndSettle();
 
       // Visualiza documento PDF -> fallback de preview PDF
@@ -405,14 +424,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsAtLeastNWidgets(1));
 
-      // Aba Cadastro: tenta salvar com erro da API -> SnackBar de erro
+      // Volta ao hub e abre tela Cadastro -> tenta salvar com erro da API
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
       ScaffoldMessenger.of(
         tester.element(find.byType(ProviderManageScreen)),
       ).clearSnackBars();
+      await tester.tap(
+        find.byKey(const ValueKey('provider_manage_menu_profile')),
+      );
       await tester.pumpAndSettle();
       providerRepo.updateError = 'Erro ao atualizar cadastro.';
-      await tester.tap(find.text('Cadastro'));
-      await tester.pumpAndSettle();
       final saveBtn = find.byKey(
         const ValueKey('provider_manage_save_profile_button'),
       );
@@ -421,15 +443,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Erro ao atualizar cadastro.'), findsOneWidget);
 
-      // Aba Serviços: remove serviço com erro da API -> SnackBar de erro
+      // Volta ao hub e abre tela Serviços -> remove serviço com erro da API
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
       ScaffoldMessenger.of(
         tester.element(find.byType(ProviderManageScreen)),
       ).clearSnackBars();
+      await tester.tap(
+        find.byKey(const ValueKey('provider_manage_menu_services')),
+      );
       await tester.pumpAndSettle();
       providerRepo.removeServiceError = 'Erro ao remover serviço.';
-      await tester.ensureVisible(find.text('Serviços'));
-      await tester.tap(find.text('Serviços'));
-      await tester.pumpAndSettle();
       final removeSrvBtn = find.byKey(
         const ValueKey('provider_manage_remove_service_ps-1'),
       );
@@ -460,6 +484,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            key: const ValueKey('provider_manage_error_app'),
             locale: const Locale('pt', 'BR'),
             supportedLocales: const [Locale('pt', 'BR')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,

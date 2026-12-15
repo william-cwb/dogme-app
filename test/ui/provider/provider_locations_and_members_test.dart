@@ -161,7 +161,9 @@ void main() {
 
       expect(find.text('Unidade Centro'), findsOneWidget);
 
-      // Abre aba Team (visível para organization)
+      // Volta ao hub e abre tela Team (visível para organization)
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Team'));
       await tester.pumpAndSettle();
 
@@ -348,7 +350,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Unidade Editada'), findsNothing);
 
-      // Aba Equipe: revoga convite pendente
+      // Volta ao hub e abre tela Equipe: revoga convite pendente
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Team'));
       await tester.pumpAndSettle();
       expect(find.text('pendente@example.com'), findsOneWidget);
