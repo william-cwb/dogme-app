@@ -1,4 +1,5 @@
 import 'package:dogme_app/ui/menu/view_models/menu_viewmodel.dart';
+import 'package:dogme_app/ui/widgets.dart/app_avatar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -45,164 +46,145 @@ class MenuScreen extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: dimens.edgeInsetsScreenSymmetric,
-          child: Expanded(
-            child: Column(
-              children: [
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: Dimens.maxFormWidth,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 26,
-                                  backgroundColor: colorScheme.primaryContainer,
-                                  child: Text(
-                                    _initialsFor(user?.name),
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(color: colorScheme.primary),
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        user?.name ?? '',
-                                        style: theme.textTheme.titleMedium,
-                                      ),
-                                      if (user != null) ...[
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          user.email,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                color: dogmeColors.inkMuted,
-                                              ),
-                                        ),
-                                      ],
-                                      if (tenant != null) ...[
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          '${strings.activeBrandLabel}: ${tenant.name}',
-                                          style: theme.textTheme.labelSmall
-                                              ?.copyWith(
-                                                color: colorScheme.primary,
-                                              ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Card(
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
+          child: Column(
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: Dimens.maxFormWidth,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Row(
                             children: [
-                              _MenuItemTile(
-                                key: const ValueKey('menu_profile_tile'),
-                                icon: Icons.person_outline_rounded,
-                                title: strings.navProfile,
-                                subtitle: strings.menuProfileSubtitle,
-                                onTap: () => context.go(Routes.profile),
-                              ),
-                              const Divider(),
-                              _MenuItemTile(
-                                key: const ValueKey('menu_notifications_tile'),
-                                icon: Icons.notifications_outlined,
-                                title: strings.notificationsTitle,
-                                subtitle: strings.menuNotificationsSubtitle,
-                                badgeCount: unreadCount,
-                                onTap: () => context.push(Routes.notifications),
-                              ),
-                              if (showProviderServices) ...[
-                                const Divider(),
-                                _MenuItemTile(
-                                  key: const ValueKey(
-                                    'menu_provider_services_tile',
+                              AppAvatar(user: user),
+                              const SizedBox(width: 14),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    user?.name ?? '',
+                                    style: theme.textTheme.titleMedium,
                                   ),
-                                  icon: Icons.storefront_outlined,
-                                  title: strings.providerManageTitle,
-                                  subtitle: strings.menuProviderManageSubtitle,
-                                  onTap: () =>
-                                      context.push(Routes.providerServices),
-                                ),
-                              ],
-                              if (user?.canBecomeProvider == true) ...[
-                                const Divider(),
-                                _MenuItemTile(
-                                  key: const ValueKey(
-                                    'menu_become_provider_tile',
-                                  ),
-                                  icon: Icons.storefront_outlined,
-                                  title: strings.becomeProviderTitle,
-                                  subtitle: strings.becomeProviderSubtitle,
-                                  onTap: () =>
-                                      context.push(Routes.providerRegister),
-                                ),
-                              ],
+                                  if (user != null) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      user.email,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: dogmeColors.inkMuted,
+                                          ),
+                                    ),
+                                  ],
+                                  if (tenant != null) ...[
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${strings.activeBrandLabel}: ${tenant.name}',
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: colorScheme.primary,
+                                          ),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 16),
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            _MenuItemTile(
+                              key: const ValueKey('menu_profile_tile'),
+                              icon: Icons.person_outline_rounded,
+                              title: strings.navProfile,
+                              subtitle: strings.menuProfileSubtitle,
+                              onTap: () => context.go(Routes.profile),
+                            ),
+                            const Divider(),
+                            _MenuItemTile(
+                              key: const ValueKey('menu_notifications_tile'),
+                              icon: Icons.notifications_outlined,
+                              title: strings.notificationsTitle,
+                              subtitle: strings.menuNotificationsSubtitle,
+                              badgeCount: unreadCount,
+                              onTap: () => context.push(Routes.notifications),
+                            ),
+                            if (showProviderServices) ...[
+                              const Divider(),
+                              _MenuItemTile(
+                                key: const ValueKey(
+                                  'menu_provider_services_tile',
+                                ),
+                                icon: Icons.storefront_outlined,
+                                title: strings.providerManageTitle,
+                                subtitle: strings.menuProviderManageSubtitle,
+                                onTap: () =>
+                                    context.push(Routes.providerServices),
+                              ),
+                            ],
+                            if (user?.canBecomeProvider == true) ...[
+                              const Divider(),
+                              _MenuItemTile(
+                                key: const ValueKey(
+                                  'menu_become_provider_tile',
+                                ),
+                                icon: Icons.storefront_outlined,
+                                title: strings.becomeProviderTitle,
+                                subtitle: strings.becomeProviderSubtitle,
+                                onTap: () =>
+                                    context.push(Routes.providerRegister),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ListenableBuilder(
+                        listenable: viewModel.logout,
+                        builder: (context, _) {
+                          final isRunning = viewModel.logout.running;
+                          return OutlinedButton.icon(
+                            key: const ValueKey('profile_logout_button'),
+                            onPressed: isRunning
+                                ? null
+                                : viewModel.logout.execute,
+                            icon: isRunning
+                                ? SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: colorScheme.error,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.logout_rounded,
+                                    color: colorScheme.error,
+                                  ),
+                            label: Text(
+                              strings.logoutButton,
+                              style: TextStyle(color: colorScheme.error),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 20),
-                ListenableBuilder(
-                  listenable: viewModel.logout,
-                  builder: (context, _) {
-                    final isRunning = viewModel.logout.running;
-                    return OutlinedButton.icon(
-                      key: const ValueKey('profile_logout_button'),
-                      onPressed: isRunning ? null : viewModel.logout.execute,
-                      icon: isRunning
-                          ? SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: colorScheme.error,
-                              ),
-                            )
-                          : Icon(
-                              Icons.logout_rounded,
-                              color: colorScheme.error,
-                            ),
-                      label: Text(
-                        strings.logoutButton,
-                        style: TextStyle(color: colorScheme.error),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
-  }
-
-  String _initialsFor(String? name) {
-    final trimmed = name?.trim() ?? '';
-    if (trimmed.isEmpty) return 'D';
-    final parts = trimmed.split(RegExp(r'\s+'));
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 }
 

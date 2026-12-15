@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:material_ui/material_ui.dart';
+
 import '../../../../ui/core/themes/theme.dart';
 
 class UserModel {
@@ -9,6 +11,7 @@ class UserModel {
     required this.email,
     this.phone,
     this.avatarUrl,
+    this.thumbnailUrl,
     this.lang,
     this.role = 'user',
     this.hasProvider = false,
@@ -20,6 +23,7 @@ class UserModel {
   final String email;
   final String? phone;
   final String? avatarUrl;
+  final String? thumbnailUrl;
   final String? lang;
   final String role;
   final bool hasProvider;
@@ -36,6 +40,7 @@ class UserModel {
     String? email,
     String? phone,
     String? avatarUrl,
+    String? thumbnailUrl,
     String? lang,
     String? role,
     bool? hasProvider,
@@ -47,6 +52,7 @@ class UserModel {
       email: email ?? this.email,
       phone: phone ?? this.phone,
       avatarUrl: avatarUrl ?? this.avatarUrl,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       lang: lang ?? this.lang,
       role: role ?? this.role,
       hasProvider: hasProvider ?? this.hasProvider,
@@ -56,12 +62,16 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     final providerId = json['provider_id'] as String?;
+    debugPrint(
+      'providerId: $providerId, thumbnailUrl: ${json['thumbnail_url']}',
+    );
     return UserModel(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
       email: json['email'] as String? ?? '',
       phone: json['phone'] as String?,
       avatarUrl: json['avatar_url'] as String?,
+      thumbnailUrl: json['thumbnail_url'] as String?,
       lang: json['lang'] as String?,
       role: (json['role'] as String?)?.trim().isNotEmpty == true
           ? (json['role'] as String).trim()
@@ -130,11 +140,7 @@ class LoginRequest {
 }
 
 class LoginResponse {
-  const LoginResponse({
-    required this.token,
-    required this.user,
-    this.tenant,
-  });
+  const LoginResponse({required this.token, required this.user, this.tenant});
 
   final String token;
   final UserModel user;
@@ -156,10 +162,7 @@ class LoginResponse {
 }
 
 class MeResponse {
-  const MeResponse({
-    required this.user,
-    this.tenant,
-  });
+  const MeResponse({required this.user, this.tenant});
 
   final UserModel user;
   final TenantModel? tenant;

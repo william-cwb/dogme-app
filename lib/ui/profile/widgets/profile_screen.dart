@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:dogme_app/ui/widgets.dart/app_avatar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,26 +60,7 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              CircleAvatar(
-                                radius: 28,
-                                backgroundColor: colorScheme.primaryContainer,
-                                backgroundImage:
-                                    user?.avatarUrl != null &&
-                                        user!.avatarUrl!.isNotEmpty
-                                    ? NetworkImage(user.avatarUrl!)
-                                    : null,
-                                child:
-                                    user?.avatarUrl == null ||
-                                        user!.avatarUrl!.isEmpty
-                                    ? Text(
-                                        _initialsFor(user?.name),
-                                        style: theme.textTheme.titleMedium
-                                            ?.copyWith(
-                                              color: colorScheme.primary,
-                                            ),
-                                      )
-                                    : null,
-                              ),
+                              AppAvatar(user: user),
                               const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
@@ -404,14 +386,6 @@ class ProfileScreen extends StatelessWidget {
       case null:
         break;
     }
-  }
-
-  String _initialsFor(String? name) {
-    final trimmed = name?.trim() ?? '';
-    if (trimmed.isEmpty) return 'D';
-    final parts = trimmed.split(RegExp(r'\s+'));
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 }
 
