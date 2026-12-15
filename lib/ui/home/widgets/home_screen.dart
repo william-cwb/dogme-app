@@ -9,10 +9,7 @@ import '../view_models/home_viewmodel.dart';
 
 /// Tela inicial autenticada placeholder para fechar o fluxo Login -> Home -> Logout.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({
-    super.key,
-    required this.viewModel,
-  });
+  const HomeScreen({super.key, required this.viewModel});
 
   final HomeViewModel viewModel;
 
@@ -24,7 +21,6 @@ class HomeScreen extends StatelessWidget {
     final dimens = Dimens.of(context);
     final strings = AppStrings.of(context);
 
-    final user = viewModel.user;
     final tenant = viewModel.tenant;
 
     return Scaffold(
@@ -33,27 +29,6 @@ class HomeScreen extends StatelessWidget {
         actions: [
           const RoleModeSwitcherChip(),
           const NotificationsBellButton(),
-          ListenableBuilder(
-            listenable: viewModel.logout,
-            builder: (context, _) {
-              final isRunning = viewModel.logout.running;
-              return IconButton(
-                key: const ValueKey('home_logout_button'),
-                tooltip: strings.logoutButton,
-                onPressed: isRunning ? null : viewModel.logout.execute,
-                icon: isRunning
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: colorScheme.primary,
-                        ),
-                      )
-                    : const Icon(Icons.logout_rounded),
-              );
-            },
-          ),
         ],
       ),
       body: SafeArea(
@@ -69,19 +44,7 @@ class HomeScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${strings.homeGreeting} ${user?.name ?? ''}',
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                      if (user != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          user.email,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: dogmeColors.inkMuted,
-                          ),
-                        ),
-                      ],
+                      Text('Home', style: theme.textTheme.headlineSmall),
                       if (tenant != null) ...[
                         const SizedBox(height: 16),
                         const Divider(),

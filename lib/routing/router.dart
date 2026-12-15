@@ -29,6 +29,7 @@ import '../ui/pets/list/widgets/pets_screen.dart';
 import '../ui/pets/vaccines/view_models/pet_vaccines_viewmodel.dart';
 import '../ui/pets/vaccines/widgets/pet_vaccines_screen.dart';
 import '../ui/profile/view_models/profile_viewmodel.dart';
+import '../ui/menu/view_models/menu_viewmodel.dart';
 import '../ui/profile/widgets/partner_selection_screen.dart';
 import '../ui/profile/widgets/profile_screen.dart';
 import '../ui/provider/manage/view_models/provider_manage_viewmodel.dart';
@@ -63,10 +64,7 @@ GoRouter router(
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         if (direction == 0) {
           return FadeTransition(
-            opacity: CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOut,
-            ),
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
             child: child,
           );
         }
@@ -92,10 +90,7 @@ GoRouter router(
 
         return SlideTransition(
           position: exitOffset,
-          child: SlideTransition(
-            position: enterOffset,
-            child: child,
-          ),
+          child: SlideTransition(position: enterOffset, child: child),
         );
       },
     );
@@ -105,11 +100,8 @@ GoRouter router(
     navigatorKey: rootNavigatorKey,
     initialLocation: Routes.home,
     refreshListenable: Listenable.merge([authRepository, roleModeController]),
-    redirect: (context, state) => _redirect(
-      authRepository,
-      roleModeController,
-      state,
-    ),
+    redirect: (context, state) =>
+        _redirect(authRepository, roleModeController, state),
     routes: [
       GoRoute(
         path: Routes.splash,
@@ -309,7 +301,11 @@ GoRouter router(
             pageBuilder: (context, state) {
               return buildTabPage(
                 state: state,
-                child: const MenuScreen(),
+                child: MenuScreen(
+                  viewModel: MenuViewModel(
+                    authRepository: context.read<AuthRepository>(),
+                  ),
+                ),
               );
             },
             routes: [
@@ -398,8 +394,7 @@ String? _redirect(
   }
 
   final isLoggedIn = authRepository.isAuthenticated;
-  final isGoingToAuth =
-      location == Routes.login || location == Routes.register;
+  final isGoingToAuth = location == Routes.login || location == Routes.register;
   final isAtSplash = location == Routes.splash;
 
   if (!isLoggedIn) {
@@ -440,10 +435,6 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

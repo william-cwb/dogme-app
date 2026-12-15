@@ -19,10 +19,7 @@ import '../view_models/profile_viewmodel.dart';
 
 /// Tela de perfil com alternância de modo, seleção de parceiro e idioma.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({
-    super.key,
-    required this.viewModel,
-  });
+  const ProfileScreen({super.key, required this.viewModel});
 
   final ProfileViewModel viewModel;
 
@@ -43,9 +40,7 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.navProfile),
-        actions: const [
-          NotificationsBellButton(),
-        ],
+        actions: const [NotificationsBellButton()],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -144,10 +139,7 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                                 onPressed: () =>
                                     _openEditProfileSheet(context, user),
-                                icon: const Icon(
-                                  Icons.edit_outlined,
-                                  size: 16,
-                                ),
+                                icon: const Icon(Icons.edit_outlined, size: 16),
                                 label: Text(strings.profileEditAction),
                               ),
                             ),
@@ -375,33 +367,6 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  ListenableBuilder(
-                    listenable: viewModel.logout,
-                    builder: (context, _) {
-                      final isRunning = viewModel.logout.running;
-                      return OutlinedButton.icon(
-                        key: const ValueKey('profile_logout_button'),
-                        onPressed: isRunning ? null : viewModel.logout.execute,
-                        icon: isRunning
-                            ? SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: colorScheme.error,
-                                ),
-                              )
-                            : Icon(
-                                Icons.logout_rounded,
-                                color: colorScheme.error,
-                              ),
-                        label: Text(
-                          strings.logoutButton,
-                          style: TextStyle(color: colorScheme.error),
-                        ),
-                      );
-                    },
-                  ),
                 ],
               ),
             ),
@@ -430,13 +395,12 @@ class ProfileScreen extends StatelessWidget {
 
     switch (viewModel.updateProfile.result) {
       case Ok():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.profileUpdatedSuccess)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(strings.profileUpdatedSuccess)));
       case Error(:final error):
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error)));
       case null:
         break;
     }
@@ -557,10 +521,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                strings.profileEditTitle,
-                style: theme.textTheme.titleLarge,
-              ),
+              Text(strings.profileEditTitle, style: theme.textTheme.titleLarge),
               const SizedBox(height: 16),
               Row(
                 children: [
