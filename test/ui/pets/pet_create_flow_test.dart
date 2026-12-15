@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
 import 'package:dogme_app/data/repositories/notifications/notification_repository.dart';
@@ -473,4 +474,149 @@ void main() {
     expect(find.byType(DatePickerDialog), findsOneWidget);
     expect(find.byType(CupertinoDatePicker), findsNothing);
   });
+
+  testWidgets(
+    'PetCreateScreen trata erro de inicialização em edição, erro de espécies, foto grande/exceção/limpar e voltar etapa',
+    (tester) async {
+      // 1) Erro de inicialização em modo edição (pet inexistente)
+      final emptyRepo = FakePetRepository();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.lightTheme(),
+          home: PetCreateScreen(
+            viewModel: PetCreateViewModel(
+              petRepository: emptyRepo,
+              petId: 'nao-existe',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Pet não encontrado.'), findsOneWidget);
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+
+      // 2) Erro ao carregar espécies (_InlineErrorCard) + foto > 5MB + exceção + câmera + limpar + voltar etapa
+      final failingSpeciesRepo = _FailingSpeciesPetRepository();
+      var photoMode = 'too_large';
+      final samplePngBytes = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+      );
+
+      final createViewModel = PetCreateViewModel(
+        petRepository: failingSpeciesRepo,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.lightTheme(),
+          home: PetCreateScreen(
+            viewModel: createViewModel,
+            photoPicker: (_) async {
+              if (photoMode == 'too_large') {
+                return PetPhotoFile(
+                  bytes: Uint8List(6 * 1024 * 1024),
+                  filename: 'grande.jpg',
+                  mimeType: 'image/jpeg',
+                );
+              }
+              if (photoMode == 'throw') {
+                throw Exception('falha camera');
+              }
+              return PetPhotoFile(
+                bytes: Uint8List.fromList(samplePngBytes),
+                filename: 'ok.png',
+                mimeType: 'image/png',
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Dispara loadSpecies para exibir _InlineErrorCard -> retry
+      await createViewModel.loadSpecies.execute();
+      await tester.pumpAndSettle();
+      expect(find.text('Erro ao carregar espécies.'), findsOneWidget);
+      failingSpeciesRepo.failSpecies = false;
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+
+      // Foto grande demais
+      await tester.tap(find.byKey(const ValueKey('pet_photo_action_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pet_photo_camera_option')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('pet_photo_error_text')), findsOneWidget);
+
+      // Exceção ao escolher foto
+      photoMode = 'throw';
+      await tester.tap(find.byKey(const ValueKey('pet_photo_action_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pet_photo_gallery_option')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('pet_photo_error_text')), findsOneWidget);
+
+      // Seleciona foto válida e depois limpa seleção
+      photoMode = 'ok';
+      await tester.tap(find.byKey(const ValueKey('pet_photo_action_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pet_photo_gallery_option')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('pet_photo_action_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pet_photo_clear_option')));
+      await tester.pumpAndSettle();
+
+      // Preenche etapa 1, avança para etapa 2 e volta para etapa 1
+      await tester.enterText(find.byKey(const ValueKey('pet_name_field')), 'Rex');
+      await tester.ensureVisible(find.byKey(const ValueKey('pet_species_sp-dog')));
+      await tester.tap(find.byKey(const ValueKey('pet_species_sp-dog')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('pet_breed_selector')));
+      await tester.tap(find.byKey(const ValueKey('pet_breed_selector')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pet_breed_option_br-golden')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Macho'));
+      await tester.tap(find.text('Macho'));
+      await tester.ensureVisible(find.byKey(const ValueKey('pet_size_large')));
+      await tester.tap(find.byKey(const ValueKey('pet_size_large')));
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('pet_create_continue_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey('pet_create_continue_button')));
+      await tester.pumpAndSettle();
+
+      // Volta para etapa 1
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('pet_create_back_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey('pet_create_back_button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('pet_name_field')), findsOneWidget);
+    },
+  );
+}
+
+class _FailingSpeciesPetRepository extends FakePetRepository {
+  bool failSpecies = true;
+
+  @override
+  List<SpeciesModel> get species => failSpecies ? const [] : super.species;
+
+  @override
+  Future<Result<List<SpeciesModel>>> loadSpecies({
+    bool forceRefresh = false,
+  }) async {
+    if (failSpecies) return const Result.error('Erro ao carregar espécies.');
+    return super.loadSpecies(forceRefresh: forceRefresh);
+  }
 }

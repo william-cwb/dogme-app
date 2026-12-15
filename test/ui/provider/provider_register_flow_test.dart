@@ -9,6 +9,7 @@ import 'package:dogme_app/data/services/api/model/provider_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/core/localization/locale_controller.dart';
 import 'package:dogme_app/ui/core/role/user_role_mode_controller.dart';
+import 'package:dogme_app/ui/core/themes/theme.dart';
 import 'package:dogme_app/ui/core/themes/theme_controller.dart';
 import 'package:dogme_app/ui/provider/register/view_models/provider_register_viewmodel.dart';
 import 'package:dogme_app/ui/provider/register/widgets/provider_register_screen.dart';
@@ -570,4 +571,158 @@ void main() {
     expect(find.text('Documento já cadastrado.'), findsOneWidget);
     expect(authRepo.currentUser?.provider, isNull);
   });
+
+  testWidgets(
+    'ProviderRegisterScreen trata busca vazia na etapa 2, doc grande, erro de picker e remover doc',
+    (tester) async {
+      final authRepo = _ConfigurableAuthRepository(
+        user: const UserModel(
+          id: 'u1',
+          name: 'Ana Pet',
+          email: 'ana@dogme.pet',
+          role: 'user',
+        ),
+      );
+      final providerRepo = FakeProviderRepository(
+        catalogServices: const [
+          CatalogServiceOption(
+            id: 'srv-1',
+            subcategoryId: 'sub-1',
+            name: 'Veterinário',
+            description: 'Consulta clínica',
+            documentTypes: [
+              CatalogDocumentTypeModel(
+                id: 'doc-crmv',
+                code: 'CRMV',
+                name: 'Registro CRMV',
+                isRequired: true,
+              ),
+            ],
+          ),
+        ],
+      );
+      var pickerMode = 'too_large';
+      final viewModel = ProviderRegisterViewModel(
+        providerRepository: providerRepo,
+        authRepository: authRepo,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.lightTheme(),
+          home: ProviderRegisterScreen(
+            viewModel: viewModel,
+            documentPicker: (_) async {
+              if (pickerMode == 'too_large') {
+                return ProviderDocumentFile(
+                  bytes: Uint8List(11 * 1024 * 1024),
+                  filename: 'grande.pdf',
+                  mimeType: 'application/pdf',
+                );
+              }
+              if (pickerMode == 'throw') {
+                throw Exception('erro camera');
+              }
+              return ProviderDocumentFile(
+                bytes: Uint8List.fromList(const [1, 2, 3]),
+                filename: 'crmv.jpg',
+                mimeType: 'image/jpeg',
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Etapa 1
+      await tester.enterText(
+        find.byKey(const ValueKey('provider_business_name_field')),
+        'Vet Clinic',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('provider_business_document_field')),
+        '12345678900',
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('provider_step1_continue_button')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('provider_step1_continue_button')),
+      );
+      await tester.pumpAndSettle();
+
+      // Etapa 2: busca sem resultado e limpa busca
+      await tester.enterText(
+        find.byKey(const ValueKey('provider_services_search_field')),
+        'inexistente',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Veterinário'), findsNothing);
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Veterinário'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey('provider_service_tile_srv-1')),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('provider_step2_continue_button')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('provider_step2_continue_button')),
+      );
+      await tester.pumpAndSettle();
+
+      // Etapa 3: documento > 10MB
+      final docBtn = find.byKey(
+        const ValueKey('provider_document_upload_doc-crmv'),
+      );
+      await tester.ensureVisible(docBtn);
+      await tester.tap(docBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('provider_doc_camera_option')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('provider_document_pick_error')),
+        findsOneWidget,
+      );
+
+      // Exceção no picker
+      pickerMode = 'throw';
+      await tester.tap(docBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('provider_doc_gallery_option')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('provider_document_pick_error')),
+        findsOneWidget,
+      );
+
+      // Anexa arquivo válido e depois remove
+      pickerMode = 'ok';
+      await tester.tap(docBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('provider_doc_gallery_option')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('crmv.jpg'), findsOneWidget);
+
+      await tester.tap(docBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('provider_doc_remove_option')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('crmv.jpg'), findsNothing);
+    },
+  );
 }

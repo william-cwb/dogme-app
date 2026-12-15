@@ -20,9 +20,14 @@ import '../view_models/profile_viewmodel.dart';
 
 /// Tela de perfil com alternância de modo, seleção de parceiro e idioma.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.viewModel});
+  const ProfileScreen({
+    super.key,
+    required this.viewModel,
+    this.avatarPicker,
+  });
 
   final ProfileViewModel viewModel;
+  final Future<XFile?> Function()? avatarPicker;
 
   @override
   Widget build(BuildContext context) {
@@ -367,7 +372,10 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => _EditProfileSheet(user: user),
+      builder: (context) => _EditProfileSheet(
+        user: user,
+        avatarPicker: avatarPicker,
+      ),
     );
 
     if (payload == null || !context.mounted) return;
@@ -390,9 +398,13 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _EditProfileSheet extends StatefulWidget {
-  const _EditProfileSheet({required this.user});
+  const _EditProfileSheet({
+    required this.user,
+    this.avatarPicker,
+  });
 
   final UserModel user;
+  final Future<XFile?> Function()? avatarPicker;
 
   @override
   State<_EditProfileSheet> createState() => _EditProfileSheetState();
@@ -426,11 +438,13 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   }
 
   Future<void> _pickPhoto() async {
-    final file = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1024,
-      imageQuality: 85,
-    );
+    final file = widget.avatarPicker != null
+        ? await widget.avatarPicker!()
+        : await _imagePicker.pickImage(
+            source: ImageSource.gallery,
+            maxWidth: 1024,
+            imageQuality: 85,
+          );
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
     if (!mounted) return;

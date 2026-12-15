@@ -254,4 +254,68 @@ void main() {
       AppColors.primary,
     );
   });
+
+  testWidgets('valida e-mail inválido, alterna visibilidade e exibe esqueci senha', (
+    tester,
+  ) async {
+    final repo = FakeAuthRepository();
+    final viewModel = LoginViewModel(authRepository: repo);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: const [
+          Locale('es', 'MX'),
+          Locale('pt', 'BR'),
+          Locale('en', 'US'),
+        ],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: AppTheme.lightTheme(),
+        home: LoginScreen(viewModel: viewModel),
+      ),
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('login_email_field')),
+      'invalido',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('login_submit_button')));
+    await tester.pump();
+    expect(find.text('Informe um e-mail válido.'), findsOneWidget);
+
+    // Alterna visibilidade da senha
+    await tester.tap(find.byKey(const ValueKey('login_toggle_password')));
+    await tester.pump();
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+
+    // Clica em Esqueci minha senha
+    await tester.tap(find.text('Esqueceu sua senha?'));
+    await tester.pump();
+    expect(find.byType(SnackBar), findsOneWidget);
+
+    // Botão criar conta e didUpdateWidget com novo ViewModel
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('login_create_account_button')),
+    );
+    await tester.tap(find.byKey(const ValueKey('login_create_account_button')));
+    await tester.pump();
+
+    final viewModel2 = LoginViewModel(authRepository: repo);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: const [
+          Locale('es', 'MX'),
+          Locale('pt', 'BR'),
+          Locale('en', 'US'),
+        ],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: AppTheme.lightTheme(),
+        home: LoginScreen(viewModel: viewModel2),
+      ),
+    );
+    await tester.pump();
+  });
 }

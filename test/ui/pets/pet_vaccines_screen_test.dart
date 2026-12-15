@@ -1,7 +1,9 @@
 import 'package:dogme_app/data/services/api/model/pet_models.dart';
 import 'package:dogme_app/ui/core/themes/theme.dart';
 import 'package:dogme_app/ui/pets/vaccines/view_models/pet_vaccines_viewmodel.dart';
+import 'package:dogme_app/ui/pets/vaccines/widgets/pet_vaccine_picker_screen.dart';
 import 'package:dogme_app/ui/pets/vaccines/widgets/pet_vaccines_screen.dart';
+import 'package:dogme_app/utils/result.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,4 +124,125 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'PetVaccinePickerScreen exibe descrição, badge obrigatória, selecionado, vazio e limpa busca',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.lightTheme(),
+          home: const PetVaccinePickerScreen(
+            selectedVaccineId: 'vac-1',
+            catalogVaccines: [
+              CatalogVaccineModel(
+                id: 'vac-1',
+                speciesId: 'sp-dog',
+                code: 'RAB',
+                name: 'Antirrábica',
+                description: 'Proteção anual contra raiva.',
+                validityDays: 365,
+                isMandatoryDefault: true,
+              ),
+              CatalogVaccineModel(
+                id: 'vac-2',
+                speciesId: 'sp-dog',
+                name: 'Gripe Canina',
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Proteção anual contra raiva.'), findsOneWidget);
+      expect(find.text('Obrigatória'), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+
+      // Busca sem resultados
+      await tester.enterText(
+        find.byKey(const ValueKey('pet_vaccine_picker_search_field')),
+        'inexistente',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.search_off_rounded), findsOneWidget);
+
+      // Limpa a busca pelo botão X
+      await tester.tap(
+        find.byKey(const ValueKey('pet_vaccine_picker_clear_search')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Antirrábica'), findsOneWidget);
+      expect(find.text('Gripe Canina'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'PetVaccinesScreen exibe estado de erro com retry e valida vacina obrigatória no formulário',
+    (tester) async {
+      final repo = _FailingVaccinesPetRepository();
+      final viewModel = PetVaccinesViewModel(
+        petRepository: repo,
+        petId: 'pet-1',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.lightTheme(),
+          home: PetVaccinesScreen(viewModel: viewModel),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Erro ao carregar vacinas.'), findsOneWidget);
+
+      // Retry com sucesso
+      repo.failVaccines = false;
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+
+      // Abre formulário e tenta salvar sem selecionar vacina
+      await tester.tap(find.byKey(const ValueKey('pet_vaccines_add_fab')));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('pet_vaccine_save_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey('pet_vaccine_save_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('pet_vaccine_save_button')), findsOneWidget);
+    },
+  );
+}
+
+class _FailingVaccinesPetRepository extends FakePetRepository {
+  _FailingVaccinesPetRepository()
+    : super(
+        initialPets: const [
+          PetModel(
+            id: 'pet-1',
+            name: 'Thor',
+            breedId: 'br-golden',
+            petSize: PetSize.large,
+            sex: PetSex.male,
+            isOwner: true,
+          ),
+        ],
+      );
+
+  bool failVaccines = true;
+
+  @override
+  Future<Result<List<PetVaccineModel>>> loadPetVaccines(String petId) async {
+    if (failVaccines) {
+      return const Result.error('Erro ao carregar vacinas.');
+    }
+    return super.loadPetVaccines(petId);
+  }
 }

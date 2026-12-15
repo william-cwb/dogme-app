@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
 import 'package:dogme_app/data/repositories/notifications/notification_repository.dart';
 import 'package:dogme_app/data/repositories/providers/provider_repository.dart';
@@ -7,7 +9,10 @@ import 'package:dogme_app/data/services/api/model/notification_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/core/localization/locale_controller.dart';
 import 'package:dogme_app/ui/core/role/user_role_mode_controller.dart';
+import 'package:dogme_app/ui/core/themes/theme.dart';
 import 'package:dogme_app/ui/core/themes/theme_controller.dart';
+import 'package:dogme_app/ui/notifications/view_models/notifications_viewmodel.dart';
+import 'package:dogme_app/ui/notifications/widgets/notifications_screen.dart';
 import 'package:dogme_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -228,4 +233,123 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets(
+    'exibe loading, erro com retry, troca de filtro, loadMore e timestamps antigos',
+    (tester) async {
+      final loadCompleter = Completer<Result<void>>();
+      var failFirstLoad = true;
+      final repo = _CustomNotificationRepository(
+        onLoad: (_) {
+          if (failFirstLoad) {
+            failFirstLoad = false;
+            return loadCompleter.future;
+          }
+          return Future.value(const Result.ok(null));
+        },
+      );
+      final roleController = UserRoleModeController(
+        readPreference: (_) async => '',
+        writePreference: (_, _) {},
+      );
+      final viewModel = NotificationsViewModel(repository: repo);
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<NotificationRepository>.value(value: repo),
+            ChangeNotifierProvider<UserRoleModeController>.value(
+              value: roleController,
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('pt', 'BR'),
+            supportedLocales: const [Locale('pt', 'BR')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            theme: AppTheme.lightTheme(),
+            home: NotificationsScreen(viewModel: viewModel),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      // Falha na carga -> exibe erro e botão Tentar novamente
+      loadCompleter.complete(const Result.error('Sem conexão.'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sem conexão.'), findsOneWidget);
+
+      // Retry agora retorna itens (com datas de dias atrás e > 7 dias) e hasMore
+      repo.setItems([
+        AppNotification(
+          id: 'n-days',
+          type: 'BookingConfirmed',
+          data: const {'title': 'Reserva', 'message': 'Confirmada'},
+          isRead: true,
+          createdAt: DateTime.now().subtract(const Duration(days: 3)),
+        ),
+        AppNotification(
+          id: 'n-old',
+          type: 'General',
+          data: const {'title': 'Antiga', 'message': 'Texto'},
+          isRead: false,
+          createdAt: DateTime(2025, 1, 15, 10),
+        ),
+      ], hasMoreValue: true);
+
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reserva'), findsOneWidget);
+      expect(find.text('3d'), findsOneWidget);
+      expect(find.text('15/01/2025'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('notifications_load_more_button')),
+        findsOneWidget,
+      );
+
+      // Clica em Carregar mais
+      await tester.tap(
+        find.byKey(const ValueKey('notifications_load_more_button')),
+      );
+      await tester.pumpAndSettle();
+
+      // Troca filtro para Não lidas
+      await tester.tap(find.text('Não lidas'));
+      await tester.pumpAndSettle();
+      expect(repo.filter, NotificationFilter.unread);
+    },
+  );
+}
+
+class _CustomNotificationRepository extends FakeNotificationRepository {
+  _CustomNotificationRepository({required this.onLoad});
+
+  final Future<Result<void>> Function(NotificationFilter? filter) onLoad;
+  List<AppNotification> _customItems = const [];
+  bool _customHasMore = false;
+  NotificationFilter _customFilter = NotificationFilter.all;
+
+  void setItems(List<AppNotification> items, {bool hasMoreValue = false}) {
+    _customItems = items;
+    _customHasMore = hasMoreValue;
+    notifyListeners();
+  }
+
+  @override
+  List<AppNotification> get items => _customItems;
+
+  @override
+  bool get hasMore => _customHasMore;
+
+  @override
+  NotificationFilter get filter => _customFilter;
+
+  @override
+  Future<Result<void>> loadNotifications({NotificationFilter? filter}) async {
+    _customFilter = filter ?? _customFilter;
+    final res = await onLoad(filter);
+    notifyListeners();
+    return res;
+  }
 }

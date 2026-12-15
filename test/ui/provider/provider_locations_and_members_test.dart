@@ -48,6 +48,8 @@ void main() {
   Widget buildApp({
     required ProviderModel provider,
     List<ProviderMemberModel> members = const [],
+    List<ProviderLocationModel> locations = const [],
+    List<ProviderMemberInvitationModel> memberInvitations = const [],
   }) {
     final authRepo = _TestAuthRepository(
       UserModel(
@@ -60,6 +62,8 @@ void main() {
     final providerRepo = FakeProviderRepository(
       initialProvider: provider,
       initialMembers: members,
+      initialLocations: locations,
+      initialMemberInvitations: memberInvitations,
     );
     final roleController = UserRoleModeController(
       initialMode: AppRoleMode.provider,
@@ -266,4 +270,96 @@ void main() {
     expect(manager.canUseProviderMode, isTrue);
     expect(manager.canManageProvider, isFalse);
   });
+
+  testWidgets(
+    'edita e exclui local com badges serviceAllDays/inativo e revoga convite de membro',
+    (tester) async {
+      const provider = ProviderModel(
+        id: 'prov-org-2',
+        userId: 'u-1',
+        tenantId: 't-1',
+        type: ProviderType.organization,
+        businessName: 'Clínica Central',
+        businessDocument: '12345678000199',
+        status: 'active',
+      );
+      const locations = [
+        ProviderLocationModel(
+          id: 'loc-1',
+          providerId: 'prov-org-2',
+          name: 'Unidade 24h',
+          street: 'Av. Paulista',
+          city: 'São Paulo',
+          state: 'SP',
+          postalCode: '01310-100',
+          country: 'BR',
+          status: 'inactive',
+          isDefault: true,
+          serviceAllDays: true,
+        ),
+      ];
+      const invitations = [
+        ProviderMemberInvitationModel(
+          id: 'inv-1',
+          email: 'pendente@example.com',
+          role: ProviderMemberRole.staff,
+          status: 'pending',
+          token: 'tok-revoke-1',
+          canRevoke: true,
+        ),
+      ];
+
+      await tester.pumpWidget(
+        buildApp(
+          provider: provider,
+          locations: locations,
+          memberInvitations: invitations,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Aba Locais: exibe badges 24h/todos os dias e inativo
+      await tester.tap(find.text('Locations'));
+      await tester.pumpAndSettle();
+      expect(find.text('Unidade 24h'), findsOneWidget);
+
+      // Abre edição do local e salva
+      await tester.tap(find.byKey(const ValueKey('provider_location_edit_loc-1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('location_name_field')),
+        'Unidade Editada',
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('location_save_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey('location_save_button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Unidade Editada'), findsOneWidget);
+
+      // Exclui local com confirmação
+      await tester.tap(
+        find.byKey(const ValueKey('provider_location_delete_loc-1')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('provider_location_confirm_delete')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Unidade Editada'), findsNothing);
+
+      // Aba Equipe: revoga convite pendente
+      await tester.tap(find.text('Team'));
+      await tester.pumpAndSettle();
+      expect(find.text('pendente@example.com'), findsOneWidget);
+
+      final revokeBtn = find.byKey(
+        const ValueKey('provider_member_revoke_inv-1'),
+      );
+      await tester.ensureVisible(revokeBtn);
+      await tester.tap(revokeBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('pendente@example.com'), findsNothing);
+    },
+  );
 }

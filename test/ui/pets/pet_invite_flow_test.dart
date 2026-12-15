@@ -6,7 +6,12 @@ import 'package:dogme_app/data/services/api/model/pet_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/core/localization/locale_controller.dart';
 import 'package:dogme_app/ui/core/role/user_role_mode_controller.dart';
+import 'package:dogme_app/ui/core/themes/theme.dart';
 import 'package:dogme_app/ui/core/themes/theme_controller.dart';
+import 'package:dogme_app/ui/pets/invite/view_models/pet_invite_viewmodel.dart';
+import 'package:dogme_app/ui/pets/invite/widgets/pet_invite_screen.dart';
+import 'package:dogme_app/ui/pets/list/view_models/pets_viewmodel.dart';
+import 'package:dogme_app/ui/pets/list/widgets/pets_screen.dart';
 import 'package:dogme_app/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -280,4 +285,129 @@ void main() {
       );
     },
   );
+
+  testWidgets('PetsScreen exibe erro ao carregar pets e permite tentar novamente', (
+    tester,
+  ) async {
+    final repo = _FailingPetsRepository(failLoadPets: true);
+    final authRepo = _FakeAuthRepository();
+    final viewModel = PetsViewModel(
+      petRepository: repo,
+      authRepository: authRepo,
+    );
+    final roleController = UserRoleModeController(
+      readPreference: (_) async => '',
+      writePreference: (_, _) {},
+    );
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthRepository>.value(
+            value: authRepo,
+          ),
+          ChangeNotifierProvider<UserRoleModeController>.value(
+            value: roleController,
+          ),
+          ChangeNotifierProvider<NotificationRepository>.value(
+            value: FakeNotificationRepository(),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.lightTheme(),
+          home: PetsScreen(viewModel: viewModel),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Erro ao carregar pets.'), findsOneWidget);
+
+    repo.failLoadPets = false;
+    await tester.tap(find.text('Tentar novamente'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hulk'), findsOneWidget);
+  });
+
+  testWidgets(
+    'PetInviteScreen exibe erro ao carregar pet e erro ao carregar convidados com retry',
+    (tester) async {
+      final repo = _FailingPetsRepository(failLoadPet: true, failGuests: true);
+      final viewModel = PetInviteViewModel(
+        petRepository: repo,
+        petId: 'pet-big',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.lightTheme(),
+          home: PetInviteScreen(viewModel: viewModel),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Erro ao carregar pet.'), findsOneWidget);
+
+      // Retry agora carrega pet mas falha convidados
+      repo.failLoadPet = false;
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Erro ao carregar convidados.'), findsOneWidget);
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+    },
+  );
+}
+
+class _FailingPetsRepository extends FakePetRepository {
+  _FailingPetsRepository({
+    this.failLoadPets = true,
+    this.failLoadPet = false,
+    this.failGuests = false,
+  });
+
+  static const _bigPet = PetModel(
+    id: 'pet-big',
+    name: 'Hulk',
+    breedId: 'br-golden',
+    petSize: PetSize.veryLarge,
+    sex: PetSex.male,
+    isOwner: true,
+  );
+
+  bool failLoadPets;
+  bool failLoadPet;
+  bool failGuests;
+  List<PetModel> _loadedPets = const [];
+
+  @override
+  List<PetModel> get pets => _loadedPets;
+
+  @override
+  Future<Result<List<PetModel>>> loadUserPets(String userId) async {
+    if (failLoadPets) return const Result.error('Erro ao carregar pets.');
+    _loadedPets = const [_bigPet];
+    notifyListeners();
+    return Result.ok(_loadedPets);
+  }
+
+  @override
+  Future<Result<PetModel>> loadPet(String petId) async {
+    if (failLoadPet) return const Result.error('Erro ao carregar pet.');
+    return const Result.ok(_bigPet);
+  }
+
+  @override
+  Future<Result<List<PetGuestModel>>> loadPetGuests(String petId) async {
+    if (failGuests) return const Result.error('Erro ao carregar convidados.');
+    return super.loadPetGuests(petId);
+  }
 }
