@@ -232,14 +232,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dogme MX'), findsAtLeastNWidgets(1));
-    expect(find.textContaining('Ana Pet'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
     expect(
       themeController.lightTheme.colorScheme.primary,
       const Color(0xFF0D9488),
     );
 
-    // Logout via Command0 redireciona de volta para /login e reseta o tema
-    await tester.tap(find.byKey(const ValueKey('home_logout_button')));
+    // Logout via aba Menu redireciona de volta para /login e reseta o tema
+    await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('profile_logout_button')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('profile_logout_button')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('login_submit_button')), findsOneWidget);

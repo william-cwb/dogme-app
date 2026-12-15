@@ -15,8 +15,18 @@ class FakeProviderRepository extends ProviderRepository {
     this.uploadDocumentError,
     ProviderModel? initialProvider,
     List<CatalogServiceOption>? catalogServices,
+    List<ProviderLocationModel>? initialLocations,
+    List<ProviderMemberModel>? initialMembers,
+    List<ProviderMemberInvitationModel>? initialMemberInvitations,
   }) : _currentProvider = initialProvider,
-       _catalogServices = catalogServices ?? defaultCatalogServices;
+       _catalogServices = catalogServices ?? defaultCatalogServices,
+       _locations = List<ProviderLocationModel>.from(
+         initialLocations ?? const [],
+       ),
+       _members = List<ProviderMemberModel>.from(initialMembers ?? const []),
+       _memberInvitations = List<ProviderMemberInvitationModel>.from(
+         initialMemberInvitations ?? const [],
+       );
 
   static const List<CatalogServiceOption> defaultCatalogServices = [
     CatalogServiceOption(
@@ -296,6 +306,157 @@ class FakeProviderRepository extends ProviderRepository {
   ]);
 
   final List<String> fetchedDocumentIds = [];
+  final List<ProviderLocationModel> _locations;
+  final List<ProviderMemberModel> _members;
+  final List<ProviderMemberInvitationModel> _memberInvitations;
+  int _locationSeq = 0;
+  int _memberInviteSeq = 0;
+
+  @override
+  Future<Result<List<ProviderLocationModel>>> loadProviderLocations(
+    String providerId,
+  ) async => Result.ok(List.unmodifiable(_locations));
+
+  @override
+  Future<Result<ProviderLocationModel>> createProviderLocation(
+    String providerId,
+    SaveProviderLocationRequest request,
+  ) async {
+    _locationSeq += 1;
+    final created = ProviderLocationModel(
+      id: 'loc-$_locationSeq',
+      providerId: providerId,
+      name: request.name,
+      phone: request.phone?.isEmpty ?? true ? null : request.phone,
+      status: request.status,
+      isDefault: request.isDefault || _locations.isEmpty,
+      serviceAllDays: request.serviceAllDays,
+      street: request.street,
+      number: request.number?.isEmpty ?? true ? null : request.number,
+      complement: request.complement?.isEmpty ?? true
+          ? null
+          : request.complement,
+      neighborhood: request.neighborhood?.isEmpty ?? true
+          ? null
+          : request.neighborhood,
+      city: request.city,
+      state: request.state,
+      postalCode: request.postalCode,
+      country: request.country,
+    );
+    _locations.insert(0, created);
+    return Result.ok(created);
+  }
+
+  @override
+  Future<Result<ProviderLocationModel>> updateProviderLocation(
+    String providerId,
+    String locationId,
+    SaveProviderLocationRequest request,
+  ) async {
+    final idx = _locations.indexWhere((l) => l.id == locationId);
+    if (idx < 0) return const Result.error('Location not found.');
+    final updated = ProviderLocationModel(
+      id: locationId,
+      providerId: providerId,
+      name: request.name,
+      phone: request.phone?.isEmpty ?? true ? null : request.phone,
+      status: request.status,
+      isDefault: request.isDefault,
+      serviceAllDays: request.serviceAllDays,
+      street: request.street,
+      number: request.number?.isEmpty ?? true ? null : request.number,
+      complement: request.complement?.isEmpty ?? true
+          ? null
+          : request.complement,
+      neighborhood: request.neighborhood?.isEmpty ?? true
+          ? null
+          : request.neighborhood,
+      city: request.city,
+      state: request.state,
+      postalCode: request.postalCode,
+      country: request.country,
+    );
+    _locations[idx] = updated;
+    return Result.ok(updated);
+  }
+
+  @override
+  Future<Result<void>> deleteProviderLocation(
+    String providerId,
+    String locationId,
+  ) async {
+    _locations.removeWhere((l) => l.id == locationId);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<List<ProviderMemberModel>>> loadProviderMembers(
+    String providerId,
+  ) async => Result.ok(List.unmodifiable(_members));
+
+  @override
+  Future<Result<ProviderMemberModel>> updateProviderMember(
+    String providerId,
+    String memberId,
+    UpdateProviderMemberRequest request,
+  ) async {
+    final idx = _members.indexWhere((m) => m.id == memberId);
+    if (idx < 0) return const Result.error('Member not found.');
+    final current = _members[idx];
+    final updated = ProviderMemberModel(
+      id: current.id,
+      providerId: current.providerId,
+      userId: current.userId,
+      role: request.role ?? current.role,
+      status: request.status ?? current.status,
+      professionalLicense: request.includeProfessionalLicense
+          ? (request.professionalLicense?.trim().isEmpty ?? true
+                ? null
+                : request.professionalLicense!.trim())
+          : current.professionalLicense,
+      userName: current.userName,
+      userEmail: current.userEmail,
+      userAvatarUrl: current.userAvatarUrl,
+    );
+    _members[idx] = updated;
+    return Result.ok(updated);
+  }
+
+  @override
+  Future<Result<ProviderMemberInvitationModel>> inviteProviderMember(
+    String providerId,
+    InviteProviderMemberRequest request,
+  ) async {
+    _memberInviteSeq += 1;
+    final created = ProviderMemberInvitationModel(
+      id: 'pm-inv-$_memberInviteSeq',
+      token: 'tok-pm-$_memberInviteSeq',
+      email: request.email,
+      role: request.role,
+      professionalLicense: request.professionalLicense?.isEmpty ?? true
+          ? null
+          : request.professionalLicense,
+      status: 'pending',
+      canRevoke: true,
+    );
+    _memberInvitations.insert(0, created);
+    return Result.ok(created);
+  }
+
+  @override
+  Future<Result<List<ProviderMemberInvitationModel>>>
+  loadProviderMemberInvitations(
+    String providerId,
+  ) async => Result.ok(List.unmodifiable(_memberInvitations));
+
+  @override
+  Future<Result<void>> revokeProviderMemberInvitation(
+    String invitationToken,
+  ) async {
+    _memberInvitations.removeWhere((inv) => inv.token == invitationToken);
+    return const Result.ok(null);
+  }
 
   @override
   Future<Result<ProviderDocumentFile>> fetchProviderDocumentFile({

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../utils/result.dart';
 import '../../services/api/model/auth_models.dart';
+import '../../services/api/model/provider_models.dart';
 
 /// Contrato de autenticação no padrão do Compass App (`ChangeNotifier` + `Result`).
 abstract class AuthRepository extends ChangeNotifier {
@@ -54,5 +55,5 @@ abstract class AuthRepository extends ChangeNotifier {
   }
 
   /// Atualiza o usuário em memória após o cadastro de fornecedor ser concluído.
-  void markProviderRegistered(String providerId) {}
+  void markProviderRegistered(ProviderModel provider) {}
 }

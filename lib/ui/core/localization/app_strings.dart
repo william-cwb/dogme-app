@@ -1743,4 +1743,258 @@ class AppStrings {
     ptBr: 'Perfil atualizado com sucesso.',
     enUs: 'Profile updated successfully.',
   );
+
+  // --- Provider Locations ---
+  String get providerManageTabLocations => _t(
+    esMx: 'Ubicaciones',
+    ptBr: 'Locais',
+    enUs: 'Locations',
+  );
+
+  String get providerLocationAddButton => _t(
+    esMx: 'Agregar ubicación',
+    ptBr: 'Adicionar local',
+    enUs: 'Add location',
+  );
+
+  String get providerLocationEditTitle => _t(
+    esMx: 'Editar ubicación',
+    ptBr: 'Editar local',
+    enUs: 'Edit location',
+  );
+
+  String get providerLocationEmptyTitle => _t(
+    esMx: 'Sin ubicaciones registradas',
+    ptBr: 'Nenhum local cadastrado',
+    enUs: 'No locations registered',
+  );
+
+  String get providerLocationEmptySubtitle => _t(
+    esMx: 'Agrega las direcciones donde atiendes a tus clientes.',
+    ptBr: 'Adicione os endereços onde você atende seus clientes.',
+    enUs: 'Add the addresses where you serve your clients.',
+  );
+
+  String get providerLocationDefaultBadge => _t(
+    esMx: 'Principal',
+    ptBr: 'Principal',
+    enUs: 'Primary',
+  );
+
+  String get providerLocationAllDaysBadge => _t(
+    esMx: 'Todos los días',
+    ptBr: 'Todos os dias',
+    enUs: 'All days',
+  );
+
+  String get providerLocationNameLabel => _t(
+    esMx: 'Nombre de la ubicación *',
+    ptBr: 'Nome do local *',
+    enUs: 'Location name *',
+  );
+
+  String get providerLocationStreetLabel => _t(
+    esMx: 'Calle / Avenida *',
+    ptBr: 'Rua / Avenida *',
+    enUs: 'Street *',
+  );
+
+  String get providerLocationNumberLabel => _t(
+    esMx: 'Número',
+    ptBr: 'Número',
+    enUs: 'Number',
+  );
+
+  String get providerLocationComplementLabel => _t(
+    esMx: 'Complemento',
+    ptBr: 'Complemento',
+    enUs: 'Suite / Complement',
+  );
+
+  String get providerLocationNeighborhoodLabel => _t(
+    esMx: 'Colonia / Barrio',
+    ptBr: 'Bairro',
+    enUs: 'Neighborhood',
+  );
+
+  String get providerLocationCityLabel => _t(
+    esMx: 'Ciudad *',
+    ptBr: 'Cidade *',
+    enUs: 'City *',
+  );
+
+  String get providerLocationStateLabel => _t(
+    esMx: 'Estado / Provincia *',
+    ptBr: 'Estado *',
+    enUs: 'State *',
+  );
+
+  String get providerLocationPostalCodeLabel => _t(
+    esMx: 'Código postal *',
+    ptBr: 'CEP / Código postal *',
+    enUs: 'Postal code *',
+  );
+
+  String get providerLocationCountryLabel => _t(
+    esMx: 'País *',
+    ptBr: 'País *',
+    enUs: 'Country *',
+  );
+
+  String get providerLocationIsDefaultLabel => _t(
+    esMx: 'Definir como ubicación principal',
+    ptBr: 'Definir como local principal',
+    enUs: 'Set as primary location',
+  );
+
+  String get providerLocationAllDaysLabel => _t(
+    esMx: 'Atiende todos los días',
+    ptBr: 'Atende todos os dias',
+    enUs: 'Open all days',
+  );
+
+  String get providerLocationSavedSuccess => _t(
+    esMx: 'Ubicación guardada correctamente.',
+    ptBr: 'Local salvo com sucesso.',
+    enUs: 'Location saved successfully.',
+  );
+
+  String get providerLocationDeletedSuccess => _t(
+    esMx: 'Ubicación eliminada.',
+    ptBr: 'Local removido.',
+    enUs: 'Location removed.',
+  );
+
+  String get providerLocationDeleteTitle => _t(
+    esMx: 'Eliminar ubicación',
+    ptBr: 'Remover local',
+    enUs: 'Remove location',
+  );
+
+  String providerLocationDeleteMessage(String name) => _t(
+    esMx: '¿Deseas eliminar la ubicación "$name"?',
+    ptBr: 'Deseja remover o local "$name"?',
+    enUs: 'Do you want to remove location "$name"?',
+  );
+
+  // --- Provider Members (Organization only) ---
+  String get providerManageTabMembers => _t(
+    esMx: 'Equipo',
+    ptBr: 'Equipe',
+    enUs: 'Team',
+  );
+
+  String get providerMemberInviteButton => _t(
+    esMx: 'Invitar miembro',
+    ptBr: 'Convidar membro',
+    enUs: 'Invite member',
+  );
+
+  String get providerMemberInviteTitle => _t(
+    esMx: 'Invitar miembro al equipo',
+    ptBr: 'Convidar membro para a equipe',
+    enUs: 'Invite team member',
+  );
+
+  String get providerMemberEditTitle => _t(
+    esMx: 'Editar miembro',
+    ptBr: 'Editar membro',
+    enUs: 'Edit member',
+  );
+
+  String get providerMemberRoleLabel => _t(
+    esMx: 'Rol',
+    ptBr: 'Papel',
+    enUs: 'Role',
+  );
+
+  String get providerMemberRoleManager => _t(
+    esMx: 'Gerente (Manager)',
+    ptBr: 'Gerente (Manager)',
+    enUs: 'Manager',
+  );
+
+  String get providerMemberRoleStaff => _t(
+    esMx: 'Staff',
+    ptBr: 'Staff',
+    enUs: 'Staff',
+  );
+
+  String get providerMemberLicenseLabel => _t(
+    esMx: 'Licencia profesional (opcional)',
+    ptBr: 'Registro profissional (opcional)',
+    enUs: 'Professional license (optional)',
+  );
+
+  String get providerMemberStatusActive => _t(
+    esMx: 'Activo',
+    ptBr: 'Ativo',
+    enUs: 'Active',
+  );
+
+  String get providerMemberStatusInactive => _t(
+    esMx: 'Inactivo',
+    ptBr: 'Inativo',
+    enUs: 'Inactive',
+  );
+
+  String get providerMemberActivateAction => _t(
+    esMx: 'Activar',
+    ptBr: 'Ativar',
+    enUs: 'Activate',
+  );
+
+  String get providerMemberDeactivateAction => _t(
+    esMx: 'Inactivar',
+    ptBr: 'Inativar',
+    enUs: 'Deactivate',
+  );
+
+  String get providerMemberEmptyTitle => _t(
+    esMx: 'Aún no hay miembros en el equipo',
+    ptBr: 'Nenhum membro na equipe ainda',
+    enUs: 'No team members yet',
+  );
+
+  String get providerMemberEmptySubtitle => _t(
+    esMx: 'Invita cuentas para colaborar como Manager o Staff en tu establecimiento.',
+    ptBr: 'Convide contas para colaborar como Manager ou Staff no seu estabelecimento.',
+    enUs: 'Invite accounts to collaborate as Manager or Staff in your establishment.',
+  );
+
+  String get providerMemberPendingInvitationsTitle => _t(
+    esMx: 'Invitaciones pendientes',
+    ptBr: 'Convites pendentes',
+    enUs: 'Pending invitations',
+  );
+
+  String get providerMemberInviteSentSuccess => _t(
+    esMx: 'Invitación enviada correctamente.',
+    ptBr: 'Convite enviado com sucesso.',
+    enUs: 'Invitation sent successfully.',
+  );
+
+  String get providerMemberUpdatedSuccess => _t(
+    esMx: 'Miembro actualizado correctamente.',
+    ptBr: 'Membro atualizado com sucesso.',
+    enUs: 'Member updated successfully.',
+  );
+
+  String get providerMemberInvitationRevokedSuccess => _t(
+    esMx: 'Invitación revocada.',
+    ptBr: 'Convite revogado.',
+    enUs: 'Invitation revoked.',
+  );
+
+  String get providerMemberRevokeInviteAction => _t(
+    esMx: 'Revocar',
+    ptBr: 'Revogar',
+    enUs: 'Revoke',
+  );
+
+  String get requiredFieldError => _t(
+    esMx: 'Este campo es obligatorio.',
+    ptBr: 'Este campo é obrigatório.',
+    enUs: 'This field is required.',
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
+import 'package:dogme_app/data/services/api/model/provider_models.dart';
 import 'package:dogme_app/ui/core/role/user_role_mode_controller.dart';
 import 'package:dogme_app/ui/core/themes/theme.dart';
 import 'package:dogme_app/ui/core/ui/role_mode_switcher_chip.dart';
@@ -82,7 +83,6 @@ void main() {
           id: 'u1',
           name: 'Tutor',
           email: 'tutor@example.com',
-          hasProvider: false,
         ),
         roleController: roleController,
       ),
@@ -106,8 +106,15 @@ void main() {
             id: 'u1',
             name: 'Prestador',
             email: 'prov@example.com',
-            hasProvider: true,
-            providerId: 'prov-1',
+            provider: ProviderModel(
+              id: 'prov-1',
+              userId: 'u1',
+              tenantId: 't-1',
+              type: ProviderType.individual,
+              businessName: 'Prestador Pet',
+              businessDocument: '12345678900',
+              status: 'active',
+            ),
           ),
           roleController: roleController,
         ),

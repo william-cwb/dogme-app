@@ -3,6 +3,7 @@ import 'package:dogme_app/data/repositories/notifications/notification_repositor
 import 'package:dogme_app/data/repositories/providers/provider_repository.dart';
 import 'package:dogme_app/data/repositories/pets/pet_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
+import 'package:dogme_app/data/services/api/model/provider_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/core/localization/locale_controller.dart';
 import 'package:dogme_app/ui/core/role/user_role_mode_controller.dart';
@@ -59,8 +60,15 @@ class _AuthenticatedFakeAuthRepository extends AuthRepository {
           name: 'Ana Pet',
           email: 'ana@dogme.pet',
           lang: updatedLang ?? 'es_MX',
-          hasProvider: true,
-          providerId: 'prov-1',
+          provider: const ProviderModel(
+            id: 'prov-1',
+            userId: 'u1',
+            tenantId: 't1',
+            type: ProviderType.individual,
+            businessName: 'Ana Pet Services',
+            businessDocument: '12345678900',
+            status: 'active',
+          ),
         )
       : null;
 
@@ -257,7 +265,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('nav_tab_explore')), findsOneWidget);
-      expect(find.textContaining('Ana Pet'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
 
       // Aguarda o tempo de recolhimento do texto temporário
       await tester.pump(const Duration(seconds: 2));
@@ -385,7 +393,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Español (MX)'), findsOneWidget);
-    expect(find.text('Cerrar sesión'), findsOneWidget);
+    expect(find.text('Editar datos'), findsOneWidget);
 
     // Troca para pt_BR
     await tester.ensureVisible(find.text('PT'));
@@ -397,7 +405,7 @@ void main() {
     expect(persistedLocale, 'pt_BR');
     expect(authRepo.updatedLang, 'pt_BR');
     expect(find.text('Português (BR)'), findsOneWidget);
-    expect(find.text('Sair'), findsOneWidget);
+    expect(find.text('Editar dados'), findsOneWidget);
 
     // Troca para en_US
     await tester.ensureVisible(find.text('EN'));
@@ -409,7 +417,7 @@ void main() {
     expect(persistedLocale, 'en_US');
     expect(authRepo.updatedLang, 'en_US');
     expect(find.text('English (US)'), findsOneWidget);
-    expect(find.text('Sign out'), findsOneWidget);
+    expect(find.text('Edit profile'), findsOneWidget);
   });
 
   testWidgets(

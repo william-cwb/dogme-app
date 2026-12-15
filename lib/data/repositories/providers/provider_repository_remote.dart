@@ -141,6 +141,132 @@ class ProviderRepositoryRemote extends ProviderRepository {
   }
 
   @override
+  Future<Result<List<ProviderLocationModel>>> loadProviderLocations(
+    String providerId,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.fetchProviderLocations(token, providerId);
+  }
+
+  @override
+  Future<Result<ProviderLocationModel>> createProviderLocation(
+    String providerId,
+    SaveProviderLocationRequest request,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.createProviderLocation(token, providerId, request);
+  }
+
+  @override
+  Future<Result<ProviderLocationModel>> updateProviderLocation(
+    String providerId,
+    String locationId,
+    SaveProviderLocationRequest request,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.updateProviderLocation(
+      token,
+      providerId,
+      locationId,
+      request,
+    );
+  }
+
+  @override
+  Future<Result<void>> deleteProviderLocation(
+    String providerId,
+    String locationId,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.deleteProviderLocation(token, providerId, locationId);
+  }
+
+  @override
+  Future<Result<List<ProviderMemberModel>>> loadProviderMembers(
+    String providerId,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.fetchProviderMembers(token, providerId);
+  }
+
+  @override
+  Future<Result<ProviderMemberModel>> updateProviderMember(
+    String providerId,
+    String memberId,
+    UpdateProviderMemberRequest request,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.updateProviderMember(
+      token,
+      providerId,
+      memberId,
+      request,
+    );
+  }
+
+  @override
+  Future<Result<ProviderMemberInvitationModel>> inviteProviderMember(
+    String providerId,
+    InviteProviderMemberRequest request,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.inviteProviderMember(token, providerId, request);
+  }
+
+  @override
+  Future<Result<List<ProviderMemberInvitationModel>>>
+  loadProviderMemberInvitations(
+    String providerId,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.fetchProviderMemberInvitations(token, providerId);
+  }
+
+  @override
+  Future<Result<void>> revokeProviderMemberInvitation(
+    String invitationToken,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    return _apiClient.revokeProviderMemberInvitation(token, invitationToken);
+  }
+
+  @override
   void clear() {
     _currentProvider = null;
     notifyListeners();

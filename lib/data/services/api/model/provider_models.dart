@@ -380,3 +380,304 @@ class ProviderDocumentModel {
     );
   }
 }
+
+/// Papéis suportados para membros de estabelecimentos (`organization`).
+enum ProviderMemberRole {
+  manager('manager'),
+  staff('staff');
+
+  const ProviderMemberRole(this.apiValue);
+
+  final String apiValue;
+
+  static ProviderMemberRole fromApi(String? value) {
+    return value == 'manager'
+        ? ProviderMemberRole.manager
+        : ProviderMemberRole.staff;
+  }
+}
+
+/// Local / endereço de atendimento do fornecedor (`ProviderLocationResource`).
+class ProviderLocationModel {
+  const ProviderLocationModel({
+    required this.id,
+    required this.providerId,
+    required this.name,
+    this.phone,
+    this.status = 'active',
+    this.isDefault = false,
+    required this.street,
+    this.number,
+    this.complement,
+    this.neighborhood,
+    required this.city,
+    required this.state,
+    required this.postalCode,
+    required this.country,
+    this.serviceAllDays = false,
+    this.latitude,
+    this.longitude,
+  });
+
+  final String id;
+  final String providerId;
+  final String name;
+  final String? phone;
+  final String status;
+  final bool isDefault;
+  final String street;
+  final String? number;
+  final String? complement;
+  final String? neighborhood;
+  final String city;
+  final String state;
+  final String postalCode;
+  final String country;
+  final bool serviceAllDays;
+  final double? latitude;
+  final double? longitude;
+
+  bool get isActive => status == 'active';
+
+  String get formattedAddress {
+    final parts = <String>[
+      if (number != null && number!.isNotEmpty) '$street, $number' else street,
+      if (neighborhood != null && neighborhood!.isNotEmpty) neighborhood!,
+      '$city - $state',
+      if (postalCode.isNotEmpty) postalCode,
+    ];
+    return parts.join(' · ');
+  }
+
+  factory ProviderLocationModel.fromJson(Map<String, dynamic> json) {
+    String? clean(dynamic raw) {
+      if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+      return null;
+    }
+
+    double? parseDouble(dynamic raw) {
+      if (raw is num) return raw.toDouble();
+      if (raw is String) return double.tryParse(raw.trim());
+      return null;
+    }
+
+    return ProviderLocationModel(
+      id: (json['id'] ?? '').toString(),
+      providerId: (json['provider_id'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      phone: clean(json['phone']),
+      status: (json['status'] ?? 'active').toString(),
+      isDefault: json['is_default'] == true,
+      street: (json['street'] ?? '').toString(),
+      number: clean(json['number']),
+      complement: clean(json['complement']),
+      neighborhood: clean(json['neighborhood']),
+      city: (json['city'] ?? '').toString(),
+      state: (json['state'] ?? '').toString(),
+      postalCode: (json['postal_code'] ?? '').toString(),
+      country: (json['country'] ?? '').toString(),
+      serviceAllDays: json['service_all_days'] == true,
+      latitude: parseDouble(json['latitude']),
+      longitude: parseDouble(json['longitude']),
+    );
+  }
+}
+
+/// Payload para criar ou atualizar um local do fornecedor.
+class SaveProviderLocationRequest {
+  const SaveProviderLocationRequest({
+    required this.name,
+    this.phone,
+    this.status = 'active',
+    this.isDefault = false,
+    this.serviceAllDays = false,
+    required this.street,
+    this.number,
+    this.complement,
+    this.neighborhood,
+    required this.city,
+    required this.state,
+    required this.postalCode,
+    required this.country,
+  });
+
+  final String name;
+  final String? phone;
+  final String status;
+  final bool isDefault;
+  final bool serviceAllDays;
+  final String street;
+  final String? number;
+  final String? complement;
+  final String? neighborhood;
+  final String city;
+  final String state;
+  final String postalCode;
+  final String country;
+
+  Map<String, dynamic> toJson() {
+    String? clean(String? value) {
+      if (value == null) return null;
+      final trimmed = value.trim();
+      return trimmed.isEmpty ? null : trimmed;
+    }
+
+    return {
+      'name': name.trim(),
+      'phone': clean(phone),
+      'status': status,
+      'is_default': isDefault,
+      'service_all_days': serviceAllDays,
+      'street': street.trim(),
+      'number': clean(number),
+      'complement': clean(complement),
+      'neighborhood': clean(neighborhood),
+      'city': city.trim(),
+      'state': state.trim(),
+      'postal_code': postalCode.trim(),
+      'country': country.trim(),
+    };
+  }
+}
+
+/// Membro vinculado a um estabelecimento (`ProviderMemberResource`).
+class ProviderMemberModel {
+  const ProviderMemberModel({
+    required this.id,
+    required this.providerId,
+    required this.userId,
+    required this.role,
+    this.professionalLicense,
+    required this.status,
+    required this.userName,
+    required this.userEmail,
+    this.userAvatarUrl,
+  });
+
+  final String id;
+  final String providerId;
+  final String userId;
+  final ProviderMemberRole role;
+  final String? professionalLicense;
+  final String status;
+  final String userName;
+  final String userEmail;
+  final String? userAvatarUrl;
+
+  bool get isActive => status == 'active';
+
+  factory ProviderMemberModel.fromJson(Map<String, dynamic> json) {
+    String? clean(dynamic raw) {
+      if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+      return null;
+    }
+
+    final rawUser = json['user'];
+    final userMap = rawUser is Map<String, dynamic> ? rawUser : const {};
+
+    return ProviderMemberModel(
+      id: (json['id'] ?? '').toString(),
+      providerId: (json['provider_id'] ?? '').toString(),
+      userId: (json['user_id'] ?? '').toString(),
+      role: ProviderMemberRole.fromApi(json['role']?.toString()),
+      professionalLicense: clean(json['professional_license']),
+      status: (json['status'] ?? 'active').toString(),
+      userName: (userMap['name'] ?? '').toString(),
+      userEmail: (userMap['email'] ?? '').toString(),
+      userAvatarUrl: clean(userMap['avatar_url']),
+    );
+  }
+}
+
+/// Convite pendente para membro de equipe (`UserInvitationResource`).
+class ProviderMemberInvitationModel {
+  const ProviderMemberInvitationModel({
+    required this.id,
+    this.token,
+    required this.email,
+    required this.role,
+    this.professionalLicense,
+    required this.status,
+    this.canRevoke = false,
+  });
+
+  final String id;
+  final String? token;
+  final String email;
+  final ProviderMemberRole role;
+  final String? professionalLicense;
+  final String status;
+  final bool canRevoke;
+
+  factory ProviderMemberInvitationModel.fromJson(Map<String, dynamic> json) {
+    String? clean(dynamic raw) {
+      if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+      return null;
+    }
+
+    final rawMeta = json['metadata'];
+    final meta = rawMeta is Map<String, dynamic> ? rawMeta : const {};
+
+    return ProviderMemberInvitationModel(
+      id: (json['id'] ?? '').toString(),
+      token: clean(json['token']),
+      email: (json['email'] ?? '').toString(),
+      role: ProviderMemberRole.fromApi(meta['role']?.toString()),
+      professionalLicense: clean(meta['professional_license']),
+      status: (json['effective_status'] ?? json['status'] ?? 'pending')
+          .toString(),
+      canRevoke: json['can_revoke'] == true,
+    );
+  }
+}
+
+/// Payload para convidar novo membro para o estabelecimento.
+class InviteProviderMemberRequest {
+  const InviteProviderMemberRequest({
+    required this.email,
+    required this.role,
+    this.professionalLicense,
+  });
+
+  final String email;
+  final ProviderMemberRole role;
+  final String? professionalLicense;
+
+  Map<String, dynamic> toJson() {
+    final license = professionalLicense?.trim();
+    return {
+      'email': email.trim().toLowerCase(),
+      'role': role.apiValue,
+      if (license != null && license.isNotEmpty)
+        'professional_license': license,
+    };
+  }
+}
+
+/// Payload para atualizar papel, status ou registro profissional de um membro.
+class UpdateProviderMemberRequest {
+  const UpdateProviderMemberRequest({
+    this.role,
+    this.status,
+    this.professionalLicense,
+    this.includeProfessionalLicense = false,
+  });
+
+  final ProviderMemberRole? role;
+  final String? status;
+  final String? professionalLicense;
+  final bool includeProfessionalLicense;
+
+  Map<String, dynamic> toJson() {
+    final trimmedLicense = professionalLicense?.trim();
+    return {
+      if (role != null) 'role': role!.apiValue,
+      if (status != null) 'status': status,
+      if (includeProfessionalLicense)
+        'professional_license':
+            (trimmedLicense == null || trimmedLicense.isEmpty)
+            ? null
+            : trimmedLicense,
+    };
+  }
+}

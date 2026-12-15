@@ -39,5 +39,49 @@ abstract class ProviderRepository extends ChangeNotifier {
     required String documentId,
   });
 
+  Future<Result<List<ProviderLocationModel>>> loadProviderLocations(
+    String providerId,
+  ) async => const Result.ok([]);
+
+  Future<Result<ProviderLocationModel>> createProviderLocation(
+    String providerId,
+    SaveProviderLocationRequest request,
+  ) async => const Result.error('Not implemented.');
+
+  Future<Result<ProviderLocationModel>> updateProviderLocation(
+    String providerId,
+    String locationId,
+    SaveProviderLocationRequest request,
+  ) async => const Result.error('Not implemented.');
+
+  Future<Result<void>> deleteProviderLocation(
+    String providerId,
+    String locationId,
+  ) async => const Result.ok(null);
+
+  Future<Result<List<ProviderMemberModel>>> loadProviderMembers(
+    String providerId,
+  ) async => const Result.ok([]);
+
+  Future<Result<ProviderMemberModel>> updateProviderMember(
+    String providerId,
+    String memberId,
+    UpdateProviderMemberRequest request,
+  ) async => const Result.error('Not implemented.');
+
+  Future<Result<ProviderMemberInvitationModel>> inviteProviderMember(
+    String providerId,
+    InviteProviderMemberRequest request,
+  ) async => const Result.error('Not implemented.');
+
+  Future<Result<List<ProviderMemberInvitationModel>>>
+  loadProviderMemberInvitations(
+    String providerId,
+  ) async => const Result.ok([]);
+
+  Future<Result<void>> revokeProviderMemberInvitation(
+    String invitationToken,
+  ) async => const Result.ok(null);
+
   void clear();
 }

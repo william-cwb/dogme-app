@@ -419,6 +419,11 @@ String? _redirect(
     return defaultHome;
   }
 
+  if (location == Routes.providerServices &&
+      !(user?.canManageProvider ?? false)) {
+    return defaultHome;
+  }
+
   if (isEffectiveProviderMode && Routes.isPetOwnerOnlyRoute(location)) {
     return Routes.providerDashboard;
   }

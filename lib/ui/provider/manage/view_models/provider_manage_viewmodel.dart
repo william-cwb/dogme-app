@@ -51,6 +51,22 @@ class ProviderManageViewModel extends ChangeNotifier {
           ProviderDocumentModel,
           ({String documentTypeId, ProviderDocumentFile file})
         >(_uploadDocument);
+    saveLocation =
+        Command1<
+          ProviderLocationModel,
+          ({String? locationId, SaveProviderLocationRequest request})
+        >(_saveLocation);
+    deleteLocation = Command1<void, String>(_deleteLocation);
+    inviteMember =
+        Command1<ProviderMemberInvitationModel, InviteProviderMemberRequest>(
+          _inviteMember,
+        );
+    updateMember =
+        Command1<
+          ProviderMemberModel,
+          ({String memberId, UpdateProviderMemberRequest request})
+        >(_updateMember);
+    revokeMemberInvitation = Command1<void, String>(_revokeMemberInvitation);
   }
 
   final ProviderRepository _providerRepository;
@@ -66,19 +82,45 @@ class ProviderManageViewModel extends ChangeNotifier {
     ({String documentTypeId, ProviderDocumentFile file})
   >
   uploadDocument;
+  late final Command1<
+    ProviderLocationModel,
+    ({String? locationId, SaveProviderLocationRequest request})
+  >
+  saveLocation;
+  late final Command1<void, String> deleteLocation;
+  late final Command1<
+    ProviderMemberInvitationModel,
+    InviteProviderMemberRequest
+  >
+  inviteMember;
+  late final Command1<
+    ProviderMemberModel,
+    ({String memberId, UpdateProviderMemberRequest request})
+  >
+  updateMember;
+  late final Command1<void, String> revokeMemberInvitation;
 
   ProviderModel? _provider;
   List<CatalogServiceOption> _catalogServices = const [];
+  List<ProviderLocationModel> _locations = const [];
+  List<ProviderMemberModel> _members = const [];
+  List<ProviderMemberInvitationModel> _memberInvitations = const [];
   ProviderType _draftType = ProviderType.individual;
 
   ProviderModel? get provider => _provider;
   ProviderType get draftType => _draftType;
+  bool get isOrganization => _provider?.type == ProviderType.organization;
 
   List<CatalogServiceOption> get catalogServices =>
       UnmodifiableListView(_catalogServices);
+  List<ProviderLocationModel> get locations =>
+      UnmodifiableListView(_locations);
+  List<ProviderMemberModel> get members => UnmodifiableListView(_members);
+  List<ProviderMemberInvitationModel> get memberInvitations =>
+      UnmodifiableListView(_memberInvitations);
 
   String? get _providerId =>
-      _authRepository.currentUser?.providerId ?? _provider?.id;
+      _authRepository.currentUser?.provider?.id ?? _provider?.id;
 
   void setDraftType(ProviderType value) {
     if (_draftType == value) return;
@@ -196,19 +238,30 @@ class ProviderManageViewModel extends ChangeNotifier {
     final results = await Future.wait([
       _providerRepository.loadProvider(id),
       _providerRepository.loadCatalogServices(),
+      _providerRepository.loadProviderLocations(id),
     ]);
 
     final providerResult = results[0] as Result<ProviderModel>;
     final catalogResult = results[1] as Result<List<CatalogServiceOption>>;
+    final locationsResult = results[2] as Result<List<ProviderLocationModel>>;
 
     if (catalogResult is Ok<List<CatalogServiceOption>>) {
       _catalogServices = catalogResult.value;
+    }
+    if (locationsResult is Ok<List<ProviderLocationModel>>) {
+      _locations = locationsResult.value;
     }
 
     switch (providerResult) {
       case Ok<ProviderModel>(:final value):
         _provider = value;
         _draftType = value.type;
+        if (value.type == ProviderType.organization) {
+          await _refreshTeamOnly(id);
+        } else {
+          _members = const [];
+          _memberInvitations = const [];
+        }
         notifyListeners();
         return const Result.ok(null);
       case Error<ProviderModel>(:final error):
@@ -295,11 +348,137 @@ class ProviderManageViewModel extends ChangeNotifier {
     );
   }
 
+  Future<Result<ProviderLocationModel>> _saveLocation(
+    ({String? locationId, SaveProviderLocationRequest request}) params,
+  ) async {
+    final id = _providerId;
+    if (id == null || id.isEmpty) {
+      return const Result.error('Proveedor no encontrado.');
+    }
+
+    final result = params.locationId == null
+        ? await _providerRepository.createProviderLocation(id, params.request)
+        : await _providerRepository.updateProviderLocation(
+            id,
+            params.locationId!,
+            params.request,
+          );
+
+    if (result is Ok<ProviderLocationModel>) {
+      await _refreshLocationsOnly(id);
+    }
+    return result;
+  }
+
+  Future<Result<void>> _deleteLocation(String locationId) async {
+    final id = _providerId;
+    if (id == null || id.isEmpty) {
+      return const Result.error('Proveedor no encontrado.');
+    }
+
+    final result = await _providerRepository.deleteProviderLocation(
+      id,
+      locationId,
+    );
+    if (result is Ok<void>) {
+      _locations = _locations.where((loc) => loc.id != locationId).toList();
+      notifyListeners();
+    }
+    return result;
+  }
+
+  Future<Result<ProviderMemberInvitationModel>> _inviteMember(
+    InviteProviderMemberRequest request,
+  ) async {
+    final id = _providerId;
+    if (id == null || id.isEmpty) {
+      return const Result.error('Proveedor no encontrado.');
+    }
+
+    final result = await _providerRepository.inviteProviderMember(id, request);
+    if (result is Ok<ProviderMemberInvitationModel>) {
+      await _refreshTeamOnly(id);
+    }
+    return result;
+  }
+
+  Future<Result<ProviderMemberModel>> _updateMember(
+    ({String memberId, UpdateProviderMemberRequest request}) params,
+  ) async {
+    final id = _providerId;
+    if (id == null || id.isEmpty) {
+      return const Result.error('Proveedor no encontrado.');
+    }
+
+    final result = await _providerRepository.updateProviderMember(
+      id,
+      params.memberId,
+      params.request,
+    );
+    if (result is Ok<ProviderMemberModel>) {
+      _members = [
+        for (final item in _members)
+          if (item.id == result.value.id) result.value else item,
+      ];
+      notifyListeners();
+    }
+    return result;
+  }
+
+  Future<Result<void>> _revokeMemberInvitation(String token) async {
+    final id = _providerId;
+    final result = await _providerRepository.revokeProviderMemberInvitation(
+      token,
+    );
+    if (result is Ok<void>) {
+      _memberInvitations = _memberInvitations
+          .where((inv) => inv.token != token)
+          .toList();
+      notifyListeners();
+      if (id != null && id.isNotEmpty) {
+        await _refreshTeamOnly(id);
+      }
+    }
+    return result;
+  }
+
+  Future<void> _refreshLocationsOnly(String id) async {
+    final refreshed = await _providerRepository.loadProviderLocations(id);
+    if (refreshed is Ok<List<ProviderLocationModel>>) {
+      _locations = refreshed.value;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _refreshTeamOnly(String id) async {
+    final results = await Future.wait([
+      _providerRepository.loadProviderMembers(id),
+      _providerRepository.loadProviderMemberInvitations(id),
+    ]);
+    final membersResult = results[0] as Result<List<ProviderMemberModel>>;
+    final invitationsResult =
+        results[1] as Result<List<ProviderMemberInvitationModel>>;
+
+    if (membersResult is Ok<List<ProviderMemberModel>>) {
+      _members = membersResult.value;
+    }
+    if (invitationsResult is Ok<List<ProviderMemberInvitationModel>>) {
+      _memberInvitations = invitationsResult.value;
+    }
+    notifyListeners();
+  }
+
   Future<void> _refreshProviderOnly(String id) async {
     final refreshed = await _providerRepository.loadProvider(id);
     if (refreshed is Ok<ProviderModel>) {
       _provider = refreshed.value;
       _draftType = refreshed.value.type;
+      if (refreshed.value.type == ProviderType.organization) {
+        await _refreshTeamOnly(id);
+      } else {
+        _members = const [];
+        _memberInvitations = const [];
+      }
       notifyListeners();
     }
   }
@@ -311,6 +490,11 @@ class ProviderManageViewModel extends ChangeNotifier {
     addService.dispose();
     removeService.dispose();
     uploadDocument.dispose();
+    saveLocation.dispose();
+    deleteLocation.dispose();
+    inviteMember.dispose();
+    updateMember.dispose();
+    revokeMemberInvitation.dispose();
     super.dispose();
   }
 }

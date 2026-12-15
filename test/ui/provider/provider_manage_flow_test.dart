@@ -31,8 +31,15 @@ class _ProviderAuthRepository extends AuthRepository {
     email: 'ana@dogme.pet',
     lang: 'pt_BR',
     role: 'user',
-    hasProvider: true,
-    providerId: 'prov-1',
+    provider: ProviderModel(
+      id: 'prov-1',
+      userId: 'u-1',
+      tenantId: 't1',
+      type: ProviderType.individual,
+      businessName: 'Passeios da Ana',
+      businessDocument: '111.222.333-44',
+      status: 'under_review',
+    ),
   );
 
   @override

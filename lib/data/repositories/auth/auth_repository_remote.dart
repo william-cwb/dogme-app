@@ -1,6 +1,7 @@
 import '../../../utils/result.dart';
 import '../../services/api/auth_api_client.dart';
 import '../../services/api/model/auth_models.dart';
+import '../../services/api/model/provider_models.dart';
 import '../../services/secure_storage_service.dart';
 import 'auth_repository.dart';
 
@@ -239,13 +240,10 @@ class AuthRepositoryRemote extends AuthRepository {
   }
 
   @override
-  void markProviderRegistered(String providerId) {
+  void markProviderRegistered(ProviderModel provider) {
     final user = _currentUser;
     if (user == null) return;
-    _currentUser = user.copyWith(
-      hasProvider: true,
-      providerId: providerId,
-    );
+    _currentUser = user.copyWith(provider: provider);
     notifyListeners();
   }
 }

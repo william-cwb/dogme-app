@@ -12,11 +12,15 @@ import '../../register/widgets/provider_register_screen.dart'
     show ProviderDocumentPickerCallback;
 import '../view_models/provider_manage_viewmodel.dart';
 import 'provider_add_service_screen.dart';
+import 'provider_location_form_screen.dart';
+import 'provider_members_section.dart';
 
 enum _ManageTab {
   profile,
   services,
   documents,
+  locations,
+  members,
 }
 
 enum _DocSourceAction {
@@ -386,6 +390,423 @@ class _ProviderManageScreenState extends State<ProviderManageScreen> {
     }
   }
 
+  Future<void> _openLocationForm({ProviderLocationModel? initial}) async {
+    final strings = AppStrings.of(context);
+    final payload = await Navigator.of(context, rootNavigator: true)
+        .push<SaveProviderLocationRequest>(
+          MaterialPageRoute<SaveProviderLocationRequest>(
+            builder: (_) => ProviderLocationFormScreen(
+              initialLocation: initial,
+            ),
+          ),
+        );
+
+    if (!mounted || payload == null) return;
+
+    await widget.viewModel.saveLocation.execute((
+      locationId: initial?.id,
+      request: payload,
+    ));
+    if (!mounted) return;
+
+    switch (widget.viewModel.saveLocation.result) {
+      case Ok():
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.providerLocationSavedSuccess)),
+        );
+      case Error(:final error):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error)),
+        );
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _confirmDeleteLocation(ProviderLocationModel location) async {
+    final strings = AppStrings.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.providerLocationDeleteTitle),
+        content: Text(strings.providerLocationDeleteMessage(location.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.cancelButton),
+          ),
+          TextButton(
+            key: const ValueKey('provider_location_confirm_delete'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              strings.confirmButton,
+              style: TextStyle(
+                color: colorScheme.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    await widget.viewModel.deleteLocation.execute(location.id);
+    if (!mounted) return;
+
+    switch (widget.viewModel.deleteLocation.result) {
+      case Ok():
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.providerLocationDeletedSuccess)),
+        );
+      case Error(:final error):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error)),
+        );
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _openInviteMemberSheet() async {
+    final strings = AppStrings.of(context);
+    final payload = await showModalBottomSheet<InviteProviderMemberRequest>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const InviteProviderMemberSheet(),
+    );
+
+    if (!mounted || payload == null) return;
+
+    await widget.viewModel.inviteMember.execute(payload);
+    if (!mounted) return;
+
+    switch (widget.viewModel.inviteMember.result) {
+      case Ok():
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.providerMemberInviteSentSuccess)),
+        );
+      case Error(:final error):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error)),
+        );
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _handleToggleMemberStatus(ProviderMemberModel member) async {
+    final strings = AppStrings.of(context);
+    await widget.viewModel.updateMember.execute((
+      memberId: member.id,
+      request: UpdateProviderMemberRequest(
+        status: member.isActive ? 'inactive' : 'active',
+      ),
+    ));
+    if (!mounted) return;
+
+    switch (widget.viewModel.updateMember.result) {
+      case Ok():
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.providerMemberUpdatedSuccess)),
+        );
+      case Error(:final error):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error)),
+        );
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _openEditMemberSheet(ProviderMemberModel member) async {
+    final strings = AppStrings.of(context);
+    final payload = await showModalBottomSheet<UpdateProviderMemberRequest>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => EditProviderMemberSheet(member: member),
+    );
+
+    if (!mounted || payload == null) return;
+
+    await widget.viewModel.updateMember.execute((
+      memberId: member.id,
+      request: payload,
+    ));
+    if (!mounted) return;
+
+    switch (widget.viewModel.updateMember.result) {
+      case Ok():
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.providerMemberUpdatedSuccess)),
+        );
+      case Error(:final error):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error)),
+        );
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _handleRevokeMemberInvitation(
+    ProviderMemberInvitationModel invitation,
+  ) async {
+    final token = invitation.token;
+    if (token == null || token.isEmpty) return;
+
+    final strings = AppStrings.of(context);
+    await widget.viewModel.revokeMemberInvitation.execute(token);
+    if (!mounted) return;
+
+    switch (widget.viewModel.revokeMemberInvitation.result) {
+      case Ok():
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(strings.providerMemberInvitationRevokedSuccess),
+          ),
+        );
+      case Error(:final error):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error)),
+        );
+      case null:
+        break;
+    }
+  }
+
+  Widget? _buildFab({
+    required ProviderModel? provider,
+    required AppStrings strings,
+  }) {
+    if (provider == null) return null;
+
+    if (_activeTab == _ManageTab.services) {
+      return FloatingActionButton.extended(
+        key: const ValueKey('provider_manage_add_service_fab'),
+        onPressed: widget.viewModel.addService.running
+            ? null
+            : _openAddServicesPage,
+        icon: const Icon(Icons.add_rounded),
+        label: Text(strings.providerManageAddServiceButton),
+      );
+    }
+
+    if (_activeTab == _ManageTab.locations) {
+      return FloatingActionButton.extended(
+        key: const ValueKey('provider_manage_add_location_fab'),
+        onPressed: widget.viewModel.saveLocation.running
+            ? null
+            : () => _openLocationForm(),
+        icon: const Icon(Icons.add_location_alt_outlined),
+        label: Text(strings.providerLocationAddButton),
+      );
+    }
+
+    if (_activeTab == _ManageTab.members &&
+        provider.type == ProviderType.organization) {
+      return FloatingActionButton.extended(
+        key: const ValueKey('provider_manage_invite_member_fab'),
+        onPressed: widget.viewModel.inviteMember.running
+            ? null
+            : _openInviteMemberSheet,
+        icon: const Icon(Icons.person_add_alt_1_outlined),
+        label: Text(strings.providerMemberInviteButton),
+      );
+    }
+
+    return null;
+  }
+
+  Widget _buildLocationsTab({
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required DogmeColors dogmeColors,
+    required AppStrings strings,
+  }) {
+    final locations = widget.viewModel.locations;
+    if (locations.isEmpty) {
+      return Card(
+        key: const ValueKey('provider_locations_empty_state'),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(Dimens.radiusLg),
+                ),
+                child: Icon(
+                  Icons.location_on_outlined,
+                  size: 28,
+                  color: colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                strings.providerLocationEmptyTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                strings.providerLocationEmptySubtitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: dogmeColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final loc in locations) ...[
+          Card(
+            key: ValueKey('provider_location_card_${loc.id}'),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(Dimens.radiusMd),
+                    ),
+                    child: Icon(
+                      Icons.location_on_outlined,
+                      size: 20,
+                      color: colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(loc.name, style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 4),
+                        Text(
+                          loc.formattedAddress,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: dogmeColors.inkMuted,
+                          ),
+                        ),
+                        if (loc.phone != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            loc.phone!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: dogmeColors.inkMuted,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            if (loc.isDefault)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  strings.providerLocationDefaultBadge,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            if (loc.serviceAllDays)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: dogmeColors.surfaceSubtle,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  strings.providerLocationAllDaysBadge,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            if (!loc.isActive)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: dogmeColors.surfaceSubtle,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  strings.providerMemberStatusInactive,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: dogmeColors.inkMuted,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    key: ValueKey('provider_location_edit_${loc.id}'),
+                    onPressed: () => _openLocationForm(initial: loc),
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 20,
+                      color: dogmeColors.inkMuted,
+                    ),
+                  ),
+                  IconButton(
+                    key: ValueKey('provider_location_delete_${loc.id}'),
+                    onPressed: () => _confirmDeleteLocation(loc),
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 20,
+                      color: colorScheme.error,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        const SizedBox(height: 64),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -402,6 +823,11 @@ class _ProviderManageScreenState extends State<ProviderManageScreen> {
         widget.viewModel.addService,
         widget.viewModel.removeService,
         widget.viewModel.uploadDocument,
+        widget.viewModel.saveLocation,
+        widget.viewModel.deleteLocation,
+        widget.viewModel.inviteMember,
+        widget.viewModel.updateMember,
+        widget.viewModel.revokeMemberInvitation,
       ]),
       builder: (context, _) {
         final provider = widget.viewModel.provider;
@@ -420,17 +846,10 @@ class _ProviderManageScreenState extends State<ProviderManageScreen> {
               NotificationsBellButton(),
             ],
           ),
-          floatingActionButton:
-              provider != null && _activeTab == _ManageTab.services
-              ? FloatingActionButton.extended(
-                  key: const ValueKey('provider_manage_add_service_fab'),
-                  onPressed: widget.viewModel.addService.running
-                      ? null
-                      : _openAddServicesPage,
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(strings.providerManageAddServiceButton),
-                )
-              : null,
+          floatingActionButton: _buildFab(
+            provider: provider,
+            strings: strings,
+          ),
           body: SafeArea(
             child: Builder(
               builder: (context) {
@@ -493,38 +912,63 @@ class _ProviderManageScreenState extends State<ProviderManageScreen> {
                             ),
                             const SizedBox(height: 16),
 
-                            // Seletor de seção (Serviços / Documentos / Cadastro)
-                            SegmentedButton<_ManageTab>(
+                            // Seletor de seção (Serviços / Documentos / Locais / [Equipe] / Cadastro)
+                            Wrap(
                               key: const ValueKey('provider_manage_tabs'),
-                              showSelectedIcon: false,
-                              segments: [
-                                ButtonSegment<_ManageTab>(
-                                  value: _ManageTab.services,
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                ChoiceChip(
+                                  selected: _activeTab == _ManageTab.services,
                                   label: Text(
                                     strings.providerManageTabServices,
                                   ),
+                                  onSelected: (_) => setState(
+                                    () => _activeTab = _ManageTab.services,
+                                  ),
                                 ),
-                                ButtonSegment<_ManageTab>(
-                                  value: _ManageTab.documents,
+                                ChoiceChip(
+                                  selected: _activeTab == _ManageTab.documents,
                                   label: Text(
                                     rejectedCount > 0
                                         ? '${strings.providerManageTabDocuments} ($rejectedCount)'
                                         : strings.providerManageTabDocuments,
                                   ),
+                                  onSelected: (_) => setState(
+                                    () => _activeTab = _ManageTab.documents,
+                                  ),
                                 ),
-                                ButtonSegment<_ManageTab>(
-                                  value: _ManageTab.profile,
+                                ChoiceChip(
+                                  selected: _activeTab == _ManageTab.locations,
+                                  label: Text(
+                                    strings.providerManageTabLocations,
+                                  ),
+                                  onSelected: (_) => setState(
+                                    () => _activeTab = _ManageTab.locations,
+                                  ),
+                                ),
+                                if (provider.type == ProviderType.organization)
+                                  ChoiceChip(
+                                    selected: _activeTab == _ManageTab.members,
+                                    label: Text(
+                                      strings.providerManageTabMembers,
+                                    ),
+                                    onSelected: (_) => setState(
+                                      () => _activeTab = _ManageTab.members,
+                                    ),
+                                  ),
+                                ChoiceChip(
+                                  selected:
+                                      _activeTab == _ManageTab.profile ||
+                                      (_activeTab == _ManageTab.members &&
+                                          provider.type !=
+                                              ProviderType.organization),
                                   label: Text(strings.providerManageTabProfile),
+                                  onSelected: (_) => setState(
+                                    () => _activeTab = _ManageTab.profile,
+                                  ),
                                 ),
                               ],
-                              selected: {_activeTab},
-                              onSelectionChanged: (selection) {
-                                if (selection.isNotEmpty) {
-                                  setState(() {
-                                    _activeTab = selection.first;
-                                  });
-                                }
-                              },
                             ),
                             const SizedBox(height: 20),
 
@@ -541,6 +985,34 @@ class _ProviderManageScreenState extends State<ProviderManageScreen> {
                                 dogmeColors: dogmeColors,
                                 strings: strings,
                                 provider: provider,
+                              )
+                            else if (_activeTab == _ManageTab.locations)
+                              _buildLocationsTab(
+                                theme: theme,
+                                colorScheme: colorScheme,
+                                dogmeColors: dogmeColors,
+                                strings: strings,
+                              )
+                            else if (_activeTab == _ManageTab.members &&
+                                provider.type == ProviderType.organization)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 72),
+                                child: ProviderMembersSection(
+                                  members: widget.viewModel.members,
+                                  pendingInvitations:
+                                      widget.viewModel.memberInvitations,
+                                  isUpdating:
+                                      widget.viewModel.updateMember.running ||
+                                      widget
+                                          .viewModel
+                                          .revokeMemberInvitation
+                                          .running,
+                                  onToggleMemberStatus:
+                                      _handleToggleMemberStatus,
+                                  onEditMember: _openEditMemberSheet,
+                                  onRevokeInvitation:
+                                      _handleRevokeMemberInvitation,
+                                ),
                               )
                             else
                               _buildDocumentsTab(

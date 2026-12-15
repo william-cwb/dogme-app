@@ -1,8 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
-
 import '../../../../ui/core/themes/theme.dart';
+import 'provider_models.dart';
 
 class UserModel {
   const UserModel({
@@ -14,8 +13,7 @@ class UserModel {
     this.thumbnailUrl,
     this.lang,
     this.role = 'user',
-    this.hasProvider = false,
-    this.providerId,
+    this.provider,
   });
 
   final String id;
@@ -26,13 +24,15 @@ class UserModel {
   final String? thumbnailUrl;
   final String? lang;
   final String role;
-  final bool hasProvider;
-  final String? providerId;
+  final ProviderModel? provider;
 
   bool get isMaster => role == 'master';
   bool get isStandardUser => role == 'user';
-  bool get canBecomeProvider => isStandardUser && !hasProvider;
-  bool get canUseProviderMode => hasProvider;
+  bool get canBecomeProvider => isStandardUser && provider == null;
+  bool get canUseProviderMode => provider != null;
+
+  /// Somente o dono (`provider.userId == user.id`) pode gerenciar cadastro, serviços, documentos, locais e equipe.
+  bool get canManageProvider => provider != null && provider!.userId == id;
 
   UserModel copyWith({
     String? id,
@@ -43,8 +43,7 @@ class UserModel {
     String? thumbnailUrl,
     String? lang,
     String? role,
-    bool? hasProvider,
-    String? providerId,
+    ProviderModel? provider,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -55,16 +54,16 @@ class UserModel {
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       lang: lang ?? this.lang,
       role: role ?? this.role,
-      hasProvider: hasProvider ?? this.hasProvider,
-      providerId: providerId ?? this.providerId,
+      provider: provider ?? this.provider,
     );
   }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    final providerId = json['provider_id'] as String?;
-    debugPrint(
-      'providerId: $providerId, thumbnailUrl: ${json['thumbnail_url']}',
-    );
+    final rawProvider = json['provider'];
+    final provider = rawProvider is Map<String, dynamic>
+        ? ProviderModel.fromJson(rawProvider)
+        : null;
+
     return UserModel(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
@@ -76,10 +75,7 @@ class UserModel {
       role: (json['role'] as String?)?.trim().isNotEmpty == true
           ? (json['role'] as String).trim()
           : 'user',
-      hasProvider:
-          json['has_provider'] == true ||
-          (providerId != null && providerId.isNotEmpty),
-      providerId: providerId,
+      provider: provider,
     );
   }
 }

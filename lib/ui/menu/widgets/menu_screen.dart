@@ -36,7 +36,7 @@ class MenuScreen extends StatelessWidget {
     final user = authRepository.currentUser;
     final tenant = authRepository.currentTenant;
     final showProviderServices =
-        roleController.isProvider && (user?.canUseProviderMode ?? false);
+        roleController.isProvider && (user?.canManageProvider ?? false);
 
     return Scaffold(
       appBar: AppBar(
@@ -63,34 +63,39 @@ class MenuScreen extends StatelessWidget {
                             children: [
                               AppAvatar(user: user),
                               const SizedBox(width: 14),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    user?.name ?? '',
-                                    style: theme.textTheme.titleMedium,
-                                  ),
-                                  if (user != null) ...[
-                                    const SizedBox(height: 2),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                     Text(
-                                      user.email,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: dogmeColors.inkMuted,
-                                          ),
+                                      user?.name ?? '',
+                                      style: theme.textTheme.titleMedium,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
+                                    if (user != null) ...[
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        user.email,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: dogmeColors.inkMuted,
+                                            ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                    if (tenant != null) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${strings.activeBrandLabel}: ${tenant.name}',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                              color: colorScheme.primary,
+                                            ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
                                   ],
-                                  if (tenant != null) ...[
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      '${strings.activeBrandLabel}: ${tenant.name}',
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: colorScheme.primary,
-                                          ),
-                                    ),
-                                  ],
-                                ],
+                                ),
                               ),
                             ],
                           ),

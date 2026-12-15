@@ -60,8 +60,8 @@ class _ConfigurableAuthRepository extends AuthRepository {
   Future<Result<void>> logout() async => const Result.ok(null);
 
   @override
-  void markProviderRegistered(String providerId) {
-    _user = _user.copyWith(hasProvider: true, providerId: providerId);
+  void markProviderRegistered(ProviderModel provider) {
+    _user = _user.copyWith(provider: provider);
     notifyListeners();
   }
 }
@@ -115,7 +115,6 @@ void main() {
           email: 'carlos@example.com',
           lang: 'pt_BR',
           role: 'master',
-          hasProvider: false,
         ),
       );
       final providerRepo = FakeProviderRepository();
@@ -160,7 +159,6 @@ void main() {
           email: 'ana@dogme.pet',
           lang: 'pt_BR',
           role: 'user',
-          hasProvider: false,
         ),
       );
       final providerRepo = FakeProviderRepository(
@@ -313,7 +311,7 @@ void main() {
       );
 
       // Usuário agora tem fornecedor e app entrou automaticamente no modo Fornecedor
-      expect(authRepo.currentUser?.hasProvider, isTrue);
+      expect(authRepo.currentUser?.provider, isNotNull);
       expect(roleController.isProvider, isTrue);
       expect(
         find.byKey(const ValueKey('nav_tab_provider_dashboard')),
@@ -351,7 +349,6 @@ void main() {
           email: 'ana@dogme.pet',
           lang: 'pt_BR',
           role: 'user',
-          hasProvider: false,
         ),
       );
       final providerRepo = FakeProviderRepository();
@@ -488,7 +485,7 @@ void main() {
         providerRepo.uploadedDocuments.map((d) => d.documentTypeId).toSet(),
         {'doc-id', 'doc-sanitary'},
       );
-      expect(authRepo.currentUser?.hasProvider, isTrue);
+      expect(authRepo.currentUser?.provider, isNotNull);
       expect(roleController.isProvider, isTrue);
     },
   );
@@ -503,7 +500,6 @@ void main() {
         email: 'ana@dogme.pet',
         lang: 'pt_BR',
         role: 'user',
-        hasProvider: false,
       ),
     );
     final providerRepo = FakeProviderRepository(
@@ -572,6 +568,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Documento já cadastrado.'), findsOneWidget);
-    expect(authRepo.currentUser?.hasProvider, isFalse);
+    expect(authRepo.currentUser?.provider, isNull);
   });
 }

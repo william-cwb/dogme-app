@@ -178,4 +178,194 @@ class ProviderApiClient extends BaseApiClient {
         return Result.error(error);
     }
   }
+
+  Future<Result<List<ProviderLocationModel>>> fetchProviderLocations(
+    String token,
+    String providerId,
+  ) {
+    return requestJson<List<ProviderLocationModel>>(
+      method: 'GET',
+      path: '/providers/$providerId/locations',
+      token: token,
+      queryParameters: const {'paginate': 'false'},
+      onSuccess: (body, _) {
+        final list = tryDecodeList(body);
+        if (list == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(
+          list
+              .whereType<Map<String, dynamic>>()
+              .map(ProviderLocationModel.fromJson)
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Future<Result<ProviderLocationModel>> createProviderLocation(
+    String token,
+    String providerId,
+    SaveProviderLocationRequest payload,
+  ) {
+    return requestJson<ProviderLocationModel>(
+      method: 'POST',
+      path: '/providers/$providerId/locations',
+      token: token,
+      body: payload.toJson(),
+      onSuccess: (body, _) {
+        final data = unwrapResourceMap(body);
+        if (data == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(ProviderLocationModel.fromJson(data));
+      },
+    );
+  }
+
+  Future<Result<ProviderLocationModel>> updateProviderLocation(
+    String token,
+    String providerId,
+    String locationId,
+    SaveProviderLocationRequest payload,
+  ) {
+    return requestJson<ProviderLocationModel>(
+      method: 'PATCH',
+      path: '/providers/$providerId/locations/$locationId',
+      token: token,
+      body: payload.toJson(),
+      onSuccess: (body, _) {
+        final data = unwrapResourceMap(body);
+        if (data == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(ProviderLocationModel.fromJson(data));
+      },
+    );
+  }
+
+  Future<Result<void>> deleteProviderLocation(
+    String token,
+    String providerId,
+    String locationId,
+  ) {
+    return requestJson<void>(
+      method: 'DELETE',
+      path: '/providers/$providerId/locations/$locationId',
+      token: token,
+      onSuccess: (_, _) => const Result.ok(null),
+    );
+  }
+
+  Future<Result<List<ProviderMemberModel>>> fetchProviderMembers(
+    String token,
+    String providerId,
+  ) {
+    return requestJson<List<ProviderMemberModel>>(
+      method: 'GET',
+      path: '/providers/$providerId/members',
+      token: token,
+      onSuccess: (body, _) {
+        final list = tryDecodeList(body);
+        if (list == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(
+          list
+              .whereType<Map<String, dynamic>>()
+              .map(ProviderMemberModel.fromJson)
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Future<Result<ProviderMemberModel>> updateProviderMember(
+    String token,
+    String providerId,
+    String memberId,
+    UpdateProviderMemberRequest payload,
+  ) {
+    return requestJson<ProviderMemberModel>(
+      method: 'PATCH',
+      path: '/providers/$providerId/members/$memberId',
+      token: token,
+      body: payload.toJson(),
+      onSuccess: (body, _) {
+        final data = unwrapResourceMap(body);
+        if (data == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(ProviderMemberModel.fromJson(data));
+      },
+    );
+  }
+
+  Future<Result<ProviderMemberInvitationModel>> inviteProviderMember(
+    String token,
+    String providerId,
+    InviteProviderMemberRequest payload,
+  ) {
+    return requestJson<ProviderMemberInvitationModel>(
+      method: 'POST',
+      path: '/providers/$providerId/invitations',
+      token: token,
+      body: payload.toJson(),
+      onSuccess: (body, _) {
+        final decoded = tryDecodeMap(body);
+        final rawInvitation = decoded?['invitation'];
+        if (rawInvitation is Map<String, dynamic>) {
+          return Result.ok(
+            ProviderMemberInvitationModel.fromJson(rawInvitation),
+          );
+        }
+        if (decoded != null && decoded.containsKey('email')) {
+          return Result.ok(ProviderMemberInvitationModel.fromJson(decoded));
+        }
+        return const Result.error('Respuesta inválida del servidor.');
+      },
+    );
+  }
+
+  Future<Result<List<ProviderMemberInvitationModel>>>
+  fetchProviderMemberInvitations(
+    String token,
+    String providerId,
+  ) {
+    return requestJson<List<ProviderMemberInvitationModel>>(
+      method: 'GET',
+      path: '/invitations',
+      token: token,
+      queryParameters: {
+        'type': 'provider_member',
+        'status': 'pending',
+        'provider_id': providerId,
+        'paginate': 'false',
+      },
+      onSuccess: (body, _) {
+        final list = tryDecodeList(body);
+        if (list == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(
+          list
+              .whereType<Map<String, dynamic>>()
+              .map(ProviderMemberInvitationModel.fromJson)
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Future<Result<void>> revokeProviderMemberInvitation(
+    String token,
+    String invitationToken,
+  ) {
+    return requestJson<void>(
+      method: 'DELETE',
+      path: '/invitations/$invitationToken',
+      token: token,
+      onSuccess: (_, _) => const Result.ok(null),
+    );
+  }
 }

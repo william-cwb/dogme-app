@@ -2,6 +2,7 @@ import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
 import 'package:dogme_app/data/repositories/notifications/notification_repository.dart';
 import 'package:dogme_app/data/repositories/providers/provider_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
+import 'package:dogme_app/data/services/api/model/provider_models.dart';
 import 'package:dogme_app/data/services/api/model/notification_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/core/localization/locale_controller.dart';
@@ -28,8 +29,15 @@ class _AuthRepoStub extends AuthRepository {
     name: 'Ana Pet',
     email: 'ana@dogme.pet',
     lang: 'pt_BR',
-    hasProvider: true,
-    providerId: 'prov-1',
+    provider: ProviderModel(
+      id: 'prov-1',
+      userId: 'u1',
+      tenantId: 't1',
+      type: ProviderType.individual,
+      businessName: 'Ana Pet Services',
+      businessDocument: '12345678900',
+      status: 'active',
+    ),
   );
 
   @override

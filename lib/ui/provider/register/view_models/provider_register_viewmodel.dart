@@ -172,7 +172,7 @@ class ProviderRegisterViewModel extends ChangeNotifier {
         return Result.error(error);
       case Ok(:final value):
         final provider = value;
-        _authRepository.markProviderRegistered(provider.id);
+        _authRepository.markProviderRegistered(provider);
 
         var failedServices = 0;
         for (final entry in _selectedServices.entries) {
