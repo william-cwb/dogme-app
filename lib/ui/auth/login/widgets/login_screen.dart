@@ -1,9 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../routing/routes.dart';
 import '../../../../utils/result.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/themes/colors.dart';
 import '../../../core/themes/dimens.dart';
 import '../view_models/login_viewmodel.dart';
@@ -84,6 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final dogmeColors = theme.extension<DogmeColors>() ?? DogmeColors.light;
     final dimens = Dimens.of(context);
     final strings = AppStrings.of(context);
+    final localeController = context.watch<LocaleController?>();
 
     return Scaffold(
       body: SafeArea(
@@ -96,6 +99,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (localeController != null) ...[
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _LoginLocaleButton(
+                        localeController: localeController,
+                        tooltip: strings.languageSectionTitle,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   _LoginBrandHeader(
                     title: strings.loginTitle,
                     subtitle: strings.loginSubtitle,
@@ -280,6 +293,106 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _LoginLocaleButton extends StatelessWidget {
+  const _LoginLocaleButton({
+    required this.localeController,
+    required this.tooltip,
+  });
+
+  final LocaleController localeController;
+  final String tooltip;
+
+  Future<void> _openLocaleSheet(BuildContext context) async {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final current = localeController.appLocale;
+
+    final selected = await showModalBottomSheet<AppLocale>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    tooltip,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final appLocale in AppLocale.values)
+                  ListTile(
+                    key: ValueKey('login_locale_option_${appLocale.code}'),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Dimens.radiusMd),
+                    ),
+                    selected: appLocale == current,
+                    selectedTileColor: colorScheme.primaryContainer.withValues(
+                      alpha: 0.45,
+                    ),
+                    leading: CircleAvatar(
+                      radius: 16,
+                      backgroundColor: appLocale == current
+                          ? colorScheme.primary
+                          : colorScheme.surfaceContainerHighest,
+                      child: Text(
+                        appLocale.shortLabel,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: appLocale == current
+                              ? colorScheme.onPrimary
+                              : colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    title: Text(appLocale.nativeName),
+                    trailing: appLocale == current
+                        ? Icon(
+                            Icons.check_rounded,
+                            color: colorScheme.primary,
+                          )
+                        : null,
+                    onTap: () => Navigator.of(sheetContext).pop(appLocale),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (selected != null) {
+      localeController.setLocale(selected);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = localeController.appLocale;
+
+    return OutlinedButton.icon(
+      key: const ValueKey('login_locale_button'),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        visualDensity: VisualDensity.compact,
+      ),
+      onPressed: () => _openLocaleSheet(context),
+      icon: const Icon(Icons.language_rounded, size: 18),
+      label: Text(current.shortLabel),
     );
   }
 }

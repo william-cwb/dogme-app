@@ -318,4 +318,50 @@ void main() {
     );
     await tester.pump();
   });
+
+  testWidgets('permite alterar o idioma diretamente na tela de login', (
+    tester,
+  ) async {
+    final repo = FakeAuthRepository();
+    final localeController = LocaleController(
+      initialLocale: AppLocale.esMx,
+      readPreference: (_) async => '',
+      writePreference: (_, _) {},
+    );
+    final viewModel = LoginViewModel(authRepository: repo);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<LocaleController>.value(
+        value: localeController,
+        child: ListenableBuilder(
+          listenable: localeController,
+          builder: (context, _) {
+            return MaterialApp(
+              locale: localeController.locale,
+              supportedLocales: const [
+                Locale('es', 'MX'),
+                Locale('pt', 'BR'),
+                Locale('en', 'US'),
+              ],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              theme: AppTheme.lightTheme(),
+              home: LoginScreen(viewModel: viewModel),
+            );
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('Iniciar sesión'), findsOneWidget);
+    expect(find.byKey(const ValueKey('login_locale_button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('login_locale_button')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('login_locale_option_pt_BR')));
+    await tester.pumpAndSettle();
+
+    expect(localeController.appLocale, AppLocale.ptBr);
+    expect(find.text('Entrar'), findsOneWidget);
+  });
 }
