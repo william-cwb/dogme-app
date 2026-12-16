@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../routing/routes.dart';
+import '../../../routing/router.dart';
 import '../localization/app_strings.dart';
 import '../role/user_role_mode_controller.dart';
 import '../themes/colors.dart';
@@ -10,29 +10,28 @@ import '../themes/colors.dart';
 class _NavDestinationItem {
   const _NavDestinationItem({
     required this.keyName,
-    required this.route,
+    required this.branchIndex,
     required this.label,
     required this.icon,
     required this.selectedIcon,
   });
 
   final String keyName;
-  final String route;
+  final int branchIndex;
   final String label;
   final IconData icon;
   final IconData selectedIcon;
 }
 
-/// Shell autenticado com menu inferior dinâmico conforme o [AppRoleMode] ativo.
+/// Shell autenticado com nested navigation ([StatefulNavigationShell]) e menu
+/// inferior dinâmico conforme o [AppRoleMode] ativo.
 class AppNavigationShell extends StatelessWidget {
   const AppNavigationShell({
     super.key,
-    required this.location,
-    required this.child,
+    required this.navigationShell,
   });
 
-  final String location;
-  final Widget child;
+  final StatefulNavigationShell navigationShell;
 
   List<_NavDestinationItem> _destinationsFor(
     AppRoleMode mode,
@@ -42,28 +41,28 @@ class AppNavigationShell extends StatelessWidget {
       AppRoleMode.petOwner => [
         _NavDestinationItem(
           keyName: 'nav_tab_explore',
-          route: Routes.home,
+          branchIndex: AppShellBranch.home,
           label: strings.navExplore,
           icon: Icons.explore_outlined,
           selectedIcon: Icons.explore_rounded,
         ),
         _NavDestinationItem(
           keyName: 'nav_tab_pets',
-          route: Routes.pets,
+          branchIndex: AppShellBranch.pets,
           label: strings.navPets,
           icon: Icons.pets_outlined,
           selectedIcon: Icons.pets_rounded,
         ),
         _NavDestinationItem(
           keyName: 'nav_tab_bookings',
-          route: Routes.bookings,
+          branchIndex: AppShellBranch.bookings,
           label: strings.navBookings,
           icon: Icons.calendar_today_outlined,
           selectedIcon: Icons.calendar_today_rounded,
         ),
         _NavDestinationItem(
           keyName: 'nav_tab_menu',
-          route: Routes.menu,
+          branchIndex: AppShellBranch.menu,
           label: strings.navMenu,
           icon: Icons.menu_outlined,
           selectedIcon: Icons.menu_rounded,
@@ -72,21 +71,21 @@ class AppNavigationShell extends StatelessWidget {
       AppRoleMode.provider => [
         _NavDestinationItem(
           keyName: 'nav_tab_provider_dashboard',
-          route: Routes.providerDashboard,
+          branchIndex: AppShellBranch.providerDashboard,
           label: strings.navProviderDashboard,
           icon: Icons.dashboard_outlined,
           selectedIcon: Icons.dashboard_rounded,
         ),
         _NavDestinationItem(
           keyName: 'nav_tab_provider_schedule',
-          route: Routes.providerSchedule,
+          branchIndex: AppShellBranch.providerSchedule,
           label: strings.navProviderSchedule,
           icon: Icons.event_note_outlined,
           selectedIcon: Icons.event_note_rounded,
         ),
         _NavDestinationItem(
           keyName: 'nav_tab_menu',
-          route: Routes.menu,
+          branchIndex: AppShellBranch.menu,
           label: strings.navMenu,
           icon: Icons.menu_outlined,
           selectedIcon: Icons.menu_rounded,
@@ -96,13 +95,18 @@ class AppNavigationShell extends StatelessWidget {
   }
 
   int _resolveSelectedIndex(List<_NavDestinationItem> items) {
-    final index = items.indexWhere((item) {
-      if (item.route == Routes.home) {
-        return location == Routes.home;
-      }
-      return location == item.route || location.startsWith('${item.route}/');
-    });
+    final index = items.indexWhere(
+      (item) => item.branchIndex == navigationShell.currentIndex,
+    );
     return index >= 0 ? index : 0;
+  }
+
+  void _goBranch(List<_NavDestinationItem> items, int destinationIndex) {
+    final targetBranch = items[destinationIndex].branchIndex;
+    navigationShell.goBranch(
+      targetBranch,
+      initialLocation: targetBranch == navigationShell.currentIndex,
+    );
   }
 
   @override
@@ -116,7 +120,7 @@ class AppNavigationShell extends StatelessWidget {
     final selectedIndex = _resolveSelectedIndex(items);
 
     return Scaffold(
-      body: child,
+      body: navigationShell,
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
@@ -126,12 +130,7 @@ class AppNavigationShell extends StatelessWidget {
         child: NavigationBar(
           key: const ValueKey('app_bottom_navigation_bar'),
           selectedIndex: selectedIndex,
-          onDestinationSelected: (index) {
-            final target = items[index].route;
-            if (target != location) {
-              context.go(target);
-            }
-          },
+          onDestinationSelected: (index) => _goBranch(items, index),
           destinations: [
             for (final item in items)
               NavigationDestination(

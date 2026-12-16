@@ -175,7 +175,7 @@ class _ProviderDocumentsScreenState extends State<ProviderDocumentsScreen> {
 
     switch (result) {
       case Ok<ProviderDocumentFile>(:final value):
-        await Navigator.of(context, rootNavigator: true).push<void>(
+        await Navigator.of(context).push<void>(
           MaterialPageRoute<void>(
             builder: (_) => _ProviderDocumentPreviewScreen(
               title: '[${item.code}] ${item.name}',

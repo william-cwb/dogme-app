@@ -319,35 +319,37 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Avança da aba 0 (Explorar) para aba 1 (Meus Pets) -> entra pela direita (dx > 0)
+      // Abre Menu -> Perfil -> Parceiros mantendo o bottom navigation visível
+      await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('app_bottom_navigation_bar')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('app_bottom_navigation_bar')),
+        findsOneWidget,
+      );
+
+      // Troca para aba Pets e volta para Menu -> preserva estado interno (Perfil)
       await tester.tap(find.byKey(const ValueKey('nav_tab_pets')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-
-      final forwardSlide = tester.widgetList<SlideTransition>(
-        find.byType(SlideTransition),
-      );
-      expect(
-        forwardSlide.any((s) => s.position.value.dx > 0),
-        isTrue,
-      );
-
       await tester.pumpAndSettle();
-
-      // Volta da aba 1 (Meus Pets) para aba 0 (Explorar) -> entra pela esquerda (dx < 0)
-      await tester.tap(find.byKey(const ValueKey('nav_tab_explore')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-
-      final backwardSlide = tester.widgetList<SlideTransition>(
-        find.byType(SlideTransition),
-      );
       expect(
-        backwardSlide.any((s) => s.position.value.dx < 0),
-        isTrue,
+        find.byKey(const ValueKey('app_bottom_navigation_bar')),
+        findsOneWidget,
       );
 
+      await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('profile_edit_button')), findsOneWidget);
+
+      // Tocar novamente na aba ativa Menu retorna para a raiz do Menu
+      await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('menu_profile_tile')), findsOneWidget);
     },
   );
 

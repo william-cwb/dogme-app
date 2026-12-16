@@ -126,13 +126,16 @@ void main() {
       expect(find.text('Selecione o porte.'), findsOneWidget);
 
       // Preenche etapa 1: nome, espécie, raça (via bottom sheet), sexo e porte
+      await tester.ensureVisible(find.byKey(const ValueKey('pet_name_field')));
       await tester.enterText(
         find.byKey(const ValueKey('pet_name_field')),
         'Luna',
       );
+      await tester.ensureVisible(find.byKey(const ValueKey('pet_species_sp-dog')));
       await tester.tap(find.byKey(const ValueKey('pet_species_sp-dog')));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.byKey(const ValueKey('pet_breed_selector')));
       await tester.tap(find.byKey(const ValueKey('pet_breed_selector')));
       await tester.pumpAndSettle();
 
@@ -147,6 +150,7 @@ void main() {
 
       expect(find.text('Golden Retriever'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Fêmea'));
       await tester.tap(find.text('Fêmea'));
       await tester.pumpAndSettle();
 

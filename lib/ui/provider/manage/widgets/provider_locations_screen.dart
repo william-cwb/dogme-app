@@ -25,7 +25,7 @@ class ProviderLocationsScreen extends StatefulWidget {
 class _ProviderLocationsScreenState extends State<ProviderLocationsScreen> {
   Future<void> _openLocationForm({ProviderLocationModel? initial}) async {
     final strings = AppStrings.of(context);
-    final payload = await Navigator.of(context, rootNavigator: true)
+    final payload = await Navigator.of(context)
         .push<SaveProviderLocationRequest>(
           MaterialPageRoute<SaveProviderLocationRequest>(
             builder: (_) => ProviderLocationFormScreen(

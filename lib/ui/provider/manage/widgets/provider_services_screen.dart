@@ -41,7 +41,7 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
       return;
     }
 
-    final selections = await Navigator.of(context, rootNavigator: true)
+    final selections = await Navigator.of(context)
         .push<List<CreateProviderServiceRequest>>(
           MaterialPageRoute<List<CreateProviderServiceRequest>>(
             builder: (_) => ProviderAddServiceScreen(

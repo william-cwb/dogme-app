@@ -319,7 +319,9 @@ void main() {
         findsOneWidget,
       );
 
-      // Abre Menu -> CTA sumiu e Perfil agora exibe o seletor de modo
+      // Abre aba Menu (preservada em Perfil -> toca novamente para ir à raiz do Menu)
+      await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
       await tester.pumpAndSettle();
       expect(
