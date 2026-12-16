@@ -221,19 +221,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                 Align(
                                   alignment: Alignment.centerRight,
                                   child: TextButton(
+                                    key: const ValueKey(
+                                      'login_forgot_password_button',
+                                    ),
                                     onPressed: isRunning
                                         ? null
-                                        : () {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  strings.forgotPasswordSoon,
-                                                ),
-                                              ),
-                                            );
-                                          },
+                                        : () => GoRouter.maybeOf(context)?.push(
+                                            Routes.forgotPassword,
+                                            extra: _emailController.text.trim(),
+                                          ),
                                     child: Text(strings.forgotPassword),
                                   ),
                                 ),

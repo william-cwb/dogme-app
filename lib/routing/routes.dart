@@ -3,6 +3,7 @@ abstract final class Routes {
   static const splash = '/splash';
   static const login = '/login';
   static const register = '/register';
+  static const forgotPassword = '/forgot-password';
   static const verifyEmail = '/verify-email';
 
   // Rotas de Proprietário de Pet

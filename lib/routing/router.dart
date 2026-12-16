@@ -6,6 +6,8 @@ import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/notifications/notification_repository.dart';
 import '../data/repositories/pets/pet_repository.dart';
 import '../data/repositories/providers/provider_repository.dart';
+import '../ui/auth/forgot_password/view_models/forgot_password_viewmodel.dart';
+import '../ui/auth/forgot_password/widgets/forgot_password_screen.dart';
 import '../ui/auth/login/view_models/login_viewmodel.dart';
 import '../ui/auth/login/widgets/login_screen.dart';
 import '../ui/auth/register/view_models/register_viewmodel.dart';
@@ -99,6 +101,20 @@ GoRouter router(
             viewModel: RegisterViewModel(
               authRepository: context.read<AuthRepository>(),
             ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.forgotPassword,
+        builder: (context, state) {
+          final initialEmail = state.extra is String
+              ? state.extra! as String
+              : null;
+          return ForgotPasswordScreen(
+            viewModel: ForgotPasswordViewModel(
+              authRepository: context.read<AuthRepository>(),
+            ),
+            initialEmail: initialEmail,
           );
         },
       ),
@@ -359,7 +375,10 @@ String? _redirect(
   }
 
   final isLoggedIn = authRepository.isAuthenticated;
-  final isGoingToAuth = location == Routes.login || location == Routes.register;
+  final isGoingToAuth =
+      location == Routes.login ||
+      location == Routes.register ||
+      location == Routes.forgotPassword;
   final isAtVerifyEmail = location == Routes.verifyEmail;
   final isAtSplash = location == Routes.splash;
 

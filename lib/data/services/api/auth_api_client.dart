@@ -84,6 +84,19 @@ class AuthApiClient extends BaseApiClient {
     );
   }
 
+  Future<Result<String>> forgotPassword(String email) {
+    return requestJson<String>(
+      method: 'POST',
+      path: '/auth/forgot-password',
+      body: {'email': email.trim().toLowerCase()},
+      onSuccess: (body, _) {
+        final decoded = tryDecodeMap(body);
+        final message = decoded?['message'] as String? ?? '';
+        return Result.ok(message);
+      },
+    );
+  }
+
   Future<Result<UserModel>> updateUserLanguage(String token, String lang) {
     return requestJson<UserModel>(
       method: 'PATCH',

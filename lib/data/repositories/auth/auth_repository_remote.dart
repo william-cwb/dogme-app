@@ -170,6 +170,11 @@ class AuthRepositoryRemote extends AuthRepository {
   }
 
   @override
+  Future<Result<String>> forgotPassword(String email) {
+    return _authApiClient.forgotPassword(email);
+  }
+
+  @override
   Future<Result<void>> updateLanguage(String lang) async {
     final token = _authToken;
     if (token == null || token.isEmpty) {

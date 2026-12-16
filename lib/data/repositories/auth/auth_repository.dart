@@ -40,6 +40,10 @@ abstract class AuthRepository extends ChangeNotifier {
     return Result.ok(currentUser?.isEmailVerified ?? false);
   }
 
+  Future<Result<String>> forgotPassword(String email) async {
+    return const Result.ok('');
+  }
+
   Future<Result<void>> updateLanguage(String lang) async {
     return const Result.ok(null);
   }

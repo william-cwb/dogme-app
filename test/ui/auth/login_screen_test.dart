@@ -291,9 +291,8 @@ void main() {
     expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
 
     // Clica em Esqueci minha senha
-    await tester.tap(find.text('Esqueceu sua senha?'));
+    await tester.tap(find.byKey(const ValueKey('login_forgot_password_button')));
     await tester.pump();
-    expect(find.byType(SnackBar), findsOneWidget);
 
     // Botão criar conta e didUpdateWidget com novo ViewModel
     await tester.ensureVisible(

@@ -1754,6 +1754,67 @@ class AppStrings {
     enUs: 'Sign out and use another account',
   );
 
+  // --- Forgot Password ---
+  String get forgotPasswordTitle => _t(
+    esMx: 'Restablecer contraseña',
+    ptBr: 'Redefinir senha',
+    enUs: 'Reset password',
+  );
+
+  String get forgotPasswordSubtitle => _t(
+    esMx:
+        'Ingresa tu correo y te enviaremos un enlace para crear una nueva contraseña desde la web.',
+    ptBr:
+        'Informe seu e-mail e enviaremos um link para você criar uma nova senha pela web.',
+    enUs:
+        'Enter your email and we will send you a link to create a new password on the web.',
+  );
+
+  String get forgotPasswordSendButton => _t(
+    esMx: 'Enviar enlace',
+    ptBr: 'Enviar link',
+    enUs: 'Send reset link',
+  );
+
+  String get forgotPasswordSending => _t(
+    esMx: 'Enviando...',
+    ptBr: 'Enviando...',
+    enUs: 'Sending...',
+  );
+
+  String get forgotPasswordSentTitle => _t(
+    esMx: 'Enlace enviado',
+    ptBr: 'Link enviado',
+    enUs: 'Reset link sent',
+  );
+
+  String forgotPasswordSentDescription(String email) => _t(
+    esMx:
+        'Enviamos un enlace de recuperación a $email. Abre el correo y haz clic en el enlace para definir tu nueva contraseña.',
+    ptBr:
+        'Enviamos um link de recuperação para $email. Abra seu e-mail e clique no link para definir sua nova senha.',
+    enUs:
+        'We sent a recovery link to $email. Open your email and follow the link to set your new password.',
+  );
+
+  String get forgotPasswordBackToLogin => _t(
+    esMx: 'Volver al inicio de sesión',
+    ptBr: 'Voltar ao login',
+    enUs: 'Back to sign in',
+  );
+
+  String get forgotPasswordResendButton => _t(
+    esMx: 'Reenviar enlace',
+    ptBr: 'Reenviar link',
+    enUs: 'Resend link',
+  );
+
+  String get forgotPasswordGenericError => _t(
+    esMx: 'No se pudo enviar el enlace. Intenta nuevamente.',
+    ptBr: 'Não foi possível enviar o link. Tente novamente.',
+    enUs: 'Could not send the reset link. Please try again.',
+  );
+
   // --- Profile Editing ---
   String get profileEditTitle => _t(
     esMx: 'Editar perfil',
