@@ -16,6 +16,7 @@ import '../../core/role/user_role_mode_controller.dart';
 import '../../core/themes/colors.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/ui/notifications_bell_button.dart';
+import '../../core/ui/phone_input_formatter.dart';
 import '../view_models/profile_viewmodel.dart';
 
 /// Tela de perfil com alternância de modo, seleção de parceiro e idioma.
@@ -411,8 +412,6 @@ class _EditProfileSheet extends StatefulWidget {
 }
 
 class _EditProfileSheetState extends State<_EditProfileSheet> {
-  static final _e164Regex = RegExp(r'^\+[1-9]\d{7,14}$');
-
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
@@ -427,7 +426,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.user.name);
-    _phoneController = TextEditingController(text: widget.user.phone ?? '');
+    _phoneController = TextEditingController(
+      text: formatPhoneForDisplay(widget.user.phone),
+    );
   }
 
   @override
@@ -471,7 +472,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     Navigator.of(context).pop(
       UpdateProfileRequest(
         name: _nameController.text.trim(),
-        phone: _phoneController.text.trim(),
+        phone: normalizePhoneToE164(_phoneController.text),
         avatarBytes: _pickedBytes,
         avatarFilename: _pickedFilename,
         avatarMimeType: _pickedMimeType,
@@ -594,15 +595,16 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 key: const ValueKey('profile_edit_phone_field'),
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
+                inputFormatters: const [PhoneInputFormatter()],
                 decoration: InputDecoration(
                   labelText: strings.profilePhoneLabel,
                   hintText: strings.profilePhoneHint,
                   prefixIcon: const Icon(Icons.phone_outlined),
                 ),
                 validator: (value) {
-                  final trimmed = value?.trim() ?? '';
-                  if (trimmed.isEmpty) return null;
-                  if (!_e164Regex.hasMatch(trimmed)) {
+                  final normalized = normalizePhoneToE164(value ?? '');
+                  if (normalized.isEmpty) return null;
+                  if (!e164PhoneRegex.hasMatch(normalized)) {
                     return strings.profilePhoneInvalid;
                   }
                   return null;

@@ -48,6 +48,8 @@ class _TestAuthRepository extends AuthRepository {
 
   String? lastRegisteredName;
   String? lastRegisteredEmail;
+  String? lastRegisteredPhone;
+  String? lastRegisteredTenantCode;
   UpdateProfileRequest? lastProfileUpdate;
 
   @override
@@ -77,13 +79,17 @@ class _TestAuthRepository extends AuthRepository {
     required String email,
     required String password,
     required String passwordConfirmation,
+    String? phone,
+    String? tenantCode,
   }) async {
     if (registerHandler != null) {
       return registerHandler!();
     }
     lastRegisteredName = name;
     lastRegisteredEmail = email;
-    _user = UserModel(id: 'u-new', name: name, email: email);
+    lastRegisteredPhone = phone;
+    lastRegisteredTenantCode = tenantCode;
+    _user = UserModel(id: 'u-new', name: name, email: email, phone: phone);
     notifyListeners();
     return const Result.ok(null);
   }
@@ -156,6 +162,14 @@ void main() {
       'ana@example.com',
     );
     await tester.enterText(
+      find.byKey(const ValueKey('register_phone_field')),
+      '123',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register_partner_code_field')),
+      'PETCLUB',
+    );
+    await tester.enterText(
       find.byKey(const ValueKey('register_password_field')),
       'secret1234',
     );
@@ -170,8 +184,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('register_submit_button')));
     await tester.pumpAndSettle();
     expect(authRepo.lastRegisteredEmail, isNull);
+    expect(find.textContaining('E.164'), findsOneWidget);
     expect(find.text('Passwords do not match.'), findsOneWidget);
 
+    await tester.enterText(
+      find.byKey(const ValueKey('register_phone_field')),
+      '+5511999998888',
+    );
     await tester.enterText(
       find.byKey(const ValueKey('register_confirm_password_field')),
       'secret1234',
@@ -184,6 +203,8 @@ void main() {
 
     expect(authRepo.lastRegisteredName, 'Ana Silva');
     expect(authRepo.lastRegisteredEmail, 'ana@example.com');
+    expect(authRepo.lastRegisteredPhone, '+5511999998888');
+    expect(authRepo.lastRegisteredTenantCode, 'PETCLUB');
   });
 
   testWidgets('ProfileScreen abre edição de perfil e atualiza nome e telefone', (
@@ -287,6 +308,10 @@ void main() {
         find.byKey(const ValueKey('register_confirm_password_field')),
         '123',
       );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('register_submit_button')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('register_submit_button')));
       await tester.pump();
       expect(find.text('Informe um e-mail válido.'), findsOneWidget);
@@ -297,8 +322,12 @@ void main() {
 
       // Alterna visibilidade das duas senhas
       final toggles = find.byIcon(Icons.visibility_outlined);
+      await tester.ensureVisible(toggles.first);
+      await tester.pumpAndSettle();
       await tester.tap(toggles.first);
       await tester.pump();
+      await tester.ensureVisible(find.byIcon(Icons.visibility_outlined).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.visibility_outlined).first);
       await tester.pump();
       expect(find.byIcon(Icons.visibility_off_outlined), findsNWidgets(2));
@@ -316,6 +345,10 @@ void main() {
         find.byKey(const ValueKey('register_confirm_password_field')),
         'secret1234',
       );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('register_submit_button')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('register_submit_button')));
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -349,6 +382,7 @@ void main() {
       );
       await tester.pump();
       await tester.ensureVisible(find.text('Entrar'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Entrar'));
       await tester.pump();
     },
@@ -439,7 +473,7 @@ void main() {
       );
       await tester.enterText(
         find.byKey(const ValueKey('profile_edit_phone_field')),
-        '11999999999',
+        '123',
       );
       await tester.tap(find.byKey(const ValueKey('profile_edit_save_button')));
       await tester.pump();

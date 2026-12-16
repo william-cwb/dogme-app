@@ -6,6 +6,7 @@ import '../../../../utils/result.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/themes/colors.dart';
 import '../../../core/themes/dimens.dart';
+import '../../../core/ui/phone_input_formatter.dart';
 import '../view_models/register_viewmodel.dart';
 
 /// Tela de cadastro de nova conta (signup).
@@ -25,6 +26,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _partnerCodeController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -51,6 +54,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     widget.viewModel.register.removeListener(_onRegisterResult);
     _nameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
+    _partnerCodeController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -69,12 +74,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (form == null || !form.validate()) return;
 
     FocusScope.of(context).unfocus();
+    final phone = normalizePhoneToE164(_phoneController.text);
+    final partnerCode = _partnerCodeController.text.trim();
     widget.viewModel.register.execute(
       RegisterFormInput(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
         passwordConfirmation: _confirmPasswordController.text,
+        phone: phone.isEmpty ? null : phone,
+        tenantCode: partnerCode.isEmpty ? null : partnerCode,
       ),
     );
   }
@@ -213,6 +222,54 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     }
                                     return null;
                                   },
+                                ),
+                                const SizedBox(height: 16),
+                                TextFormField(
+                                  key: const ValueKey('register_phone_field'),
+                                  controller: _phoneController,
+                                  enabled: !isRunning,
+                                  keyboardType: TextInputType.phone,
+                                  inputFormatters: const [
+                                    PhoneInputFormatter(),
+                                  ],
+                                  textInputAction: TextInputAction.next,
+                                  onChanged: (_) => _clearErrorOnEdit(),
+                                  decoration: InputDecoration(
+                                    labelText: strings.profilePhoneLabel,
+                                    hintText: strings.profilePhoneHint,
+                                    prefixIcon: const Icon(
+                                      Icons.phone_outlined,
+                                    ),
+                                  ),
+                                  validator: (value) {
+                                    final normalized = normalizePhoneToE164(
+                                      value ?? '',
+                                    );
+                                    if (normalized.isEmpty) return null;
+                                    if (!e164PhoneRegex.hasMatch(normalized)) {
+                                      return strings.profilePhoneInvalid;
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+                                TextFormField(
+                                  key: const ValueKey(
+                                    'register_partner_code_field',
+                                  ),
+                                  controller: _partnerCodeController,
+                                  enabled: !isRunning,
+                                  textCapitalization:
+                                      TextCapitalization.characters,
+                                  textInputAction: TextInputAction.next,
+                                  onChanged: (_) => _clearErrorOnEdit(),
+                                  decoration: InputDecoration(
+                                    labelText: strings.registerPartnerCodeLabel,
+                                    hintText: strings.partnerCodeHint,
+                                    prefixIcon: const Icon(
+                                      Icons.storefront_outlined,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(

@@ -92,6 +92,8 @@ class AuthRepositoryRemote extends AuthRepository {
     required String email,
     required String password,
     required String passwordConfirmation,
+    String? phone,
+    String? tenantCode,
   }) async {
     final result = await _authApiClient.register(
       RegisterRequest(
@@ -99,6 +101,8 @@ class AuthRepositoryRemote extends AuthRepository {
         email: email,
         password: password,
         passwordConfirmation: passwordConfirmation,
+        phone: phone,
+        tenantCode: tenantCode,
       ),
     );
 
@@ -135,6 +139,34 @@ class AuthRepositoryRemote extends AuthRepository {
       notifyListeners();
     }
     return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> resendVerificationEmail() async {
+    final token = _authToken;
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+    return _authApiClient.resendVerificationEmail(token);
+  }
+
+  @override
+  Future<Result<bool>> refreshVerificationStatus() async {
+    final token = _authToken;
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    final result = await _authApiClient.me(token);
+    switch (result) {
+      case Ok<MeResponse>():
+        _currentUser = result.value.user;
+        _currentTenant = result.value.tenant;
+        notifyListeners();
+        return Result.ok(_currentUser?.isEmailVerified ?? false);
+      case Error<MeResponse>():
+        return Result.error(result.error);
+    }
   }
 
   @override

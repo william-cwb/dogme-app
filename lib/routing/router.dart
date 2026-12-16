@@ -10,6 +10,8 @@ import '../ui/auth/login/view_models/login_viewmodel.dart';
 import '../ui/auth/login/widgets/login_screen.dart';
 import '../ui/auth/register/view_models/register_viewmodel.dart';
 import '../ui/auth/register/widgets/register_screen.dart';
+import '../ui/auth/verify_email/view_models/verify_email_viewmodel.dart';
+import '../ui/auth/verify_email/widgets/verify_email_screen.dart';
 import '../ui/core/localization/app_strings.dart';
 import '../ui/core/localization/locale_controller.dart';
 import '../ui/core/role/user_role_mode_controller.dart';
@@ -95,6 +97,16 @@ GoRouter router(
         builder: (context, state) {
           return RegisterScreen(
             viewModel: RegisterViewModel(
+              authRepository: context.read<AuthRepository>(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.verifyEmail,
+        builder: (context, state) {
+          return VerifyEmailScreen(
+            viewModel: VerifyEmailViewModel(
               authRepository: context.read<AuthRepository>(),
             ),
           );
@@ -348,6 +360,7 @@ String? _redirect(
 
   final isLoggedIn = authRepository.isAuthenticated;
   final isGoingToAuth = location == Routes.login || location == Routes.register;
+  final isAtVerifyEmail = location == Routes.verifyEmail;
   final isAtSplash = location == Routes.splash;
 
   if (!isLoggedIn) {
@@ -355,6 +368,10 @@ String? _redirect(
   }
 
   final user = authRepository.currentUser;
+  if (user != null && !user.isEmailVerified) {
+    return isAtVerifyEmail ? null : Routes.verifyEmail;
+  }
+
   final canUseProviderMode = user?.canUseProviderMode ?? false;
   final canBecomeProvider = user?.canBecomeProvider ?? false;
   final isEffectiveProviderMode =
@@ -364,7 +381,7 @@ String? _redirect(
       ? Routes.providerDashboard
       : Routes.home;
 
-  if (isGoingToAuth || isAtSplash) {
+  if (isGoingToAuth || isAtVerifyEmail || isAtSplash) {
     return defaultHome;
   }
 

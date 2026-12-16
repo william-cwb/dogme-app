@@ -18,6 +18,8 @@ class RegisterViewModel {
       email: input.email,
       password: input.password,
       passwordConfirmation: input.passwordConfirmation,
+      phone: input.phone,
+      tenantCode: input.tenantCode,
     );
   }
 
@@ -32,10 +34,14 @@ class RegisterFormInput {
     required this.email,
     required this.password,
     required this.passwordConfirmation,
+    this.phone,
+    this.tenantCode,
   });
 
   final String name;
   final String email;
   final String password;
   final String passwordConfirmation;
+  final String? phone;
+  final String? tenantCode;
 }

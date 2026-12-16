@@ -14,6 +14,8 @@ class UserModel {
     this.lang,
     this.role = 'user',
     this.provider,
+    this.emailVerifiedAt,
+    this.isEmailVerified = true,
   });
 
   final String id;
@@ -25,6 +27,8 @@ class UserModel {
   final String? lang;
   final String role;
   final ProviderModel? provider;
+  final DateTime? emailVerifiedAt;
+  final bool isEmailVerified;
 
   bool get isMaster => role == 'master';
   bool get isStandardUser => role == 'user';
@@ -44,6 +48,8 @@ class UserModel {
     String? lang,
     String? role,
     ProviderModel? provider,
+    DateTime? emailVerifiedAt,
+    bool? isEmailVerified,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -55,6 +61,8 @@ class UserModel {
       lang: lang ?? this.lang,
       role: role ?? this.role,
       provider: provider ?? this.provider,
+      emailVerifiedAt: emailVerifiedAt ?? this.emailVerifiedAt,
+      isEmailVerified: isEmailVerified ?? this.isEmailVerified,
     );
   }
 
@@ -62,6 +70,12 @@ class UserModel {
     final rawProvider = json['provider'];
     final provider = rawProvider is Map<String, dynamic>
         ? ProviderModel.fromJson(rawProvider)
+        : null;
+    final hasEmailVerifiedKey = json.containsKey('email_verified_at');
+    final rawEmailVerifiedAt = json['email_verified_at'] as String?;
+    final emailVerifiedAt =
+        rawEmailVerifiedAt != null && rawEmailVerifiedAt.isNotEmpty
+        ? DateTime.tryParse(rawEmailVerifiedAt)
         : null;
 
     return UserModel(
@@ -76,6 +90,8 @@ class UserModel {
           ? (json['role'] as String).trim()
           : 'user',
       provider: provider,
+      emailVerifiedAt: emailVerifiedAt,
+      isEmailVerified: hasEmailVerifiedKey ? emailVerifiedAt != null : true,
     );
   }
 }
@@ -183,6 +199,8 @@ class RegisterRequest {
     required this.email,
     required this.password,
     required this.passwordConfirmation,
+    this.phone,
+    this.tenantCode,
     this.tenantId,
   });
 
@@ -190,14 +208,21 @@ class RegisterRequest {
   final String email;
   final String password;
   final String passwordConfirmation;
+  final String? phone;
+  final String? tenantCode;
   final String? tenantId;
 
   Map<String, dynamic> toJson() {
+    final trimmedPhone = phone?.trim() ?? '';
+    final trimmedTenantCode = tenantCode?.trim() ?? '';
+
     return {
       'name': name.trim(),
       'email': email.trim().toLowerCase(),
       'password': password,
       'password_confirmation': passwordConfirmation,
+      if (trimmedPhone.isNotEmpty) 'phone': trimmedPhone,
+      if (trimmedTenantCode.isNotEmpty) 'tenant_code': trimmedTenantCode,
       if (tenantId != null && tenantId!.isNotEmpty) 'tenant_id': tenantId,
     };
   }

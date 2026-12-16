@@ -1687,6 +1687,73 @@ class AppStrings {
     enUs: 'Could not create account. Please try again.',
   );
 
+  String get registerPartnerCodeLabel => _t(
+    esMx: 'Código del socio (opcional)',
+    ptBr: 'Código do parceiro (opcional)',
+    enUs: 'Partner code (optional)',
+  );
+
+  // --- Email Verification ---
+  String get verifyEmailTitle => _t(
+    esMx: 'Verifica tu correo',
+    ptBr: 'Verifique seu e-mail',
+    enUs: 'Verify your email',
+  );
+
+  String verifyEmailDescription(String email) => _t(
+    esMx:
+        'Enviamos un enlace de verificación a $email. Abre el correo y haz clic en el enlace para activar tu cuenta.',
+    ptBr:
+        'Enviamos um link de verificação para $email. Abra seu e-mail e clique no link para ativar sua conta.',
+    enUs:
+        'We sent a verification link to $email. Open your email and tap the link to activate your account.',
+  );
+
+  String get verifyEmailCheckButton => _t(
+    esMx: 'Ya verifiqué mi correo',
+    ptBr: 'Já verifiquei meu e-mail',
+    enUs: 'I have verified my email',
+  );
+
+  String get verifyEmailChecking => _t(
+    esMx: 'Verificando...',
+    ptBr: 'Verificando...',
+    enUs: 'Checking...',
+  );
+
+  String get verifyEmailNotVerifiedYet => _t(
+    esMx:
+        'Tu correo aún no ha sido verificado. Revisa tu bandeja de entrada o spam.',
+    ptBr:
+        'Seu e-mail ainda não foi verificado. Verifique sua caixa de entrada ou spam.',
+    enUs:
+        'Your email has not been verified yet. Check your inbox or spam folder.',
+  );
+
+  String get verifyEmailResendButton => _t(
+    esMx: 'Reenviar correo',
+    ptBr: 'Reenviar e-mail',
+    enUs: 'Resend email',
+  );
+
+  String get verifyEmailResending => _t(
+    esMx: 'Reenviando...',
+    ptBr: 'Reenviando...',
+    enUs: 'Resending...',
+  );
+
+  String get verifyEmailResentSuccess => _t(
+    esMx: 'Correo de verificación reenviado.',
+    ptBr: 'E-mail de verificação reenviado.',
+    enUs: 'Verification email resent.',
+  );
+
+  String get verifyEmailUseAnotherAccount => _t(
+    esMx: 'Salir y usar otra cuenta',
+    ptBr: 'Sair e usar outra conta',
+    enUs: 'Sign out and use another account',
+  );
+
   // --- Profile Editing ---
   String get profileEditTitle => _t(
     esMx: 'Editar perfil',

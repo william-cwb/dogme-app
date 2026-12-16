@@ -24,11 +24,21 @@ abstract class AuthRepository extends ChangeNotifier {
     required String email,
     required String password,
     required String passwordConfirmation,
+    String? phone,
+    String? tenantCode,
   }) async {
     return const Result.ok(null);
   }
 
   Future<Result<void>> logout();
+
+  Future<Result<void>> resendVerificationEmail() async {
+    return const Result.ok(null);
+  }
+
+  Future<Result<bool>> refreshVerificationStatus() async {
+    return Result.ok(currentUser?.isEmailVerified ?? false);
+  }
 
   Future<Result<void>> updateLanguage(String lang) async {
     return const Result.ok(null);

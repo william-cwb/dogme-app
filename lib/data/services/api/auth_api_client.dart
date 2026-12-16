@@ -75,6 +75,15 @@ class AuthApiClient extends BaseApiClient {
     );
   }
 
+  Future<Result<void>> resendVerificationEmail(String token) {
+    return requestJson<void>(
+      method: 'POST',
+      path: '/auth/email/verification-notification',
+      token: token,
+      onSuccess: (_, _) => const Result.ok(null),
+    );
+  }
+
   Future<Result<UserModel>> updateUserLanguage(String token, String lang) {
     return requestJson<UserModel>(
       method: 'PATCH',
