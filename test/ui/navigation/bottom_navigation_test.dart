@@ -196,7 +196,7 @@ void main() {
         findsNothing,
       );
 
-      // Navega para Menu -> Perfil e troca para modo Fornecedor via SegmentedButton
+      // Navega para Menu e troca para modo Fornecedor via SegmentedButton
       await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
       await tester.pumpAndSettle();
 
@@ -205,24 +205,20 @@ void main() {
         find.byKey(const ValueKey('menu_notifications_tile')),
         findsOneWidget,
       );
-
-      await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
-      await tester.pumpAndSettle();
-
       expect(
-        find.byKey(const ValueKey('profile_role_mode_selector')),
+        find.byKey(const ValueKey('menu_role_mode_selector')),
         findsOneWidget,
       );
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('menu_role_mode_selector')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.storefront_rounded));
       await tester.pumpAndSettle();
 
       expect(roleController.isProvider, isTrue);
       expect(persistedMode, 'provider');
-
-      // Volta ao Menu e valida que a barra inferior mudou para Fornecedor
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
 
       // Menu inferior atualizado para Fornecedor (Painel, Agenda e Menu; Serviços fica na tela de Menu)
       expect(

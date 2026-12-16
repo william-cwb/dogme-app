@@ -12,7 +12,6 @@ import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/localization/locale_controller.dart';
-import '../../core/role/user_role_mode_controller.dart';
 import '../../core/themes/colors.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/ui/notifications_bell_button.dart';
@@ -37,7 +36,6 @@ class ProfileScreen extends StatelessWidget {
     final dogmeColors = theme.extension<DogmeColors>() ?? DogmeColors.light;
     final dimens = Dimens.of(context);
     final strings = AppStrings.of(context);
-    final roleController = context.watch<UserRoleModeController>();
     final localeController = context.watch<LocaleController>();
     final authRepository = context.watch<AuthRepository>();
 
@@ -175,106 +173,6 @@ class ProfileScreen extends StatelessWidget {
                       onTap: () => context.go(Routes.profilePartners),
                     ),
                   ),
-                  if (user?.canUseProviderMode == true) ...[
-                    const SizedBox(height: 16),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              strings.roleModeSectionTitle,
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              strings.roleModeSectionSubtitle,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: dogmeColors.inkMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              width: double.infinity,
-                              child: SegmentedButton<AppRoleMode>(
-                                key: const ValueKey(
-                                  'profile_role_mode_selector',
-                                ),
-                                showSelectedIcon: false,
-                                segments: [
-                                  ButtonSegment<AppRoleMode>(
-                                    value: AppRoleMode.petOwner,
-                                    icon: const Icon(
-                                      Icons.pets_rounded,
-                                      size: 18,
-                                    ),
-                                    label: Text(strings.rolePetOwnerLabel),
-                                  ),
-                                  ButtonSegment<AppRoleMode>(
-                                    value: AppRoleMode.provider,
-                                    icon: const Icon(
-                                      Icons.storefront_rounded,
-                                      size: 18,
-                                    ),
-                                    label: Text(strings.roleProviderLabel),
-                                  ),
-                                ],
-                                selected: {roleController.mode},
-                                onSelectionChanged: (selection) {
-                                  if (selection.isNotEmpty) {
-                                    roleController.setMode(selection.first);
-                                  }
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ] else if (user?.canBecomeProvider == true) ...[
-                    const SizedBox(height: 16),
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        key: const ValueKey('profile_become_provider_tile'),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 8,
-                        ),
-                        leading: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: colorScheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(
-                              Dimens.radiusMd,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.storefront_outlined,
-                            size: 20,
-                            color: colorScheme.secondary,
-                          ),
-                        ),
-                        title: Text(
-                          strings.becomeProviderTitle,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        subtitle: Text(
-                          strings.becomeProviderSubtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: dogmeColors.inkMuted,
-                          ),
-                        ),
-                        trailing: Icon(
-                          Icons.chevron_right_rounded,
-                          color: dogmeColors.inkMuted,
-                        ),
-                        onTap: () => context.push(Routes.providerRegister),
-                      ),
-                    ),
-                  ],
                   const SizedBox(height: 16),
                   Card(
                     child: Padding(

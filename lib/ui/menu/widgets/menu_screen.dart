@@ -151,6 +151,64 @@ class MenuScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (user?.canUseProviderMode == true) ...[
+                        const SizedBox(height: 16),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  strings.roleModeSectionTitle,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  strings.roleModeSectionSubtitle,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: dogmeColors.inkMuted,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: SegmentedButton<AppRoleMode>(
+                                    key: const ValueKey(
+                                      'menu_role_mode_selector',
+                                    ),
+                                    showSelectedIcon: false,
+                                    segments: [
+                                      ButtonSegment<AppRoleMode>(
+                                        value: AppRoleMode.petOwner,
+                                        icon: const Icon(
+                                          Icons.pets_rounded,
+                                          size: 18,
+                                        ),
+                                        label: Text(strings.rolePetOwnerLabel),
+                                      ),
+                                      ButtonSegment<AppRoleMode>(
+                                        value: AppRoleMode.provider,
+                                        icon: const Icon(
+                                          Icons.storefront_rounded,
+                                          size: 18,
+                                        ),
+                                        label: Text(strings.roleProviderLabel),
+                                      ),
+                                    ],
+                                    selected: {roleController.mode},
+                                    onSelectionChanged: (selection) {
+                                      if (selection.isNotEmpty) {
+                                        roleController.setMode(selection.first);
+                                      }
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 20),
                       ListenableBuilder(
                         listenable: viewModel.logout,

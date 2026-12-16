@@ -135,16 +135,8 @@ void main() {
         find.byKey(const ValueKey('menu_become_provider_tile')),
         findsNothing,
       );
-
-      await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
-      await tester.pumpAndSettle();
-
       expect(
-        find.byKey(const ValueKey('profile_become_provider_tile')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey('profile_role_mode_selector')),
+        find.byKey(const ValueKey('menu_role_mode_selector')),
         findsNothing,
       );
     },
@@ -187,29 +179,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // No Menu -> vê "Quero ser fornecedor"
+      // No Menu -> vê "Quero ser fornecedor" e ainda não vê seletor de modo fornecedor
       await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('menu_become_provider_tile')),
         findsOneWidget,
       );
-
-      // No Perfil -> não vê seletor de modo fornecedor ainda, mas vê CTA de cadastro
-      await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
-      await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('profile_role_mode_selector')),
+        find.byKey(const ValueKey('menu_role_mode_selector')),
         findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey('profile_become_provider_tile')),
-        findsOneWidget,
       );
 
       // Abre tela de cadastro de fornecedor
       await tester.tap(
-        find.byKey(const ValueKey('profile_become_provider_tile')),
+        find.byKey(const ValueKey('menu_become_provider_tile')),
       );
       await tester.pumpAndSettle();
 
@@ -319,7 +303,7 @@ void main() {
         findsOneWidget,
       );
 
-      // Abre aba Menu (preservada em Perfil -> toca novamente para ir à raiz do Menu)
+      // Abre aba Menu (toca novamente para garantir a raiz do Menu na nested navigation)
       await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nav_tab_menu')));
@@ -328,16 +312,9 @@ void main() {
         find.byKey(const ValueKey('menu_become_provider_tile')),
         findsNothing,
       );
-
-      await tester.tap(find.byKey(const ValueKey('menu_profile_tile')));
-      await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('profile_role_mode_selector')),
+        find.byKey(const ValueKey('menu_role_mode_selector')),
         findsOneWidget,
-      );
-      expect(
-        find.byKey(const ValueKey('profile_become_provider_tile')),
-        findsNothing,
       );
     },
   );
