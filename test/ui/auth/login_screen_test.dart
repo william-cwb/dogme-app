@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dogme_app/data/repositories/auth/auth_repository.dart';
 import 'package:dogme_app/data/repositories/notifications/notification_repository.dart';
+import 'package:dogme_app/data/repositories/providers/provider_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
 import 'package:dogme_app/main.dart';
 import 'package:dogme_app/ui/auth/login/view_models/login_viewmodel.dart';
@@ -17,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../fakes/fake_notification_repository.dart';
+import '../../fakes/fake_provider_repository.dart';
 
 class FakeAuthRepository extends AuthRepository {
   FakeAuthRepository({
@@ -214,6 +216,9 @@ void main() {
           ChangeNotifierProvider<NotificationRepository>.value(
             value: FakeNotificationRepository(),
           ),
+          ChangeNotifierProvider<ProviderRepository>.value(
+            value: FakeProviderRepository(),
+          ),
         ],
         child: const DogmeApp(),
       ),
@@ -232,7 +237,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dogme MX'), findsAtLeastNWidgets(1));
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore_search_field')), findsOneWidget);
     expect(
       themeController.lightTheme.colorScheme.primary,
       const Color(0xFF0D9488),

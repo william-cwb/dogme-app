@@ -1,22 +1,238 @@
-import '../../../../data/repositories/auth/auth_repository.dart';
-import '../../../../data/services/api/model/auth_models.dart';
-import '../../../../utils/command.dart';
+import 'package:flutter/foundation.dart';
 
-class HomeViewModel {
+import '../../../../data/repositories/auth/auth_repository.dart';
+import '../../../../data/repositories/providers/provider_repository.dart';
+import '../../../../data/services/api/model/auth_models.dart';
+import '../../../../data/services/api/model/provider_models.dart';
+import '../../../../utils/command.dart';
+import '../../../../utils/result.dart';
+
+/// ViewModel da aba Explorar (busca e filtragem de fornecedores no marketplace).
+class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
-    required this._authRepository,
-  }) {
+    required AuthRepository authRepository,
+    this._providerRepository,
+  }) : _authRepository = authRepository,
+       _lastTenantId = authRepository.currentTenant?.id {
+    loadInitial = Command0<void>(_loadInitial);
+    search = Command0<void>(_searchFirstPage);
+    loadMore = Command0<void>(_loadMore);
     logout = Command0<void>(_authRepository.logout);
+
+    _authRepository.addListener(_onAuthChanged);
   }
 
   final AuthRepository _authRepository;
+  final ProviderRepository? _providerRepository;
 
+  late final Command0<void> loadInitial;
+  late final Command0<void> search;
+  late final Command0<void> loadMore;
   late final Command0<void> logout;
+
+  String? _lastTenantId;
+  bool _initialized = false;
+
+  List<CatalogServiceOption> _catalogServices = const [];
+  List<ProviderModel> _providers = const [];
+  int _currentPage = 1;
+  int _lastPage = 1;
+  int _total = 0;
+
+  String _searchText = '';
+  String? _selectedServiceId;
+  ServiceModality? _selectedModality;
+  ProviderType? _selectedType;
+  double? _latitude;
+  double? _longitude;
+  double? _radiusKm;
+  String? _sort;
 
   UserModel? get user => _authRepository.currentUser;
   TenantModel? get tenant => _authRepository.currentTenant;
 
+  List<CatalogServiceOption> get catalogServices =>
+      List.unmodifiable(_catalogServices);
+  List<ProviderModel> get providers => List.unmodifiable(_providers);
+  int get total => _total;
+  bool get hasMore => _currentPage < _lastPage;
+
+  String get searchText => _searchText;
+  String? get selectedServiceId => _selectedServiceId;
+  ServiceModality? get selectedModality => _selectedModality;
+  ProviderType? get selectedType => _selectedType;
+  double? get latitude => _latitude;
+  double? get longitude => _longitude;
+  double? get radiusKm => _radiusKm;
+  String? get sort => _sort;
+
+  bool get hasCoordinates => _latitude != null && _longitude != null;
+
+  int get activeAdvancedFiltersCount {
+    var count = 0;
+    if (_selectedModality != null) count++;
+    if (_selectedType != null) count++;
+    if (_radiusKm != null && hasCoordinates) count++;
+    if (_sort != null && _sort!.isNotEmpty) count++;
+    return count;
+  }
+
+  bool get hasAnyFilter =>
+      _searchText.trim().isNotEmpty ||
+      _selectedServiceId != null ||
+      activeAdvancedFiltersCount > 0;
+
+  void setSearchText(String value) {
+    _searchText = value;
+  }
+
+  Future<void> selectService(String? serviceId) async {
+    if (_selectedServiceId == serviceId) return;
+    _selectedServiceId = serviceId;
+    notifyListeners();
+    await search.execute();
+  }
+
+  Future<void> applyFilters({
+    ServiceModality? modality,
+    ProviderType? providerType,
+    String? sort,
+    double? radiusKm,
+    double? latitude,
+    double? longitude,
+  }) async {
+    _selectedModality = modality;
+    _selectedType = providerType;
+    _sort = sort;
+    _latitude = latitude;
+    _longitude = longitude;
+    _radiusKm = (latitude != null && longitude != null) ? radiusKm : null;
+    notifyListeners();
+    await search.execute();
+  }
+
+  Future<void> clearFilters() async {
+    _searchText = '';
+    _selectedServiceId = null;
+    _selectedModality = null;
+    _selectedType = null;
+    _radiusKm = null;
+    _sort = null;
+    notifyListeners();
+    await search.execute();
+  }
+
+  ProviderSearchQuery _buildQuery({required int page}) {
+    return ProviderSearchQuery(
+      tenantId: _authRepository.currentTenant?.id,
+      search: _searchText.trim().isEmpty ? null : _searchText.trim(),
+      catalogServiceId: _selectedServiceId,
+      modality: _selectedModality,
+      providerType: _selectedType,
+      latitude: _latitude,
+      longitude: _longitude,
+      radiusKm: _radiusKm,
+      sort: _sort,
+      page: page,
+    );
+  }
+
+  Future<Result<void>> _loadInitial() async {
+    final providerRepository = _providerRepository;
+    if (providerRepository == null) {
+      _initialized = true;
+      return const Result.ok(null);
+    }
+
+    final results = await Future.wait<Object>([
+      providerRepository.loadCatalogServices(),
+      providerRepository.searchProviders(_buildQuery(page: 1)),
+    ]);
+
+    final catalogResult = results[0] as Result<List<CatalogServiceOption>>;
+    final searchResult = results[1] as Result<ProviderSearchPage>;
+
+    if (catalogResult case Ok<List<CatalogServiceOption>>(:final value)) {
+      _catalogServices = value;
+    }
+
+    _initialized = true;
+
+    switch (searchResult) {
+      case Ok<ProviderSearchPage>(:final value):
+        _providers = value.items;
+        _currentPage = value.currentPage;
+        _lastPage = value.lastPage;
+        _total = value.total;
+        notifyListeners();
+        return const Result.ok(null);
+      case Error<ProviderSearchPage>(:final error):
+        notifyListeners();
+        return Result.error(error);
+    }
+  }
+
+  Future<Result<void>> _searchFirstPage() async {
+    final providerRepository = _providerRepository;
+    if (providerRepository == null) return const Result.ok(null);
+
+    final result = await providerRepository.searchProviders(
+      _buildQuery(page: 1),
+    );
+
+    switch (result) {
+      case Ok<ProviderSearchPage>(:final value):
+        _providers = value.items;
+        _currentPage = value.currentPage;
+        _lastPage = value.lastPage;
+        _total = value.total;
+        notifyListeners();
+        return const Result.ok(null);
+      case Error<ProviderSearchPage>(:final error):
+        notifyListeners();
+        return Result.error(error);
+    }
+  }
+
+  Future<Result<void>> _loadMore() async {
+    final providerRepository = _providerRepository;
+    if (!hasMore || providerRepository == null) return const Result.ok(null);
+
+    final result = await providerRepository.searchProviders(
+      _buildQuery(page: _currentPage + 1),
+    );
+
+    switch (result) {
+      case Ok<ProviderSearchPage>(:final value):
+        _providers = [..._providers, ...value.items];
+        _currentPage = value.currentPage;
+        _lastPage = value.lastPage;
+        _total = value.total;
+        notifyListeners();
+        return const Result.ok(null);
+      case Error<ProviderSearchPage>(:final error):
+        return Result.error(error);
+    }
+  }
+
+  void _onAuthChanged() {
+    final nextTenantId = _authRepository.currentTenant?.id;
+    if (nextTenantId != _lastTenantId) {
+      _lastTenantId = nextTenantId;
+      notifyListeners();
+      if (_initialized && !search.running) {
+        search.execute();
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    _authRepository.removeListener(_onAuthChanged);
+    loadInitial.dispose();
+    search.dispose();
+    loadMore.dispose();
     logout.dispose();
+    super.dispose();
   }
 }

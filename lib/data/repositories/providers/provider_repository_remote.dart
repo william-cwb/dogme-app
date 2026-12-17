@@ -26,6 +26,23 @@ class ProviderRepositoryRemote extends ProviderRepository {
   }
 
   @override
+  Future<Result<ProviderSearchPage>> searchProviders(
+    ProviderSearchQuery query,
+  ) async {
+    final token = await _secureStorageService.fetchToken();
+    return _apiClient.searchProviders(query: query, token: token);
+  }
+
+  @override
+  Future<Result<ProviderModel>> fetchPublicProvider(String providerId) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+    return _apiClient.fetchProvider(token, providerId);
+  }
+
+  @override
   Future<Result<ProviderModel>> loadProvider(String providerId) async {
     final token = await _secureStorageService.fetchToken();
     if (token == null || token.isEmpty) {

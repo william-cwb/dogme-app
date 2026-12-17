@@ -29,9 +29,16 @@ class ProviderModel {
     this.description,
     this.avatarUrl,
     this.thumbnailUrl,
+    this.averageRating = 0.0,
+    this.reviewsCount = 0,
+    this.responseRate = 0.0,
+    this.isSponsored = false,
+    this.isNew = false,
+    this.distanceKm,
     this.createdAt,
     this.updatedAt,
     this.services = const [],
+    this.locations = const [],
     this.documents = const [],
   });
 
@@ -45,10 +52,29 @@ class ProviderModel {
   final String? description;
   final String? avatarUrl;
   final String? thumbnailUrl;
+  final double averageRating;
+  final int reviewsCount;
+  final double responseRate;
+  final bool isSponsored;
+  final bool isNew;
+  final double? distanceKm;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<ProviderServiceModel> services;
+  final List<ProviderLocationModel> locations;
   final List<ProviderDocumentModel> documents;
+
+  /// Menor preço base entre os serviços carregados, ou null se não houver.
+  double? get lowestBasePrice {
+    double? minPrice;
+    for (final service in services) {
+      final price = service.basePrice;
+      if (price != null && (minPrice == null || price < minPrice)) {
+        minPrice = price;
+      }
+    }
+    return minPrice;
+  }
 
   factory ProviderModel.fromJson(Map<String, dynamic> json) {
     DateTime? tryParseDate(dynamic raw) {
@@ -64,6 +90,26 @@ class ProviderModel {
       return value.isEmpty ? null : value;
     }
 
+    double parseDouble(dynamic raw, [double fallback = 0.0]) {
+      if (raw is num) return raw.toDouble();
+      if (raw is String) return double.tryParse(raw.trim()) ?? fallback;
+      return fallback;
+    }
+
+    double? parseNullableDouble(dynamic raw) {
+      if (raw == null) return null;
+      if (raw is num) return raw.toDouble();
+      if (raw is String) return double.tryParse(raw.trim());
+      return null;
+    }
+
+    int parseInt(dynamic raw, [int fallback = 0]) {
+      if (raw is int) return raw;
+      if (raw is num) return raw.toInt();
+      if (raw is String) return int.tryParse(raw.trim()) ?? fallback;
+      return fallback;
+    }
+
     final rawServices = json['services'];
     final services = rawServices is List
         ? rawServices
@@ -71,6 +117,14 @@ class ProviderModel {
               .map(ProviderServiceModel.fromJson)
               .toList()
         : const <ProviderServiceModel>[];
+
+    final rawLocations = json['locations'];
+    final locations = rawLocations is List
+        ? rawLocations
+              .whereType<Map<String, dynamic>>()
+              .map(ProviderLocationModel.fromJson)
+              .toList()
+        : const <ProviderLocationModel>[];
 
     final rawDocs = json['documents'];
     final documents = rawDocs is List
@@ -91,12 +145,113 @@ class ProviderModel {
       description: nullableString(json['description']),
       avatarUrl: nullableString(json['avatar_url']),
       thumbnailUrl: nullableString(json['thumbnail_url']),
+      averageRating: parseDouble(json['average_rating']),
+      reviewsCount: parseInt(json['reviews_count']),
+      responseRate: parseDouble(json['response_rate']),
+      isSponsored: json['is_sponsored'] == true,
+      isNew: json['is_new'] == true,
+      distanceKm: parseNullableDouble(json['distance_km']),
       createdAt: tryParseDate(json['created_at']),
       updatedAt: tryParseDate(json['updated_at']),
       services: services,
+      locations: locations,
       documents: documents,
     );
   }
+}
+
+/// Parâmetros de busca para `GET /api/providers`.
+class ProviderSearchQuery {
+  const ProviderSearchQuery({
+    this.tenantId,
+    this.search,
+    this.catalogServiceId,
+    this.modality,
+    this.providerType,
+    this.latitude,
+    this.longitude,
+    this.radiusKm,
+    this.sort,
+    this.page = 1,
+    this.perPage = 15,
+  });
+
+  final String? tenantId;
+  final String? search;
+  final String? catalogServiceId;
+  final ServiceModality? modality;
+  final ProviderType? providerType;
+  final double? latitude;
+  final double? longitude;
+  final double? radiusKm;
+  final String? sort;
+  final int page;
+  final int perPage;
+
+  Map<String, String> toQueryParameters() {
+    final params = <String, String>{
+      'filter[status]': 'active',
+      'include': 'services.catalogService,locations',
+      'page': page.toString(),
+      'per_page': perPage.toString(),
+    };
+
+    final trimmedTenant = tenantId?.trim() ?? '';
+    if (trimmedTenant.isNotEmpty) {
+      params['tenant_id'] = trimmedTenant;
+    }
+
+    final trimmedSearch = search?.trim() ?? '';
+    if (trimmedSearch.isNotEmpty) {
+      params['search_type'] = 'all';
+      params['search'] = trimmedSearch;
+    }
+
+    final trimmedService = catalogServiceId?.trim() ?? '';
+    if (trimmedService.isNotEmpty) {
+      params['catalog_service_id'] = trimmedService;
+    }
+
+    if (modality != null) {
+      params['modality'] = modality!.apiValue;
+    }
+
+    if (providerType != null) {
+      params['filter[type]'] = providerType!.apiValue;
+    }
+
+    if (latitude != null && longitude != null) {
+      params['lat'] = latitude!.toString();
+      params['lng'] = longitude!.toString();
+      if (radiusKm != null && radiusKm! > 0) {
+        params['radius_km'] = radiusKm!.toString();
+      }
+    }
+
+    final trimmedSort = sort?.trim() ?? '';
+    if (trimmedSort.isNotEmpty) {
+      params['sort'] = trimmedSort;
+    }
+
+    return params;
+  }
+}
+
+/// Página de resultados de `GET /api/providers`.
+class ProviderSearchPage {
+  const ProviderSearchPage({
+    required this.items,
+    required this.currentPage,
+    required this.lastPage,
+    required this.total,
+  });
+
+  final List<ProviderModel> items;
+  final int currentPage;
+  final int lastPage;
+  final int total;
+
+  bool get hasMore => currentPage < lastPage;
 }
 
 /// Payload enviado para `PUT /api/providers/{provider}`.
@@ -183,6 +338,8 @@ class ProviderServiceModel {
     required this.modality,
     required this.status,
     this.catalogServiceName,
+    this.basePrice,
+    this.durationMinutes,
   });
 
   final String id;
@@ -191,6 +348,13 @@ class ProviderServiceModel {
   final ServiceModality modality;
   final String status;
   final String? catalogServiceName;
+  final double? basePrice;
+  final int? durationMinutes;
+
+  String get displayName =>
+      (catalogServiceName != null && catalogServiceName!.trim().isNotEmpty)
+      ? catalogServiceName!.trim()
+      : catalogServiceId;
 
   factory ProviderServiceModel.fromJson(Map<String, dynamic> json) {
     final catalogService = json['catalog_service'];
@@ -202,6 +366,21 @@ class ProviderServiceModel {
       }
     }
 
+    double? parseNullableDouble(dynamic raw) {
+      if (raw == null) return null;
+      if (raw is num) return raw.toDouble();
+      if (raw is String) return double.tryParse(raw.trim());
+      return null;
+    }
+
+    int? parseNullableInt(dynamic raw) {
+      if (raw == null) return null;
+      if (raw is int) return raw;
+      if (raw is num) return raw.toInt();
+      if (raw is String) return int.tryParse(raw.trim());
+      return null;
+    }
+
     return ProviderServiceModel(
       id: (json['id'] ?? '').toString(),
       providerId: (json['provider_id'] ?? '').toString(),
@@ -209,6 +388,8 @@ class ProviderServiceModel {
       modality: ServiceModality.fromApi(json['modality'] as String?),
       status: (json['status'] ?? 'active').toString(),
       catalogServiceName: serviceName,
+      basePrice: parseNullableDouble(json['base_price']),
+      durationMinutes: parseNullableInt(json['duration_minutes']),
     );
   }
 }

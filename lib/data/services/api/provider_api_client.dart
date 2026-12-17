@@ -37,6 +37,55 @@ class ProviderApiClient extends BaseApiClient {
     );
   }
 
+  Future<Result<ProviderSearchPage>> searchProviders({
+    required ProviderSearchQuery query,
+    String? token,
+  }) {
+    return requestJson<ProviderSearchPage>(
+      method: 'GET',
+      path: '/providers',
+      token: token,
+      queryParameters: {
+        ...query.toQueryParameters(),
+        'locale': currentLocale,
+      },
+      onSuccess: (body, _) {
+        final decoded = tryDecodeMap(body);
+        if (decoded == null) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+
+        final rawItems = decoded['data'];
+        final items = rawItems is List
+            ? rawItems
+                  .whereType<Map<String, dynamic>>()
+                  .map(ProviderModel.fromJson)
+                  .toList()
+            : const <ProviderModel>[];
+
+        final meta = decoded['meta'] is Map<String, dynamic>
+            ? decoded['meta'] as Map<String, dynamic>
+            : decoded;
+
+        int parseInt(dynamic raw, int fallback) {
+          if (raw is int) return raw;
+          if (raw is num) return raw.toInt();
+          if (raw is String) return int.tryParse(raw) ?? fallback;
+          return fallback;
+        }
+
+        return Result.ok(
+          ProviderSearchPage(
+            items: items,
+            currentPage: parseInt(meta['current_page'], query.page),
+            lastPage: parseInt(meta['last_page'], 1),
+            total: parseInt(meta['total'], items.length),
+          ),
+        );
+      },
+    );
+  }
+
   Future<Result<ProviderModel>> fetchProvider(
     String token,
     String providerId,

@@ -1815,6 +1815,177 @@ class AppStrings {
     enUs: 'Could not send the reset link. Please try again.',
   );
 
+  // --- Explore Providers ---
+  String get exploreSearchHint => _t(
+    esMx: 'Buscar por servicio o proveedor...',
+    ptBr: 'Buscar por serviço ou fornecedor...',
+    enUs: 'Search by service or provider...',
+  );
+
+  String get exploreFiltersTitle => _t(
+    esMx: 'Filtros',
+    ptBr: 'Filtros',
+    enUs: 'Filters',
+  );
+
+  String get exploreAllFilter => _t(
+    esMx: 'Todos',
+    ptBr: 'Todos',
+    enUs: 'All',
+  );
+
+  String get exploreModalityLabel => _t(
+    esMx: 'Modalidad',
+    ptBr: 'Modalidade',
+    enUs: 'Modality',
+  );
+
+  String get exploreProviderTypeLabel => _t(
+    esMx: 'Tipo de proveedor',
+    ptBr: 'Tipo de fornecedor',
+    enUs: 'Provider type',
+  );
+
+  String get exploreSortLabel => _t(
+    esMx: 'Ordenar por',
+    ptBr: 'Ordenar por',
+    enUs: 'Sort by',
+  );
+
+  String get exploreSortRelevance => _t(
+    esMx: 'Relevancia',
+    ptBr: 'Relevância',
+    enUs: 'Relevance',
+  );
+
+  String get exploreSortRating => _t(
+    esMx: 'Mejor valorados',
+    ptBr: 'Melhor avaliados',
+    enUs: 'Top rated',
+  );
+
+  String get exploreSortDistance => _t(
+    esMx: 'Más cercanos',
+    ptBr: 'Mais próximos',
+    enUs: 'Nearest',
+  );
+
+  String get exploreSortName => _t(
+    esMx: 'Nombre (A-Z)',
+    ptBr: 'Nome (A-Z)',
+    enUs: 'Name (A-Z)',
+  );
+
+  String get exploreRadiusLabel => _t(
+    esMx: 'Radio máximo',
+    ptBr: 'Raio máximo',
+    enUs: 'Max radius',
+  );
+
+  String get exploreClearFilters => _t(
+    esMx: 'Limpiar',
+    ptBr: 'Limpar',
+    enUs: 'Clear',
+  );
+
+  String get exploreApplyFilters => _t(
+    esMx: 'Aplicar',
+    ptBr: 'Aplicar',
+    enUs: 'Apply',
+  );
+
+  String get exploreEmptyTitle => _t(
+    esMx: 'No se encontraron proveedores',
+    ptBr: 'Nenhum fornecedor encontrado',
+    enUs: 'No providers found',
+  );
+
+  String get exploreEmptySubtitle => _t(
+    esMx: 'Intenta cambiar el término de búsqueda o limpiar los filtros.',
+    ptBr: 'Tente alterar o termo da busca ou limpar os filtros.',
+    enUs: 'Try changing the search term or clearing your filters.',
+  );
+
+  String get exploreSponsoredBadge => _t(
+    esMx: 'Destacado',
+    ptBr: 'Destaque',
+    enUs: 'Featured',
+  );
+
+  String get exploreNewBadge => _t(
+    esMx: 'Nuevo',
+    ptBr: 'Novo',
+    enUs: 'New',
+  );
+
+  String exploreFromPrice(String price) => _t(
+    esMx: 'Desde $price',
+    ptBr: 'A partir de $price',
+    enUs: 'From $price',
+  );
+
+  String exploreReviewsCount(int count) => _t(
+    esMx: '($count)',
+    ptBr: '($count)',
+    enUs: '($count)',
+  );
+
+  String exploreResponseRate(int percent) => _t(
+    esMx: '$percent% resp.',
+    ptBr: '$percent% resp.',
+    enUs: '$percent% resp.',
+  );
+
+  String get exploreLoadMore => _t(
+    esMx: 'Cargar más',
+    ptBr: 'Carregar mais',
+    enUs: 'Load more',
+  );
+
+  String get providerDetailTitle => _t(
+    esMx: 'Proveedor',
+    ptBr: 'Fornecedor',
+    enUs: 'Provider',
+  );
+
+  String get providerDetailAbout => _t(
+    esMx: 'Acerca de',
+    ptBr: 'Sobre',
+    enUs: 'About',
+  );
+
+  String get providerDetailServices => _t(
+    esMx: 'Servicios ofrecidos',
+    ptBr: 'Serviços oferecidos',
+    enUs: 'Services offered',
+  );
+
+  String get providerDetailLocations => _t(
+    esMx: 'Ubicaciones de atención',
+    ptBr: 'Locais de atendimento',
+    enUs: 'Service locations',
+  );
+
+  String get providerDetailNoServices => _t(
+    esMx: 'Este proveedor aún no tiene servicios activos.',
+    ptBr: 'Este fornecedor ainda não possui serviços ativos.',
+    enUs: 'This provider has no active services yet.',
+  );
+
+  String get providerDetailNoLocations => _t(
+    esMx: 'Sin ubicaciones físicas registradas.',
+    ptBr: 'Nenhum local físico cadastrado.',
+    enUs: 'No physical locations registered.',
+  );
+
+  String exploreResultsCount(int count) => _t(
+    esMx: count == 1 ? '1 proveedor encontrado' : '$count proveedores encontrados',
+    ptBr: count == 1
+        ? '1 fornecedor encontrado'
+        : '$count fornecedores encontrados',
+    enUs: count == 1 ? '1 provider found' : '$count providers found',
+  );
+
   // --- Profile Editing ---
   String get profileEditTitle => _t(
     esMx: 'Editar perfil',

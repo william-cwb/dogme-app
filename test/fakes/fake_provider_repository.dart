@@ -13,12 +13,18 @@ class FakeProviderRepository extends ProviderRepository {
     this.addServiceError,
     this.removeServiceError,
     this.uploadDocumentError,
+    this.searchError,
+    this.searchProvidersHandler,
+    List<ProviderModel>? searchableProviders,
     ProviderModel? initialProvider,
     List<CatalogServiceOption>? catalogServices,
     List<ProviderLocationModel>? initialLocations,
     List<ProviderMemberModel>? initialMembers,
     List<ProviderMemberInvitationModel>? initialMemberInvitations,
   }) : _currentProvider = initialProvider,
+       _searchableProviders = List<ProviderModel>.from(
+         searchableProviders ?? const [],
+       ),
        _catalogServices = catalogServices ?? defaultCatalogServices,
        _locations = List<ProviderLocationModel>.from(
          initialLocations ?? const [],
@@ -73,6 +79,12 @@ class FakeProviderRepository extends ProviderRepository {
   ];
 
   final List<CatalogServiceOption> _catalogServices;
+  final List<ProviderModel> _searchableProviders;
+
+  final List<ProviderSearchQuery> searchQueries = [];
+  String? searchError;
+  Future<Result<ProviderSearchPage>> Function(ProviderSearchQuery query)?
+  searchProvidersHandler;
 
   String? createError;
   String? loadProviderError;
@@ -471,6 +483,74 @@ class FakeProviderRepository extends ProviderRepository {
         mimeType: 'image/png',
       ),
     );
+  }
+
+  @override
+  Future<Result<ProviderSearchPage>> searchProviders(
+    ProviderSearchQuery query,
+  ) async {
+    searchQueries.add(query);
+    if (searchProvidersHandler != null) {
+      return searchProvidersHandler!(query);
+    }
+    if (searchError != null) {
+      return Result.error(searchError!);
+    }
+
+    var filtered = List<ProviderModel>.from(_searchableProviders);
+
+    final term = query.search?.trim().toLowerCase() ?? '';
+    if (term.isNotEmpty) {
+      filtered = filtered.where((p) {
+        final nameMatch = p.businessName.toLowerCase().contains(term);
+        final serviceMatch = p.services.any(
+          (s) => s.displayName.toLowerCase().contains(term),
+        );
+        return nameMatch || serviceMatch;
+      }).toList();
+    }
+
+    if (query.catalogServiceId != null && query.catalogServiceId!.isNotEmpty) {
+      filtered = filtered
+          .where(
+            (p) => p.services.any(
+              (s) => s.catalogServiceId == query.catalogServiceId,
+            ),
+          )
+          .toList();
+    }
+
+    if (query.modality != null) {
+      filtered = filtered
+          .where((p) => p.services.any((s) => s.modality == query.modality))
+          .toList();
+    }
+
+    if (query.providerType != null) {
+      filtered = filtered.where((p) => p.type == query.providerType).toList();
+    }
+
+    return Result.ok(
+      ProviderSearchPage(
+        items: filtered,
+        currentPage: query.page,
+        lastPage: 1,
+        total: filtered.length,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<ProviderModel>> fetchPublicProvider(String providerId) async {
+    if (loadProviderError != null) {
+      return Result.error(loadProviderError!);
+    }
+    for (final provider in _searchableProviders) {
+      if (provider.id == providerId) {
+        return Result.ok(provider);
+      }
+    }
+    return loadProvider(providerId);
   }
 
   @override

@@ -6,6 +6,7 @@ import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/notifications/notification_repository.dart';
 import '../data/repositories/pets/pet_repository.dart';
 import '../data/repositories/providers/provider_repository.dart';
+import '../data/services/api/model/provider_models.dart';
 import '../ui/auth/forgot_password/view_models/forgot_password_viewmodel.dart';
 import '../ui/auth/forgot_password/widgets/forgot_password_screen.dart';
 import '../ui/auth/login/view_models/login_viewmodel.dart';
@@ -19,7 +20,8 @@ import '../ui/core/localization/locale_controller.dart';
 import '../ui/core/role/user_role_mode_controller.dart';
 import '../ui/core/ui/app_navigation_shell.dart';
 import '../ui/core/ui/placeholder_section_screen.dart';
-import '../ui/home/view_models/home_viewmodel.dart';
+import '../ui/explore/view_models/provider_detail_viewmodel.dart';
+import '../ui/explore/widgets/provider_detail_screen.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/menu/view_models/menu_viewmodel.dart';
 import '../ui/menu/widgets/menu_screen.dart';
@@ -133,7 +135,7 @@ GoRouter router(
           return AppNavigationShell(navigationShell: navigationShell);
         },
         branches: [
-          // Branch 0 — Proprietário de Pet: Explorar / Home
+          // Branch 0 — Proprietário de Pet: Explorar / Home (+ detalhe do fornecedor)
           StatefulShellBranch(
             navigatorKey: homeNavigatorKey,
             routes: [
@@ -141,12 +143,27 @@ GoRouter router(
                 path: Routes.home,
                 pageBuilder: (context, state) => NoTransitionPage<void>(
                   key: state.pageKey,
-                  child: HomeScreen(
-                    viewModel: HomeViewModel(
-                      authRepository: context.read<AuthRepository>(),
-                    ),
-                  ),
+                  child: const HomeScreen(),
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'explore/providers/:providerId',
+                    builder: (context, state) {
+                      final providerId = state.pathParameters['providerId']!;
+                      final initialProvider = state.extra is ProviderModel
+                          ? state.extra! as ProviderModel
+                          : null;
+                      return ProviderDetailScreen(
+                        viewModel: ProviderDetailViewModel(
+                          providerRepository: context
+                              .read<ProviderRepository>(),
+                          providerId: providerId,
+                          initialProvider: initialProvider,
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

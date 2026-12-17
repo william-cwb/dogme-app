@@ -8,6 +8,8 @@ abstract final class Routes {
 
   // Rotas de Proprietário de Pet
   static const home = '/';
+  static String exploreProvider(String providerId) =>
+      '/explore/providers/$providerId';
   static const pets = '/pets';
   static const petCreate = '/pets/new';
   static String petEdit(String petId) => '/pets/$petId/edit';
@@ -29,6 +31,7 @@ abstract final class Routes {
 
   static bool isPetOwnerOnlyRoute(String location) {
     return location == home ||
+        location.startsWith('/explore/') ||
         location == pets ||
         location.startsWith('$pets/') ||
         location == bookings ||

@@ -9,6 +9,16 @@ abstract class ProviderRepository extends ChangeNotifier {
 
   Future<Result<List<CatalogServiceOption>>> loadCatalogServices();
 
+  Future<Result<ProviderSearchPage>> searchProviders(
+    ProviderSearchQuery query,
+  ) async => const Result.ok(
+    ProviderSearchPage(items: [], currentPage: 1, lastPage: 1, total: 0),
+  );
+
+  Future<Result<ProviderModel>> fetchPublicProvider(String providerId) {
+    return loadProvider(providerId);
+  }
+
   Future<Result<ProviderModel>> loadProvider(String providerId);
 
   Future<Result<ProviderModel>> createProvider(CreateProviderRequest request);

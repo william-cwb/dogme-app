@@ -261,7 +261,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('nav_tab_explore')), findsOneWidget);
-      expect(find.text('Home'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('explore_search_field')),
+        findsOneWidget,
+      );
 
       // Aguarda o tempo de recolhimento do texto temporário
       await tester.pump(const Duration(seconds: 2));
