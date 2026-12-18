@@ -80,6 +80,16 @@ class _HomeScreenState extends State<HomeScreen> {
     await _viewModel.clearFilters();
   }
 
+  Future<void> _handleToggleFavorite(ProviderModel provider) async {
+    final result = await _viewModel.toggleFavorite(provider);
+    if (!mounted) return;
+    if (result case Error(:final error)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    }
+  }
+
   Future<void> _openFiltersSheet() async {
     final result = await showModalBottomSheet<_ExploreFiltersResult>(
       context: context,
@@ -199,16 +209,35 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                // Chips horizontais de serviços do catálogo
-                if (catalogServices.isNotEmpty)
-                  SizedBox(
-                    height: 44,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: dimens.paddingScreenHorizontal,
+                // Chips horizontais de favoritos e serviços do catálogo
+                SizedBox(
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: dimens.paddingScreenHorizontal,
+                    ),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          key: const ValueKey('explore_favorites_chip'),
+                          avatar: Icon(
+                            _viewModel.favoritesOnly
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            size: 16,
+                            color: _viewModel.favoritesOnly
+                                ? colorScheme.error
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                          label: Text(strings.exploreFavoritesFilter),
+                          selected: _viewModel.favoritesOnly,
+                          showCheckmark: false,
+                          onSelected: (_) => _viewModel.toggleFavoritesOnly(),
+                        ),
                       ),
-                      children: [
+                      if (catalogServices.isNotEmpty) ...[
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
@@ -235,8 +264,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                       ],
-                    ),
+                    ],
                   ),
+                ),
 
                 // Lista de fornecedores
                 Expanded(
@@ -416,6 +446,8 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: _ExploreProviderCard(
             provider: provider,
+            isTogglingFavorite: _viewModel.isTogglingFavorite(provider.id),
+            onToggleFavorite: () => _handleToggleFavorite(provider),
             onTap: () => GoRouter.maybeOf(context)?.push(
               Routes.exploreProvider(provider.id),
               extra: provider,
@@ -431,10 +463,14 @@ class _ExploreProviderCard extends StatelessWidget {
   const _ExploreProviderCard({
     required this.provider,
     required this.onTap,
+    required this.onToggleFavorite,
+    this.isTogglingFavorite = false,
   });
 
   final ProviderModel provider;
   final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
+  final bool isTogglingFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -513,6 +549,32 @@ class _ExploreProviderCard extends StatelessWidget {
                                 ),
                               ),
                             ],
+                            IconButton(
+                              key: ValueKey(
+                                'explore_favorite_btn_${provider.id}',
+                              ),
+                              tooltip: provider.isFavorited
+                                  ? strings.favoriteRemoveTooltip
+                                  : strings.favoriteAddTooltip,
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 32,
+                                minHeight: 32,
+                              ),
+                              onPressed: isTogglingFavorite
+                                  ? null
+                                  : onToggleFavorite,
+                              icon: Icon(
+                                provider.isFavorited
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                size: 20,
+                                color: provider.isFavorited
+                                    ? colorScheme.error
+                                    : dogmeColors.inkMuted,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 2),

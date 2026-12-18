@@ -50,6 +50,44 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 strings.providerDetailTitle,
           ),
         ),
+        actions: [
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              widget.viewModel,
+              widget.viewModel.toggleFavorite,
+            ]),
+            builder: (context, _) {
+              final provider = widget.viewModel.provider;
+              if (provider == null) return const SizedBox.shrink();
+              final isBusy = widget.viewModel.toggleFavorite.running;
+              return IconButton(
+                key: const ValueKey('provider_detail_favorite_button'),
+                tooltip: provider.isFavorited
+                    ? strings.favoriteRemoveTooltip
+                    : strings.favoriteAddTooltip,
+                onPressed: isBusy
+                    ? null
+                    : () async {
+                        await widget.viewModel.toggleFavorite.execute();
+                        if (!context.mounted) return;
+                        if (widget.viewModel.toggleFavorite.result
+                            case Error(:final error)) {
+                          widget.viewModel.toggleFavorite.clearResult();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(error)),
+                          );
+                        }
+                      },
+                icon: Icon(
+                  provider.isFavorited
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: provider.isFavorited ? colorScheme.error : null,
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: ListenableBuilder(

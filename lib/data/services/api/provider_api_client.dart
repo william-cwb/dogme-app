@@ -104,6 +104,24 @@ class ProviderApiClient extends BaseApiClient {
     );
   }
 
+  Future<Result<bool>> favoriteProvider(String token, String providerId) {
+    return requestJson<bool>(
+      method: 'POST',
+      path: '/providers/$providerId/favorite',
+      token: token,
+      onSuccess: (_, _) => const Result.ok(true),
+    );
+  }
+
+  Future<Result<bool>> unfavoriteProvider(String token, String providerId) {
+    return requestJson<bool>(
+      method: 'DELETE',
+      path: '/providers/$providerId/favorite',
+      token: token,
+      onSuccess: (_, _) => const Result.ok(false),
+    );
+  }
+
   Future<Result<ProviderModel>> createProvider(
     String token,
     CreateProviderRequest payload,

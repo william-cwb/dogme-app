@@ -263,4 +263,56 @@ void main() {
 
     expect(find.text('Nenhum fornecedor encontrado'), findsOneWidget);
   });
+
+  testWidgets(
+    'usuário favorita fornecedor no Explorar, filtra por Favoritos e sincroniza com ProviderDetailScreen',
+    (tester) async {
+      final authRepo = _ExploreAuthRepository();
+      final providerRepo = FakeProviderRepository(
+        searchableProviders: const [_providerClinic, _providerWalker],
+      );
+
+      await tester.pumpWidget(
+        _buildExploreApp(authRepo: authRepo, providerRepo: providerRepo),
+      );
+      await tester.pumpAndSettle();
+
+      // Favorita "Clínica Vet Paulista" direto no card
+      await tester.tap(
+        find.byKey(const ValueKey('explore_favorite_btn_prov-1')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(providerRepo.favoriteOverrideFor('prov-1'), isTrue);
+
+      // Ativa chip "Favoritos" -> exibe apenas o favoritado
+      await tester.tap(find.byKey(const ValueKey('explore_favorites_chip')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Clínica Vet Paulista'), findsOneWidget);
+      expect(find.text('João Passeador'), findsNothing);
+
+      // Abre o detalhe e desfavorita pelo botão da AppBar
+      await tester.tap(
+        find.byKey(const ValueKey('explore_provider_card_prov-1')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('provider_detail_favorite_button')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('provider_detail_favorite_button')),
+      );
+      await tester.pumpAndSettle();
+      expect(providerRepo.favoriteOverrideFor('prov-1'), isFalse);
+
+      // Volta ao Explorar (com filtro Favoritos ativo) -> lista sincronizada e vazia
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nenhum fornecedor encontrado'), findsOneWidget);
+    },
+  );
 }

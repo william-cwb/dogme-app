@@ -20,6 +20,7 @@ class HomeViewModel extends ChangeNotifier {
     logout = Command0<void>(_authRepository.logout);
 
     _authRepository.addListener(_onAuthChanged);
+    _providerRepository?.addListener(_onProviderRepositoryChanged);
   }
 
   final AuthRepository _authRepository;
@@ -47,6 +48,8 @@ class HomeViewModel extends ChangeNotifier {
   double? _longitude;
   double? _radiusKm;
   String? _sort;
+  bool _favoritesOnly = false;
+  final Set<String> _togglingFavoriteIds = {};
 
   UserModel? get user => _authRepository.currentUser;
   TenantModel? get tenant => _authRepository.currentTenant;
@@ -65,6 +68,10 @@ class HomeViewModel extends ChangeNotifier {
   double? get longitude => _longitude;
   double? get radiusKm => _radiusKm;
   String? get sort => _sort;
+  bool get favoritesOnly => _favoritesOnly;
+
+  bool isTogglingFavorite(String providerId) =>
+      _togglingFavoriteIds.contains(providerId);
 
   bool get hasCoordinates => _latitude != null && _longitude != null;
 
@@ -80,6 +87,7 @@ class HomeViewModel extends ChangeNotifier {
   bool get hasAnyFilter =>
       _searchText.trim().isNotEmpty ||
       _selectedServiceId != null ||
+      _favoritesOnly ||
       activeAdvancedFiltersCount > 0;
 
   void setSearchText(String value) {
@@ -91,6 +99,74 @@ class HomeViewModel extends ChangeNotifier {
     _selectedServiceId = serviceId;
     notifyListeners();
     await search.execute();
+  }
+
+  Future<void> toggleFavoritesOnly() async {
+    _favoritesOnly = !_favoritesOnly;
+    notifyListeners();
+    await search.execute();
+  }
+
+  Future<Result<bool>> toggleFavorite(ProviderModel provider) async {
+    final providerRepository = _providerRepository;
+    if (providerRepository == null ||
+        _togglingFavoriteIds.contains(provider.id)) {
+      return Result.ok(provider.isFavorited);
+    }
+
+    final nextState = !provider.isFavorited;
+    _togglingFavoriteIds.add(provider.id);
+    _applyLocalFavorite(provider.id, nextState);
+    notifyListeners();
+
+    final result = await providerRepository.setProviderFavorite(
+      provider.id,
+      isFavorited: nextState,
+    );
+
+    _togglingFavoriteIds.remove(provider.id);
+    if (result is Error<bool>) {
+      _applyLocalFavorite(provider.id, provider.isFavorited);
+    } else if (_favoritesOnly && !nextState) {
+      _providers = _providers.where((p) => p.id != provider.id).toList();
+      if (_total > 0) _total--;
+    }
+    notifyListeners();
+    return result;
+  }
+
+  void _applyLocalFavorite(String providerId, bool isFavorited) {
+    _providers = _providers
+        .map(
+          (p) => p.id == providerId ? p.copyWith(isFavorited: isFavorited) : p,
+        )
+        .toList();
+  }
+
+  void _onProviderRepositoryChanged() {
+    final repo = _providerRepository;
+    if (repo == null || _providers.isEmpty) return;
+
+    var changed = false;
+    final updated = <ProviderModel>[];
+    for (final provider in _providers) {
+      final override = repo.favoriteOverrideFor(provider.id);
+      if (override != null && override != provider.isFavorited) {
+        changed = true;
+        if (_favoritesOnly && !override) {
+          if (_total > 0) _total--;
+          continue;
+        }
+        updated.add(provider.copyWith(isFavorited: override));
+      } else {
+        updated.add(provider);
+      }
+    }
+
+    if (changed) {
+      _providers = updated;
+      notifyListeners();
+    }
   }
 
   Future<void> applyFilters({
@@ -118,6 +194,7 @@ class HomeViewModel extends ChangeNotifier {
     _selectedType = null;
     _radiusKm = null;
     _sort = null;
+    _favoritesOnly = false;
     notifyListeners();
     await search.execute();
   }
@@ -133,6 +210,7 @@ class HomeViewModel extends ChangeNotifier {
       longitude: _longitude,
       radiusKm: _radiusKm,
       sort: _sort,
+      favoritesOnly: _favoritesOnly,
       page: page,
     );
   }
@@ -229,6 +307,7 @@ class HomeViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _authRepository.removeListener(_onAuthChanged);
+    _providerRepository?.removeListener(_onProviderRepositoryChanged);
     loadInitial.dispose();
     search.dispose();
     loadMore.dispose();

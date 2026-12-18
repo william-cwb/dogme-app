@@ -34,6 +34,7 @@ class ProviderModel {
     this.responseRate = 0.0,
     this.isSponsored = false,
     this.isNew = false,
+    this.isFavorited = false,
     this.distanceKm,
     this.createdAt,
     this.updatedAt,
@@ -57,12 +58,40 @@ class ProviderModel {
   final double responseRate;
   final bool isSponsored;
   final bool isNew;
+  final bool isFavorited;
   final double? distanceKm;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<ProviderServiceModel> services;
   final List<ProviderLocationModel> locations;
   final List<ProviderDocumentModel> documents;
+
+  ProviderModel copyWith({bool? isFavorited}) {
+    return ProviderModel(
+      id: id,
+      userId: userId,
+      tenantId: tenantId,
+      type: type,
+      businessName: businessName,
+      businessDocument: businessDocument,
+      status: status,
+      description: description,
+      avatarUrl: avatarUrl,
+      thumbnailUrl: thumbnailUrl,
+      averageRating: averageRating,
+      reviewsCount: reviewsCount,
+      responseRate: responseRate,
+      isSponsored: isSponsored,
+      isNew: isNew,
+      isFavorited: isFavorited ?? this.isFavorited,
+      distanceKm: distanceKm,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      services: services,
+      locations: locations,
+      documents: documents,
+    );
+  }
 
   /// Menor preço base entre os serviços carregados, ou null se não houver.
   double? get lowestBasePrice {
@@ -150,6 +179,7 @@ class ProviderModel {
       responseRate: parseDouble(json['response_rate']),
       isSponsored: json['is_sponsored'] == true,
       isNew: json['is_new'] == true,
+      isFavorited: json['is_favorited'] == true,
       distanceKm: parseNullableDouble(json['distance_km']),
       createdAt: tryParseDate(json['created_at']),
       updatedAt: tryParseDate(json['updated_at']),
@@ -172,6 +202,7 @@ class ProviderSearchQuery {
     this.longitude,
     this.radiusKm,
     this.sort,
+    this.favoritesOnly = false,
     this.page = 1,
     this.perPage = 15,
   });
@@ -185,6 +216,7 @@ class ProviderSearchQuery {
   final double? longitude;
   final double? radiusKm;
   final String? sort;
+  final bool favoritesOnly;
   final int page;
   final int perPage;
 
@@ -231,6 +263,10 @@ class ProviderSearchQuery {
     final trimmedSort = sort?.trim() ?? '';
     if (trimmedSort.isNotEmpty) {
       params['sort'] = trimmedSort;
+    }
+
+    if (favoritesOnly) {
+      params['favorites_only'] = '1';
     }
 
     return params;

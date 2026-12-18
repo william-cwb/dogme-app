@@ -19,6 +19,14 @@ abstract class ProviderRepository extends ChangeNotifier {
     return loadProvider(providerId);
   }
 
+  /// Retorna o estado sincronizado mais recente de favorito para um fornecedor, se alterado na sessão.
+  bool? favoriteOverrideFor(String providerId) => null;
+
+  Future<Result<bool>> setProviderFavorite(
+    String providerId, {
+    required bool isFavorited,
+  }) async => Result.ok(isFavorited);
+
   Future<Result<ProviderModel>> loadProvider(String providerId);
 
   Future<Result<ProviderModel>> createProvider(CreateProviderRequest request);

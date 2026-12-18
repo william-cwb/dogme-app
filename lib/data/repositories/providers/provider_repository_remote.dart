@@ -15,9 +15,14 @@ class ProviderRepositoryRemote extends ProviderRepository {
   final SecureStorageService _secureStorageService;
 
   ProviderModel? _currentProvider;
+  final Map<String, bool> _favoriteOverrides = {};
 
   @override
   ProviderModel? get currentProvider => _currentProvider;
+
+  @override
+  bool? favoriteOverrideFor(String providerId) =>
+      _favoriteOverrides[providerId];
 
   @override
   Future<Result<List<CatalogServiceOption>>> loadCatalogServices() async {
@@ -40,6 +45,28 @@ class ProviderRepositoryRemote extends ProviderRepository {
       return const Result.error('Sesión no iniciada.');
     }
     return _apiClient.fetchProvider(token, providerId);
+  }
+
+  @override
+  Future<Result<bool>> setProviderFavorite(
+    String providerId, {
+    required bool isFavorited,
+  }) async {
+    final token = await _secureStorageService.fetchToken();
+    if (token == null || token.isEmpty) {
+      return const Result.error('Sesión no iniciada.');
+    }
+
+    final result = isFavorited
+        ? await _apiClient.favoriteProvider(token, providerId)
+        : await _apiClient.unfavoriteProvider(token, providerId);
+
+    if (result case Ok<bool>(:final value)) {
+      _favoriteOverrides[providerId] = value;
+      notifyListeners();
+    }
+
+    return result;
   }
 
   @override
@@ -286,6 +313,7 @@ class ProviderRepositoryRemote extends ProviderRepository {
   @override
   void clear() {
     _currentProvider = null;
+    _favoriteOverrides.clear();
     notifyListeners();
   }
 }

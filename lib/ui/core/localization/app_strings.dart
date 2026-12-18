@@ -1986,6 +1986,24 @@ class AppStrings {
     enUs: count == 1 ? '1 provider found' : '$count providers found',
   );
 
+  String get exploreFavoritesFilter => _t(
+    esMx: 'Favoritos',
+    ptBr: 'Favoritos',
+    enUs: 'Favorites',
+  );
+
+  String get favoriteAddTooltip => _t(
+    esMx: 'Agregar a favoritos',
+    ptBr: 'Adicionar aos favoritos',
+    enUs: 'Add to favorites',
+  );
+
+  String get favoriteRemoveTooltip => _t(
+    esMx: 'Quitar de favoritos',
+    ptBr: 'Remover dos favoritos',
+    enUs: 'Remove from favorites',
+  );
+
   // --- Profile Editing ---
   String get profileEditTitle => _t(
     esMx: 'Editar perfil',

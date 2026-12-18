@@ -80,9 +80,11 @@ class FakeProviderRepository extends ProviderRepository {
 
   final List<CatalogServiceOption> _catalogServices;
   final List<ProviderModel> _searchableProviders;
+  final Map<String, bool> _favoriteOverrides = {};
 
   final List<ProviderSearchQuery> searchQueries = [];
   String? searchError;
+  String? toggleFavoriteError;
   Future<Result<ProviderSearchPage>> Function(ProviderSearchQuery query)?
   searchProvidersHandler;
 
@@ -497,7 +499,17 @@ class FakeProviderRepository extends ProviderRepository {
       return Result.error(searchError!);
     }
 
-    var filtered = List<ProviderModel>.from(_searchableProviders);
+    var filtered = _searchableProviders
+        .map(
+          (p) => _favoriteOverrides.containsKey(p.id)
+              ? p.copyWith(isFavorited: _favoriteOverrides[p.id])
+              : p,
+        )
+        .toList();
+
+    if (query.favoritesOnly) {
+      filtered = filtered.where((p) => p.isFavorited).toList();
+    }
 
     final term = query.search?.trim().toLowerCase() ?? '';
     if (term.isNotEmpty) {
@@ -547,10 +559,30 @@ class FakeProviderRepository extends ProviderRepository {
     }
     for (final provider in _searchableProviders) {
       if (provider.id == providerId) {
-        return Result.ok(provider);
+        final override = _favoriteOverrides[provider.id];
+        return Result.ok(
+          override != null ? provider.copyWith(isFavorited: override) : provider,
+        );
       }
     }
     return loadProvider(providerId);
+  }
+
+  @override
+  bool? favoriteOverrideFor(String providerId) =>
+      _favoriteOverrides[providerId];
+
+  @override
+  Future<Result<bool>> setProviderFavorite(
+    String providerId, {
+    required bool isFavorited,
+  }) async {
+    if (toggleFavoriteError != null) {
+      return Result.error(toggleFavoriteError!);
+    }
+    _favoriteOverrides[providerId] = isFavorited;
+    notifyListeners();
+    return Result.ok(isFavorited);
   }
 
   @override
