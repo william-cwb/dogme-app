@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../../data/repositories/auth/auth_repository.dart';
 import '../../../../data/repositories/providers/provider_repository.dart';
 import '../../../../data/services/api/model/auth_models.dart';
+import '../../../../data/services/api/model/banner_models.dart';
 import '../../../../data/services/api/model/provider_models.dart';
 import '../../../../utils/command.dart';
 import '../../../../utils/result.dart';
@@ -35,6 +36,7 @@ class HomeViewModel extends ChangeNotifier {
   bool _initialized = false;
 
   List<CatalogServiceOption> _catalogServices = const [];
+  List<BannerModel> _banners = const [];
   List<ProviderModel> _providers = const [];
   int _currentPage = 1;
   int _lastPage = 1;
@@ -56,6 +58,7 @@ class HomeViewModel extends ChangeNotifier {
 
   List<CatalogServiceOption> get catalogServices =>
       List.unmodifiable(_catalogServices);
+  List<BannerModel> get banners => List.unmodifiable(_banners);
   List<ProviderModel> get providers => List.unmodifiable(_providers);
   int get total => _total;
   bool get hasMore => _currentPage < _lastPage;
@@ -224,14 +227,22 @@ class HomeViewModel extends ChangeNotifier {
 
     final results = await Future.wait<Object>([
       providerRepository.loadCatalogServices(),
+      providerRepository.loadBanners(
+        tenantId: _authRepository.currentTenant?.id,
+      ),
       providerRepository.searchProviders(_buildQuery(page: 1)),
     ]);
 
     final catalogResult = results[0] as Result<List<CatalogServiceOption>>;
-    final searchResult = results[1] as Result<ProviderSearchPage>;
+    final bannersResult = results[1] as Result<List<BannerModel>>;
+    final searchResult = results[2] as Result<ProviderSearchPage>;
 
     if (catalogResult case Ok<List<CatalogServiceOption>>(:final value)) {
       _catalogServices = value;
+    }
+
+    if (bannersResult case Ok<List<BannerModel>>(:final value)) {
+      _banners = value;
     }
 
     _initialized = true;
@@ -299,8 +310,19 @@ class HomeViewModel extends ChangeNotifier {
       _lastTenantId = nextTenantId;
       notifyListeners();
       if (_initialized && !search.running) {
+        _reloadBannersForTenant(nextTenantId);
         search.execute();
       }
+    }
+  }
+
+  Future<void> _reloadBannersForTenant(String? tenantId) async {
+    final providerRepository = _providerRepository;
+    if (providerRepository == null) return;
+    final result = await providerRepository.loadBanners(tenantId: tenantId);
+    if (result case Ok<List<BannerModel>>(:final value)) {
+      _banners = value;
+      notifyListeners();
     }
   }
 

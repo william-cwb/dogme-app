@@ -1,5 +1,6 @@
 import '../../../utils/result.dart';
 import 'base_api_client.dart';
+import 'model/banner_models.dart';
 import 'model/provider_models.dart';
 
 /// Cliente HTTP de fornecedores conectado aos endpoints `/api/providers` e `/api/catalog-services`.
@@ -31,6 +32,36 @@ class ProviderApiClient extends BaseApiClient {
           list
               .whereType<Map<String, dynamic>>()
               .map(CatalogServiceOption.fromJson)
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Future<Result<List<BannerModel>>> fetchActiveBanners({
+    String? tenantId,
+    String placement = 'explore_top',
+    String? token,
+  }) {
+    final trimmedTenant = tenantId?.trim() ?? '';
+    return requestJson<List<BannerModel>>(
+      method: 'GET',
+      path: '/banners',
+      token: token,
+      queryParameters: {
+        if (trimmedTenant.isNotEmpty) 'tenant_id': trimmedTenant,
+        'placement': placement,
+        'locale': currentLocale,
+      },
+      onSuccess: (body, _) {
+        final list = tryDecodeList(body);
+        if (list == null) {
+          return const Result.ok([]);
+        }
+        return Result.ok(
+          list
+              .whereType<Map<String, dynamic>>()
+              .map(BannerModel.fromJson)
               .toList(),
         );
       },

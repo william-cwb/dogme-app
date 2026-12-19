@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../utils/result.dart';
+import '../../services/api/model/banner_models.dart';
 import '../../services/api/model/provider_models.dart';
 
 /// Contrato do repositório de fornecedor do usuário autenticado.
@@ -8,6 +9,11 @@ abstract class ProviderRepository extends ChangeNotifier {
   ProviderModel? get currentProvider;
 
   Future<Result<List<CatalogServiceOption>>> loadCatalogServices();
+
+  Future<Result<List<BannerModel>>> loadBanners({
+    String? tenantId,
+    String placement = 'explore_top',
+  }) async => const Result.ok([]);
 
   Future<Result<ProviderSearchPage>> searchProviders(
     ProviderSearchQuery query,

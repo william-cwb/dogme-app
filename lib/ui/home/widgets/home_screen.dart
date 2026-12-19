@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/repositories/providers/provider_repository.dart';
+import '../../../data/services/api/model/banner_models.dart';
 import '../../../data/services/api/model/provider_models.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
@@ -80,13 +83,36 @@ class _HomeScreenState extends State<HomeScreen> {
     await _viewModel.clearFilters();
   }
 
+  void _handleBannerTap(BannerModel banner) async {
+    final value = banner.actionValue?.trim() ?? '';
+    switch (banner.actionType) {
+      case 'provider':
+        if (value.isNotEmpty) {
+          GoRouter.maybeOf(context)?.push(Routes.exploreProvider(value));
+        }
+      case 'catalog_service':
+        if (value.isNotEmpty) {
+          _viewModel.selectService(value);
+        }
+      case 'external_url':
+        if (value.isNotEmpty) {
+          var uri = Uri.parse(value);
+          await launchUrl(
+            uri,
+            mode: Platform.isIOS
+                ? LaunchMode.platformDefault
+                : LaunchMode.externalNonBrowserApplication,
+          );
+        }
+    }
+  }
+
   Future<void> _handleToggleFavorite(ProviderModel provider) async {
     final result = await _viewModel.toggleFavorite(provider);
     if (!mounted) return;
     if (result case Error(:final error)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
     }
   }
 
@@ -151,10 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(tenant?.name ?? strings.appName),
-            actions: const [
-              RoleModeSwitcherChip(),
-              NotificationsBellButton(),
-            ],
+            actions: const [RoleModeSwitcherChip(), NotificationsBellButton()],
           ),
           body: SafeArea(
             child: Column(
@@ -257,10 +280,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               label: Text(service.name),
                               selected:
                                   _viewModel.selectedServiceId == service.id,
-                              onSelected: (selected) =>
-                                  _viewModel.selectService(
-                                    selected ? service.id : null,
-                                  ),
+                              onSelected: (selected) => _viewModel
+                                  .selectService(selected ? service.id : null),
                             ),
                           ),
                       ],
@@ -316,11 +337,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: dimens.edgeInsetsScreenSymmetric,
         children: [
           const SizedBox(height: 48),
-          Icon(
-            Icons.error_outline_rounded,
-            size: 44,
-            color: colorScheme.error,
-          ),
+          Icon(Icons.error_outline_rounded, size: 44, color: colorScheme.error),
           const SizedBox(height: 12),
           Text(
             errorMessage,
@@ -370,9 +387,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Center(
               child: OutlinedButton(
                 key: const ValueKey('explore_clear_filters_button'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 44),
-                ),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: _clearAllFilters,
                 child: Text(strings.exploreClearFilters),
               ),
@@ -382,6 +397,10 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    final banners = _viewModel.banners;
+    final hasBanners = banners.isNotEmpty;
+    final headerCount = (hasBanners ? 1 : 0) + 1;
+
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -390,9 +409,20 @@ class _HomeScreenState extends State<HomeScreen> {
         dimens.paddingScreenHorizontal,
         24,
       ),
-      itemCount: providers.length + 1 + (_viewModel.hasMore ? 1 : 0),
+      itemCount: providers.length + headerCount + (_viewModel.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
-        if (index == 0) {
+        if (hasBanners && index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: _ExploreBannersCarousel(
+              banners: banners,
+              onBannerTap: _handleBannerTap,
+            ),
+          );
+        }
+
+        final countHeaderIndex = hasBanners ? 1 : 0;
+        if (index == countHeaderIndex) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(
@@ -416,19 +446,15 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
 
-        final providerIndex = index - 1;
+        final providerIndex = index - headerCount;
         if (providerIndex >= providers.length) {
           return Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Center(
               child: OutlinedButton(
                 key: const ValueKey('explore_load_more_button'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 44),
-                ),
-                onPressed: isLoadingMore
-                    ? null
-                    : _viewModel.loadMore.execute,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                onPressed: isLoadingMore ? null : _viewModel.loadMore.execute,
                 child: isLoadingMore
                     ? const SizedBox(
                         width: 18,
@@ -448,13 +474,168 @@ class _HomeScreenState extends State<HomeScreen> {
             provider: provider,
             isTogglingFavorite: _viewModel.isTogglingFavorite(provider.id),
             onToggleFavorite: () => _handleToggleFavorite(provider),
-            onTap: () => GoRouter.maybeOf(context)?.push(
-              Routes.exploreProvider(provider.id),
-              extra: provider,
-            ),
+            onTap: () => GoRouter.maybeOf(context)
+                ?.push(Routes.exploreProvider(provider.id), extra: provider),
           ),
         );
       },
+    );
+  }
+}
+
+class _ExploreBannersCarousel extends StatefulWidget {
+  const _ExploreBannersCarousel({
+    required this.banners,
+    required this.onBannerTap,
+  });
+
+  final List<BannerModel> banners;
+  final ValueChanged<BannerModel> onBannerTap;
+
+  @override
+  State<_ExploreBannersCarousel> createState() =>
+      _ExploreBannersCarouselState();
+}
+
+class _ExploreBannersCarouselState extends State<_ExploreBannersCarousel> {
+  final _pageController = PageController();
+  int _currentIndex = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 156,
+          child: PageView.builder(
+            key: const ValueKey('explore_banners_carousel'),
+            controller: _pageController,
+            itemCount: widget.banners.length,
+            onPageChanged: (index) => setState(() => _currentIndex = index),
+            itemBuilder: (context, index) {
+              final banner = widget.banners[index];
+              return Card(
+                key: ValueKey('explore_banner_card_${banner.id}'),
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => widget.onBannerTap(banner),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (banner.imageUrl != null &&
+                          banner.imageUrl!.isNotEmpty)
+                        Image.network(
+                          banner.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => _BannerFallbackBackground(
+                            colorScheme: colorScheme,
+                          ),
+                        )
+                      else
+                        _BannerFallbackBackground(colorScheme: colorScheme),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.05),
+                              Colors.black.withValues(alpha: 0.72),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 16,
+                        right: 16,
+                        bottom: 14,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              banner.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (banner.subtitle != null &&
+                                banner.subtitle!.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                banner.subtitle!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        if (widget.banners.length > 1) ...[
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < widget.banners.length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == _currentIndex ? 18 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i == _currentIndex
+                        ? colorScheme.primary
+                        : colorScheme.outlineVariant,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _BannerFallbackBackground extends StatelessWidget {
+  const _BannerFallbackBackground({required this.colorScheme});
+
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [colorScheme.primary, colorScheme.secondary],
+        ),
+      ),
     );
   }
 }
@@ -864,10 +1045,7 @@ class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
             const SizedBox(height: 16),
 
             // Ordenação
-            Text(
-              strings.exploreSortLabel,
-              style: theme.textTheme.labelLarge,
-            ),
+            Text(strings.exploreSortLabel, style: theme.textTheme.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

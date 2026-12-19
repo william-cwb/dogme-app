@@ -3,6 +3,7 @@ import 'package:dogme_app/data/repositories/notifications/notification_repositor
 import 'package:dogme_app/data/repositories/pets/pet_repository.dart';
 import 'package:dogme_app/data/repositories/providers/provider_repository.dart';
 import 'package:dogme_app/data/services/api/model/auth_models.dart';
+import 'package:dogme_app/data/services/api/model/banner_models.dart';
 import 'package:dogme_app/data/services/api/model/provider_models.dart';
 import 'package:dogme_app/routing/router.dart';
 import 'package:dogme_app/ui/core/localization/locale_controller.dart';
@@ -313,6 +314,42 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Nenhum fornecedor encontrado'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Explorar exibe carrossel de banners e executa ação de filtro por serviço ao tocar',
+    (tester) async {
+      final authRepo = _ExploreAuthRepository();
+      final providerRepo = FakeProviderRepository(
+        initialBanners: const [
+          BannerModel(
+            id: 'banner-1',
+            title: '20% OFF em Passeios',
+            subtitle: 'Aproveite esta semana',
+            actionType: 'catalog_service',
+            actionValue: 'srv-walk',
+          ),
+        ],
+        searchableProviders: const [_providerClinic, _providerWalker],
+      );
+
+      await tester.pumpWidget(
+        _buildExploreApp(authRepo: authRepo, providerRepo: providerRepo),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('explore_banners_carousel')),
+        findsOneWidget,
+      );
+      expect(find.text('20% OFF em Passeios'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('explore_banner_card_banner-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('João Passeador'), findsOneWidget);
+      expect(find.text('Clínica Vet Paulista'), findsNothing);
     },
   );
 }

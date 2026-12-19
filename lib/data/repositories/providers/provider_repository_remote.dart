@@ -1,4 +1,5 @@
 import '../../../utils/result.dart';
+import '../../services/api/model/banner_models.dart';
 import '../../services/api/model/provider_models.dart';
 import '../../services/api/provider_api_client.dart';
 import '../../services/secure_storage_service.dart';
@@ -28,6 +29,19 @@ class ProviderRepositoryRemote extends ProviderRepository {
   Future<Result<List<CatalogServiceOption>>> loadCatalogServices() async {
     final token = await _secureStorageService.fetchToken();
     return _apiClient.fetchActiveCatalogServices(token: token);
+  }
+
+  @override
+  Future<Result<List<BannerModel>>> loadBanners({
+    String? tenantId,
+    String placement = 'explore_top',
+  }) async {
+    final token = await _secureStorageService.fetchToken();
+    return _apiClient.fetchActiveBanners(
+      tenantId: tenantId,
+      placement: placement,
+      token: token,
+    );
   }
 
   @override

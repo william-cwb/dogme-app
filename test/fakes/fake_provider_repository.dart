@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dogme_app/data/repositories/providers/provider_repository.dart';
+import 'package:dogme_app/data/services/api/model/banner_models.dart';
 import 'package:dogme_app/data/services/api/model/provider_models.dart';
 import 'package:dogme_app/utils/result.dart';
 
@@ -15,6 +16,7 @@ class FakeProviderRepository extends ProviderRepository {
     this.uploadDocumentError,
     this.searchError,
     this.searchProvidersHandler,
+    List<BannerModel>? initialBanners,
     List<ProviderModel>? searchableProviders,
     ProviderModel? initialProvider,
     List<CatalogServiceOption>? catalogServices,
@@ -22,6 +24,7 @@ class FakeProviderRepository extends ProviderRepository {
     List<ProviderMemberModel>? initialMembers,
     List<ProviderMemberInvitationModel>? initialMemberInvitations,
   }) : _currentProvider = initialProvider,
+       _banners = List<BannerModel>.from(initialBanners ?? const []),
        _searchableProviders = List<ProviderModel>.from(
          searchableProviders ?? const [],
        ),
@@ -79,6 +82,7 @@ class FakeProviderRepository extends ProviderRepository {
   ];
 
   final List<CatalogServiceOption> _catalogServices;
+  final List<BannerModel> _banners;
   final List<ProviderModel> _searchableProviders;
   final Map<String, bool> _favoriteOverrides = {};
 
@@ -485,6 +489,14 @@ class FakeProviderRepository extends ProviderRepository {
         mimeType: 'image/png',
       ),
     );
+  }
+
+  @override
+  Future<Result<List<BannerModel>>> loadBanners({
+    String? tenantId,
+    String placement = 'explore_top',
+  }) async {
+    return Result.ok(List<BannerModel>.from(_banners));
   }
 
   @override
