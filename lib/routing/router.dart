@@ -180,6 +180,7 @@ GoRouter router(
                     viewModel: PetsViewModel(
                       petRepository: context.read<PetRepository>(),
                       authRepository: context.read<AuthRepository>(),
+                      providerRepository: context.read<ProviderRepository?>(),
                     ),
                   ),
                 ),

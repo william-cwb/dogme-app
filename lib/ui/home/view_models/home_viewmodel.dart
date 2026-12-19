@@ -37,6 +37,7 @@ class HomeViewModel extends ChangeNotifier {
 
   List<CatalogServiceOption> _catalogServices = const [];
   List<BannerModel> _banners = const [];
+  List<BannerModel> _feedBanners = const [];
   List<ProviderModel> _providers = const [];
   int _currentPage = 1;
   int _lastPage = 1;
@@ -59,6 +60,7 @@ class HomeViewModel extends ChangeNotifier {
   List<CatalogServiceOption> get catalogServices =>
       List.unmodifiable(_catalogServices);
   List<BannerModel> get banners => List.unmodifiable(_banners);
+  List<BannerModel> get feedBanners => List.unmodifiable(_feedBanners);
   List<ProviderModel> get providers => List.unmodifiable(_providers);
   int get total => _total;
   bool get hasMore => _currentPage < _lastPage;
@@ -225,17 +227,24 @@ class HomeViewModel extends ChangeNotifier {
       return const Result.ok(null);
     }
 
+    final tenantId = _authRepository.currentTenant?.id;
     final results = await Future.wait<Object>([
       providerRepository.loadCatalogServices(),
       providerRepository.loadBanners(
-        tenantId: _authRepository.currentTenant?.id,
+        tenantId: tenantId,
+        placement: 'explore_top',
+      ),
+      providerRepository.loadBanners(
+        tenantId: tenantId,
+        placement: 'explore_feed',
       ),
       providerRepository.searchProviders(_buildQuery(page: 1)),
     ]);
 
     final catalogResult = results[0] as Result<List<CatalogServiceOption>>;
     final bannersResult = results[1] as Result<List<BannerModel>>;
-    final searchResult = results[2] as Result<ProviderSearchPage>;
+    final feedBannersResult = results[2] as Result<List<BannerModel>>;
+    final searchResult = results[3] as Result<ProviderSearchPage>;
 
     if (catalogResult case Ok<List<CatalogServiceOption>>(:final value)) {
       _catalogServices = value;
@@ -243,6 +252,10 @@ class HomeViewModel extends ChangeNotifier {
 
     if (bannersResult case Ok<List<BannerModel>>(:final value)) {
       _banners = value;
+    }
+
+    if (feedBannersResult case Ok<List<BannerModel>>(:final value)) {
+      _feedBanners = value;
     }
 
     _initialized = true;
@@ -319,11 +332,23 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> _reloadBannersForTenant(String? tenantId) async {
     final providerRepository = _providerRepository;
     if (providerRepository == null) return;
-    final result = await providerRepository.loadBanners(tenantId: tenantId);
-    if (result case Ok<List<BannerModel>>(:final value)) {
+    final results = await Future.wait<Result<List<BannerModel>>>([
+      providerRepository.loadBanners(
+        tenantId: tenantId,
+        placement: 'explore_top',
+      ),
+      providerRepository.loadBanners(
+        tenantId: tenantId,
+        placement: 'explore_feed',
+      ),
+    ]);
+    if (results[0] case Ok<List<BannerModel>>(:final value)) {
       _banners = value;
-      notifyListeners();
     }
+    if (results[1] case Ok<List<BannerModel>>(:final value)) {
+      _feedBanners = value;
+    }
+    notifyListeners();
   }
 
   @override

@@ -496,7 +496,9 @@ class FakeProviderRepository extends ProviderRepository {
     String? tenantId,
     String placement = 'explore_top',
   }) async {
-    return Result.ok(List<BannerModel>.from(_banners));
+    return Result.ok(
+      _banners.where((b) => b.placement == placement).toList(),
+    );
   }
 
   @override

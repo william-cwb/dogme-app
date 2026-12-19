@@ -327,8 +327,15 @@ void main() {
             id: 'banner-1',
             title: '20% OFF em Passeios',
             subtitle: 'Aproveite esta semana',
+            placement: 'explore_top',
             actionType: 'catalog_service',
             actionValue: 'srv-walk',
+          ),
+          BannerModel(
+            id: 'banner-feed-1',
+            title: 'Plano de Saúde Pet',
+            subtitle: 'Consultas ilimitadas',
+            placement: 'explore_feed',
           ),
         ],
         searchableProviders: const [_providerClinic, _providerWalker],
@@ -344,6 +351,17 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('20% OFF em Passeios'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('explore_feed_banners_carousel')),
+        findsOneWidget,
+      );
+      expect(find.text('Plano de Saúde Pet'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView).last, const Offset(0, 300));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('explore_banner_card_banner-1')));
       await tester.pumpAndSettle();

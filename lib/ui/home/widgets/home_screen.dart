@@ -15,6 +15,7 @@ import '../../../utils/result.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/themes/colors.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/ui/banners_carousel.dart';
 import '../../core/ui/notifications_bell_button.dart';
 import '../../core/ui/role_mode_switcher_chip.dart';
 import '../view_models/home_viewmodel.dart';
@@ -398,8 +399,17 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final banners = _viewModel.banners;
+    final feedBanners = _viewModel.feedBanners;
     final hasBanners = banners.isNotEmpty;
+    final hasFeedBanners = feedBanners.isNotEmpty;
     final headerCount = (hasBanners ? 1 : 0) + 1;
+    final feedSlotProviderIndex = providers.length >= 2 ? 2 : providers.length;
+    final feedSlotListIndex = headerCount + feedSlotProviderIndex;
+    final totalItems =
+        headerCount +
+        providers.length +
+        (hasFeedBanners ? 1 : 0) +
+        (_viewModel.hasMore ? 1 : 0);
 
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -409,12 +419,13 @@ class _HomeScreenState extends State<HomeScreen> {
         dimens.paddingScreenHorizontal,
         24,
       ),
-      itemCount: providers.length + headerCount + (_viewModel.hasMore ? 1 : 0),
+      itemCount: totalItems,
       itemBuilder: (context, index) {
         if (hasBanners && index == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 14),
-            child: _ExploreBannersCarousel(
+            child: BannersCarousel(
+              carouselKey: const ValueKey('explore_banners_carousel'),
               banners: banners,
               onBannerTap: _handleBannerTap,
             ),
@@ -446,7 +457,22 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
 
-        final providerIndex = index - headerCount;
+        if (hasFeedBanners && index == feedSlotListIndex) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: BannersCarousel(
+              carouselKey: const ValueKey('explore_feed_banners_carousel'),
+              banners: feedBanners,
+              onBannerTap: _handleBannerTap,
+              height: 144,
+            ),
+          );
+        }
+
+        final adjustedIndex = hasFeedBanners && index > feedSlotListIndex
+            ? index - 1
+            : index;
+        final providerIndex = adjustedIndex - headerCount;
         if (providerIndex >= providers.length) {
           return Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -479,163 +505,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
-    );
-  }
-}
-
-class _ExploreBannersCarousel extends StatefulWidget {
-  const _ExploreBannersCarousel({
-    required this.banners,
-    required this.onBannerTap,
-  });
-
-  final List<BannerModel> banners;
-  final ValueChanged<BannerModel> onBannerTap;
-
-  @override
-  State<_ExploreBannersCarousel> createState() =>
-      _ExploreBannersCarouselState();
-}
-
-class _ExploreBannersCarouselState extends State<_ExploreBannersCarousel> {
-  final _pageController = PageController();
-  int _currentIndex = 0;
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: 156,
-          child: PageView.builder(
-            key: const ValueKey('explore_banners_carousel'),
-            controller: _pageController,
-            itemCount: widget.banners.length,
-            onPageChanged: (index) => setState(() => _currentIndex = index),
-            itemBuilder: (context, index) {
-              final banner = widget.banners[index];
-              return Card(
-                key: ValueKey('explore_banner_card_${banner.id}'),
-                margin: EdgeInsets.zero,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => widget.onBannerTap(banner),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (banner.imageUrl != null &&
-                          banner.imageUrl!.isNotEmpty)
-                        Image.network(
-                          banner.imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _BannerFallbackBackground(
-                            colorScheme: colorScheme,
-                          ),
-                        )
-                      else
-                        _BannerFallbackBackground(colorScheme: colorScheme),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.05),
-                              Colors.black.withValues(alpha: 0.72),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 16,
-                        right: 16,
-                        bottom: 14,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              banner.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (banner.subtitle != null &&
-                                banner.subtitle!.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                banner.subtitle!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        if (widget.banners.length > 1) ...[
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < widget.banners.length; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _currentIndex ? 18 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: i == _currentIndex
-                        ? colorScheme.primary
-                        : colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _BannerFallbackBackground extends StatelessWidget {
-  const _BannerFallbackBackground({required this.colorScheme});
-
-  final ColorScheme colorScheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [colorScheme.primary, colorScheme.secondary],
-        ),
-      ),
     );
   }
 }

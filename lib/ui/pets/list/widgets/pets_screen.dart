@@ -1,12 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../data/services/api/model/banner_models.dart';
 import '../../../../data/services/api/model/pet_models.dart';
 import '../../../../routing/routes.dart';
 import '../../../../utils/result.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/themes/colors.dart';
 import '../../../core/themes/dimens.dart';
+import '../../../core/ui/banners_carousel.dart';
 import '../../../core/ui/notifications_bell_button.dart';
 import '../../../core/ui/role_mode_switcher_chip.dart';
 import '../view_models/pets_viewmodel.dart';
@@ -51,6 +53,22 @@ class _PetsScreenState extends State<PetsScreen> {
 
   Future<void> _openPetVaccines(PetModel pet) async {
     await context.push(Routes.petVaccines(pet.id));
+  }
+
+  void _handleBannerTap(BannerModel banner) {
+    final value = banner.actionValue?.trim() ?? '';
+    switch (banner.actionType) {
+      case 'provider':
+        if (value.isNotEmpty) {
+          context.go(Routes.exploreProvider(value));
+        }
+      case 'external_url':
+        if (value.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(value)),
+          );
+        }
+    }
   }
 
   String _sexLabel(PetSex sex, AppStrings strings) {
@@ -213,6 +231,9 @@ class _PetsScreenState extends State<PetsScreen> {
                   );
                 }
 
+                final banners = widget.viewModel.banners;
+                final hasBanners = banners.isNotEmpty;
+
                 return RefreshIndicator(
                   onRefresh: widget.viewModel.loadPets.execute,
                   child: ListView.separated(
@@ -222,10 +243,18 @@ class _PetsScreenState extends State<PetsScreen> {
                       dimens.paddingScreenHorizontal,
                       dimens.paddingScreenVertical + 80,
                     ),
-                    itemCount: pets.length,
+                    itemCount: pets.length + (hasBanners ? 1 : 0),
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      final pet = pets[index];
+                      if (hasBanners && index == 0) {
+                        return BannersCarousel(
+                          carouselKey: const ValueKey('pets_banners_carousel'),
+                          banners: banners,
+                          onBannerTap: _handleBannerTap,
+                          height: 144,
+                        );
+                      }
+                      final pet = pets[hasBanners ? index - 1 : index];
                       return _PetCard(
                         pet: pet,
                         sexLabel: _sexLabel(pet.sex, strings),
