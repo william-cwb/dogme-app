@@ -7,8 +7,10 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/repositories/auth/auth_repository.dart';
+import '../../../data/repositories/pets/pet_repository.dart';
 import '../../../data/repositories/providers/provider_repository.dart';
 import '../../../data/services/api/model/banner_models.dart';
+import '../../../data/services/api/model/pet_models.dart';
 import '../../../data/services/api/model/provider_models.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
@@ -46,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _viewModel = HomeViewModel(
         authRepository: context.read<AuthRepository>(),
         providerRepository: context.read<ProviderRepository?>(),
+        petRepository: context.read<PetRepository?>(),
       );
       _ownsViewModel = true;
     }
@@ -125,9 +128,12 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) => _ExploreFiltersSheet(
         initialModality: _viewModel.selectedModality,
         initialType: _viewModel.selectedType,
+        initialPetId: _viewModel.selectedPetId,
+        initialMinRating: _viewModel.minRating,
         initialSort: _viewModel.sort,
         initialRadiusKm: _viewModel.radiusKm,
         hasCoordinates: _viewModel.hasCoordinates,
+        pets: _viewModel.userPets,
       ),
     );
 
@@ -135,6 +141,8 @@ class _HomeScreenState extends State<HomeScreen> {
     await _viewModel.applyFilters(
       modality: result.modality,
       providerType: result.providerType,
+      petId: result.petId,
+      minRating: result.minRating,
       sort: result.sort,
       radiusKm: result.radiusKm,
       latitude: _viewModel.latitude,
@@ -242,6 +250,43 @@ class _HomeScreenState extends State<HomeScreen> {
                       horizontal: dimens.paddingScreenHorizontal,
                     ),
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          key: const ValueKey('explore_urgent_chip'),
+                          avatar: Icon(
+                            _viewModel.urgentMode
+                                ? Icons.bolt_rounded
+                                : Icons.bolt_outlined,
+                            size: 16,
+                            color: _viewModel.urgentMode
+                                ? colorScheme.error
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                          label: Text(strings.exploreUrgentFilter),
+                          selected: _viewModel.urgentMode,
+                          showCheckmark: false,
+                          onSelected: (_) => _viewModel.toggleUrgentMode(),
+                        ),
+                      ),
+                      if (_viewModel.urgentMode)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            key: const ValueKey('explore_available_only_chip'),
+                            avatar: Icon(
+                              Icons.check_circle_outline_rounded,
+                              size: 16,
+                              color: _viewModel.availableOnly
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                            label: Text(strings.exploreAvailableOnlyFilter),
+                            selected: _viewModel.availableOnly,
+                            showCheckmark: false,
+                            onSelected: (_) => _viewModel.toggleAvailableOnly(),
+                          ),
+                        ),
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: FilterChip(
@@ -529,8 +574,9 @@ class _ExploreProviderCard extends StatelessWidget {
     final dogmeColors = theme.extension<DogmeColors>() ?? DogmeColors.light;
     final strings = AppStrings.of(context);
 
-    final initials = provider.businessName.trim().isNotEmpty
-        ? provider.businessName
+    final displayName = provider.publicDisplayName;
+    final initials = displayName.trim().isNotEmpty
+        ? displayName
               .trim()
               .split(RegExp(r'\s+'))
               .take(2)
@@ -541,12 +587,7 @@ class _ExploreProviderCard extends StatelessWidget {
     final primaryLocation = provider.locations.isNotEmpty
         ? provider.locations.first
         : null;
-    final cityState = primaryLocation != null
-        ? [
-            primaryLocation.city,
-            primaryLocation.state,
-          ].where((p) => p.trim().isNotEmpty).join(', ')
-        : '';
+    final publicArea = primaryLocation?.publicLocationLabel ?? '';
 
     final lowestPrice = provider.lowestBasePrice;
 
@@ -583,7 +624,7 @@ class _ExploreProviderCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                provider.businessName,
+                                displayName,
                                 style: theme.textTheme.titleMedium,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -663,12 +704,20 @@ class _ExploreProviderCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (provider.isSponsored || provider.isNew) ...[
+              if (provider.isSponsored ||
+                  provider.isNew ||
+                  provider.isAvailableNow) ...[
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
+                    if (provider.isAvailableNow)
+                      _SmallBadge(
+                        label: strings.exploreAvailableNowBadge,
+                        backgroundColor: colorScheme.primaryContainer,
+                        foregroundColor: colorScheme.onPrimaryContainer,
+                      ),
                     if (provider.isSponsored)
                       _SmallBadge(
                         label: strings.exploreSponsoredBadge,
@@ -699,11 +748,11 @@ class _ExploreProviderCard extends StatelessWidget {
                   ],
                 ),
               ],
-              if (cityState.isNotEmpty || lowestPrice != null) ...[
+              if (publicArea.isNotEmpty || lowestPrice != null) ...[
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    if (cityState.isNotEmpty)
+                    if (publicArea.isNotEmpty)
                       Expanded(
                         child: Row(
                           children: [
@@ -715,7 +764,7 @@ class _ExploreProviderCard extends StatelessWidget {
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
-                                cityState,
+                                publicArea,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: dogmeColors.inkMuted,
                                 ),
@@ -783,12 +832,16 @@ class _ExploreFiltersResult {
   const _ExploreFiltersResult({
     this.modality,
     this.providerType,
+    this.petId,
+    this.minRating,
     this.sort,
     this.radiusKm,
   });
 
   final ServiceModality? modality;
   final ProviderType? providerType;
+  final String? petId;
+  final double? minRating;
   final String? sort;
   final double? radiusKm;
 }
@@ -797,16 +850,22 @@ class _ExploreFiltersSheet extends StatefulWidget {
   const _ExploreFiltersSheet({
     this.initialModality,
     this.initialType,
+    this.initialPetId,
+    this.initialMinRating,
     this.initialSort,
     this.initialRadiusKm,
     required this.hasCoordinates,
+    this.pets = const [],
   });
 
   final ServiceModality? initialModality;
   final ProviderType? initialType;
+  final String? initialPetId;
+  final double? initialMinRating;
   final String? initialSort;
   final double? initialRadiusKm;
   final bool hasCoordinates;
+  final List<PetModel> pets;
 
   @override
   State<_ExploreFiltersSheet> createState() => _ExploreFiltersSheetState();
@@ -814,9 +873,12 @@ class _ExploreFiltersSheet extends StatefulWidget {
 
 class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
   static const _radiusOptions = [5.0, 10.0, 25.0, 50.0];
+  static const _ratingOptions = [3.5, 4.0, 4.5];
 
   ServiceModality? _modality;
   ProviderType? _type;
+  String? _petId;
+  double? _minRating;
   String? _sort;
   double? _radiusKm;
 
@@ -825,6 +887,8 @@ class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
     super.initState();
     _modality = widget.initialModality;
     _type = widget.initialType;
+    _petId = widget.initialPetId;
+    _minRating = widget.initialMinRating;
     _sort = widget.initialSort;
     _radiusKm = widget.initialRadiusKm;
   }
@@ -832,19 +896,27 @@ class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dogmeColors = theme.extension<DogmeColors>() ?? DogmeColors.light;
     final strings = AppStrings.of(context);
+    final isRemote = _modality == ServiceModality.remote;
 
     return SafeArea(
-      child: SingleChildScrollView(
+      child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              strings.exploreFiltersTitle,
-              style: theme.textTheme.titleLarge,
-            ),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      strings.exploreFiltersTitle,
+                      style: theme.textTheme.titleLarge,
+                    ),
             const SizedBox(height: 16),
 
             // Modalidade
@@ -876,6 +948,81 @@ class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
                   onSelected: (_) =>
                       setState(() => _modality = ServiceModality.onSite),
                 ),
+                ChoiceChip(
+                  key: const ValueKey('explore_filter_modality_remote'),
+                  label: Text(strings.providerModalityRemote),
+                  selected: _modality == ServiceModality.remote,
+                  onSelected: (_) => setState(() {
+                    _modality = ServiceModality.remote;
+                    _radiusKm = null;
+                    if (_sort == 'distance') _sort = null;
+                  }),
+                ),
+              ],
+            ),
+            if (isRemote) ...[
+              const SizedBox(height: 6),
+              Text(
+                strings.exploreRemoteNoLocationHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: dogmeColors.inkMuted,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+
+            // Filtro opcional por Pet
+            if (widget.pets.isNotEmpty) ...[
+              Text(
+                strings.explorePetFilterLabel,
+                style: theme.textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    key: const ValueKey('explore_filter_pet_none'),
+                    label: Text(strings.explorePetFilterNone),
+                    selected: _petId == null,
+                    onSelected: (_) => setState(() => _petId = null),
+                  ),
+                  for (final pet in widget.pets)
+                    ChoiceChip(
+                      key: ValueKey('explore_filter_pet_${pet.id}'),
+                      label: Text(pet.name),
+                      selected: _petId == pet.id,
+                      onSelected: (_) => setState(() => _petId = pet.id),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
+
+            // Classificação mínima
+            Text(
+              strings.exploreMinRatingLabel,
+              style: theme.textTheme.labelLarge,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const ValueKey('explore_filter_rating_all'),
+                  label: Text(strings.exploreAllFilter),
+                  selected: _minRating == null,
+                  onSelected: (_) => setState(() => _minRating = null),
+                ),
+                for (final rating in _ratingOptions)
+                  ChoiceChip(
+                    key: ValueKey('explore_filter_rating_$rating'),
+                    label: Text('${rating.toStringAsFixed(1)}+ ★'),
+                    selected: _minRating == rating,
+                    onSelected: (_) => setState(() => _minRating = rating),
+                  ),
               ],
             ),
             const SizedBox(height: 16),
@@ -931,7 +1078,7 @@ class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
                   selected: _sort == '-average_rating',
                   onSelected: (_) => setState(() => _sort = '-average_rating'),
                 ),
-                if (widget.hasCoordinates)
+                if (widget.hasCoordinates && !isRemote)
                   ChoiceChip(
                     key: const ValueKey('explore_filter_sort_distance'),
                     label: Text(strings.exploreSortDistance),
@@ -947,7 +1094,7 @@ class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
               ],
             ),
 
-            if (widget.hasCoordinates) ...[
+            if (widget.hasCoordinates && !isRemote) ...[
               const SizedBox(height: 16),
               Text(
                 strings.exploreRadiusLabel,
@@ -972,7 +1119,11 @@ class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
                 ],
               ),
             ],
-            const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
@@ -998,8 +1149,10 @@ class _ExploreFiltersSheetState extends State<_ExploreFiltersSheet> {
                         _ExploreFiltersResult(
                           modality: _modality,
                           providerType: _type,
+                          petId: _petId,
+                          minRating: _minRating,
                           sort: _sort,
-                          radiusKm: _radiusKm,
+                          radiusKm: isRemote ? null : _radiusKm,
                         ),
                       );
                     },

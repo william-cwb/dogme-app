@@ -1894,6 +1894,69 @@ class AppStrings {
     enUs: 'Apply',
   );
 
+  String get exploreUrgentFilter => _t(
+    esMx: 'Urgente',
+    ptBr: 'Urgente',
+    enUs: 'Urgent',
+  );
+
+  String get exploreAvailableOnlyFilter => _t(
+    esMx: 'Solo disponibles',
+    ptBr: 'Somente disponíveis',
+    enUs: 'Available only',
+  );
+
+  String get exploreMinRatingLabel => _t(
+    esMx: 'Calificación mínima',
+    ptBr: 'Classificação mínima',
+    enUs: 'Minimum rating',
+  );
+
+  String get explorePetFilterLabel => _t(
+    esMx: 'Filtrar por mascota (opcional)',
+    ptBr: 'Filtrar por pet (opcional)',
+    enUs: 'Filter by pet (optional)',
+  );
+
+  String get explorePetFilterNone => _t(
+    esMx: 'Sin filtro',
+    ptBr: 'Sem filtro',
+    enUs: 'No filter',
+  );
+
+  String get exploreRemoteNoLocationHint => _t(
+    esMx: 'Los servicios remotos no utilizan ubicación ni distancia.',
+    ptBr: 'Serviços remotos não utilizam localização nem distância.',
+    enUs: 'Remote services do not use location or distance.',
+  );
+
+  String get exploreAvailableNowBadge => _t(
+    esMx: 'Disponible ahora',
+    ptBr: 'Disponível agora',
+    enUs: 'Available now',
+  );
+
+  String get providerDetailTeamTitle => _t(
+    esMx: 'Profesionales del equipo',
+    ptBr: 'Profissionais da equipe',
+    enUs: 'Team professionals',
+  );
+
+  String get providerDetailPrivacyNote => _t(
+    esMx:
+        'Teléfono, chat y dirección exacta se muestran después de que el proveedor desbloquee tu solicitud.',
+    ptBr:
+        'Telefone, chat e endereço exato ficam visíveis após o fornecedor desbloquear sua solicitação.',
+    enUs:
+        'Phone, chat, and exact address are revealed after the provider unlocks your request.',
+  );
+
+  String get providerMemberRoleOwner => _t(
+    esMx: 'Responsable',
+    ptBr: 'Responsável',
+    enUs: 'Owner',
+  );
+
   String get exploreEmptyTitle => _t(
     esMx: 'No se encontraron proveedores',
     ptBr: 'Nenhum fornecedor encontrado',

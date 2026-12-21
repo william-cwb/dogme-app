@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../data/repositories/auth/auth_repository.dart';
+import '../../../../data/repositories/pets/pet_repository.dart';
 import '../../../../data/repositories/providers/provider_repository.dart';
 import '../../../../data/services/api/model/auth_models.dart';
 import '../../../../data/services/api/model/banner_models.dart';
+import '../../../../data/services/api/model/pet_models.dart';
 import '../../../../data/services/api/model/provider_models.dart';
 import '../../../../utils/command.dart';
 import '../../../../utils/result.dart';
@@ -13,6 +15,7 @@ class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
     required AuthRepository authRepository,
     this._providerRepository,
+    this._petRepository,
   }) : _authRepository = authRepository,
        _lastTenantId = authRepository.currentTenant?.id {
     loadInitial = Command0<void>(_loadInitial);
@@ -26,6 +29,7 @@ class HomeViewModel extends ChangeNotifier {
 
   final AuthRepository _authRepository;
   final ProviderRepository? _providerRepository;
+  final PetRepository? _petRepository;
 
   late final Command0<void> loadInitial;
   late final Command0<void> search;
@@ -36,6 +40,7 @@ class HomeViewModel extends ChangeNotifier {
   bool _initialized = false;
 
   List<CatalogServiceOption> _catalogServices = const [];
+  List<PetModel> _userPets = const [];
   List<BannerModel> _banners = const [];
   List<BannerModel> _feedBanners = const [];
   List<ProviderModel> _providers = const [];
@@ -47,6 +52,10 @@ class HomeViewModel extends ChangeNotifier {
   String? _selectedServiceId;
   ServiceModality? _selectedModality;
   ProviderType? _selectedType;
+  String? _selectedPetId;
+  double? _minRating;
+  bool _urgentMode = false;
+  bool _availableOnly = false;
   double? _latitude;
   double? _longitude;
   double? _radiusKm;
@@ -59,6 +68,7 @@ class HomeViewModel extends ChangeNotifier {
 
   List<CatalogServiceOption> get catalogServices =>
       List.unmodifiable(_catalogServices);
+  List<PetModel> get userPets => List.unmodifiable(_userPets);
   List<BannerModel> get banners => List.unmodifiable(_banners);
   List<BannerModel> get feedBanners => List.unmodifiable(_feedBanners);
   List<ProviderModel> get providers => List.unmodifiable(_providers);
@@ -69,6 +79,10 @@ class HomeViewModel extends ChangeNotifier {
   String? get selectedServiceId => _selectedServiceId;
   ServiceModality? get selectedModality => _selectedModality;
   ProviderType? get selectedType => _selectedType;
+  String? get selectedPetId => _selectedPetId;
+  double? get minRating => _minRating;
+  bool get urgentMode => _urgentMode;
+  bool get availableOnly => _availableOnly;
   double? get latitude => _latitude;
   double? get longitude => _longitude;
   double? get radiusKm => _radiusKm;
@@ -84,7 +98,13 @@ class HomeViewModel extends ChangeNotifier {
     var count = 0;
     if (_selectedModality != null) count++;
     if (_selectedType != null) count++;
-    if (_radiusKm != null && hasCoordinates) count++;
+    if (_selectedPetId != null) count++;
+    if (_minRating != null) count++;
+    if (_selectedModality != ServiceModality.remote &&
+        _radiusKm != null &&
+        hasCoordinates) {
+      count++;
+    }
     if (_sort != null && _sort!.isNotEmpty) count++;
     return count;
   }
@@ -93,6 +113,7 @@ class HomeViewModel extends ChangeNotifier {
       _searchText.trim().isNotEmpty ||
       _selectedServiceId != null ||
       _favoritesOnly ||
+      _urgentMode ||
       activeAdvancedFiltersCount > 0;
 
   void setSearchText(String value) {
@@ -108,6 +129,22 @@ class HomeViewModel extends ChangeNotifier {
 
   Future<void> toggleFavoritesOnly() async {
     _favoritesOnly = !_favoritesOnly;
+    notifyListeners();
+    await search.execute();
+  }
+
+  Future<void> toggleUrgentMode() async {
+    _urgentMode = !_urgentMode;
+    if (!_urgentMode) {
+      _availableOnly = false;
+    }
+    notifyListeners();
+    await search.execute();
+  }
+
+  Future<void> toggleAvailableOnly() async {
+    if (!_urgentMode) return;
+    _availableOnly = !_availableOnly;
     notifyListeners();
     await search.execute();
   }
@@ -177,6 +214,8 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> applyFilters({
     ServiceModality? modality,
     ProviderType? providerType,
+    String? petId,
+    double? minRating,
     String? sort,
     double? radiusKm,
     double? latitude,
@@ -184,10 +223,15 @@ class HomeViewModel extends ChangeNotifier {
   }) async {
     _selectedModality = modality;
     _selectedType = providerType;
-    _sort = sort;
+    _selectedPetId = petId;
+    _minRating = minRating;
+    final isRemote = modality == ServiceModality.remote;
+    _sort = (isRemote && sort == 'distance') ? null : sort;
     _latitude = latitude;
     _longitude = longitude;
-    _radiusKm = (latitude != null && longitude != null) ? radiusKm : null;
+    _radiusKm = (!isRemote && latitude != null && longitude != null)
+        ? radiusKm
+        : null;
     notifyListeners();
     await search.execute();
   }
@@ -197,6 +241,10 @@ class HomeViewModel extends ChangeNotifier {
     _selectedServiceId = null;
     _selectedModality = null;
     _selectedType = null;
+    _selectedPetId = null;
+    _minRating = null;
+    _urgentMode = false;
+    _availableOnly = false;
     _radiusKm = null;
     _sort = null;
     _favoritesOnly = false;
@@ -205,16 +253,21 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   ProviderSearchQuery _buildQuery({required int page}) {
+    final isRemote = _selectedModality == ServiceModality.remote;
     return ProviderSearchQuery(
       tenantId: _authRepository.currentTenant?.id,
       search: _searchText.trim().isEmpty ? null : _searchText.trim(),
       catalogServiceId: _selectedServiceId,
       modality: _selectedModality,
       providerType: _selectedType,
-      latitude: _latitude,
-      longitude: _longitude,
-      radiusKm: _radiusKm,
-      sort: _sort,
+      petId: _selectedPetId,
+      minRating: _minRating,
+      urgent: _urgentMode,
+      availableOnly: _urgentMode && _availableOnly,
+      latitude: isRemote ? null : _latitude,
+      longitude: isRemote ? null : _longitude,
+      radiusKm: isRemote ? null : _radiusKm,
+      sort: (isRemote && _sort == 'distance') ? null : _sort,
       favoritesOnly: _favoritesOnly,
       page: page,
     );
@@ -228,6 +281,8 @@ class HomeViewModel extends ChangeNotifier {
     }
 
     final tenantId = _authRepository.currentTenant?.id;
+    final userId = _authRepository.currentUser?.id;
+    final petRepo = _petRepository;
     final results = await Future.wait<Object>([
       providerRepository.loadCatalogServices(),
       providerRepository.loadBanners(
@@ -239,12 +294,20 @@ class HomeViewModel extends ChangeNotifier {
         placement: 'explore_feed',
       ),
       providerRepository.searchProviders(_buildQuery(page: 1)),
+      if (petRepo != null && userId != null && userId.isNotEmpty)
+        petRepo.loadUserPets(userId),
     ]);
 
     final catalogResult = results[0] as Result<List<CatalogServiceOption>>;
     final bannersResult = results[1] as Result<List<BannerModel>>;
     final feedBannersResult = results[2] as Result<List<BannerModel>>;
     final searchResult = results[3] as Result<ProviderSearchPage>;
+    if (results.length > 4) {
+      final petsResult = results[4] as Result<List<PetModel>>;
+      if (petsResult case Ok<List<PetModel>>(:final value)) {
+        _userPets = value;
+      }
+    }
 
     if (catalogResult case Ok<List<CatalogServiceOption>>(:final value)) {
       _catalogServices = value;

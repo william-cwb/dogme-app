@@ -46,7 +46,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
         title: ListenableBuilder(
           listenable: widget.viewModel,
           builder: (context, _) => Text(
-            widget.viewModel.provider?.businessName ??
+            widget.viewModel.provider?.publicDisplayName ??
                 strings.providerDetailTitle,
           ),
         ),
@@ -135,8 +135,9 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
               );
             }
 
-            final initials = provider.businessName.trim().isNotEmpty
-                ? provider.businessName
+            final displayName = provider.publicDisplayName;
+            final initials = displayName.trim().isNotEmpty
+                ? displayName
                       .trim()
                       .split(RegExp(r'\s+'))
                       .take(2)
@@ -186,7 +187,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            provider.businessName,
+                                            displayName,
                                             style: theme.textTheme.titleLarge,
                                           ),
                                           const SizedBox(height: 4),
@@ -349,11 +350,73 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                   i++
                                 ) ...[
                                   if (i > 0) const Divider(height: 1),
-                                  _LocationRow(location: provider.locations[i]),
+                                  _LocationRow(
+                                    location: provider.locations[i],
+                                    isUnlocked: provider.isUnlocked,
+                                  ),
                                 ],
                               ],
                             ),
                           ),
+                        if (provider.type == ProviderType.organization &&
+                            provider.teamMembers.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            strings.providerDetailTeamTitle,
+                            key: const ValueKey('provider_detail_team_section'),
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          Card(
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              children: [
+                                for (
+                                  var i = 0;
+                                  i < provider.teamMembers.length;
+                                  i++
+                                ) ...[
+                                  if (i > 0) const Divider(height: 1),
+                                  _TeamMemberRow(
+                                    member: provider.teamMembers[i],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (!provider.isUnlocked) ...[
+                          const SizedBox(height: 16),
+                          Container(
+                            key: const ValueKey('provider_detail_privacy_note'),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(
+                                Dimens.radiusMd,
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.lock_outline_rounded,
+                                  size: 18,
+                                  color: dogmeColors.inkMuted,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    strings.providerDetailPrivacyNote,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: dogmeColors.inkMuted,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 24),
                       ],
                     ),
@@ -420,9 +483,11 @@ class _ServiceRow extends StatelessWidget {
     final dogmeColors = theme.extension<DogmeColors>() ?? DogmeColors.light;
     final strings = AppStrings.of(context);
 
-    final modalityLabel = service.modality == ServiceModality.atHome
-        ? strings.providerModalityAtHome
-        : strings.providerModalityOnSite;
+    final modalityLabel = switch (service.modality) {
+      ServiceModality.atHome => strings.providerModalityAtHome,
+      ServiceModality.onSite => strings.providerModalityOnSite,
+      ServiceModality.remote => strings.providerModalityRemote,
+    };
 
     final subtitleParts = <String>[
       modalityLabel,
@@ -466,9 +531,10 @@ class _ServiceRow extends StatelessWidget {
 }
 
 class _LocationRow extends StatelessWidget {
-  const _LocationRow({required this.location});
+  const _LocationRow({required this.location, required this.isUnlocked});
 
   final ProviderLocationModel location;
+  final bool isUnlocked;
 
   @override
   Widget build(BuildContext context) {
@@ -476,11 +542,14 @@ class _LocationRow extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final dogmeColors = theme.extension<DogmeColors>() ?? DogmeColors.light;
 
-    final address = location.formattedAddress;
-    final details = [
-      if (address.isNotEmpty) address,
-      if (location.phone != null && location.phone!.isNotEmpty) location.phone!,
-    ].join('\n');
+    // Pré-desbloqueio: nunca exibir rua, número, CEP ou telefone — apenas bairro e cidade.
+    final details = isUnlocked
+        ? [
+            if (location.formattedAddress.isNotEmpty) location.formattedAddress,
+            if (location.phone != null && location.phone!.isNotEmpty)
+              location.phone!,
+          ].join('\n')
+        : location.publicLocationLabel;
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -509,6 +578,65 @@ class _LocationRow extends StatelessWidget {
               ),
             )
           : null,
+    );
+  }
+}
+
+class _TeamMemberRow extends StatelessWidget {
+  const _TeamMemberRow({required this.member});
+
+  final PublicProviderMemberModel member;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final dogmeColors = theme.extension<DogmeColors>() ?? DogmeColors.light;
+    final strings = AppStrings.of(context);
+
+    final roleLabel = switch (member.role) {
+      'owner' => strings.providerMemberRoleOwner,
+      'manager' => strings.providerMemberRoleManager,
+      _ => strings.providerMemberRoleStaff,
+    };
+
+    final subtitleParts = <String>[
+      roleLabel,
+      if (member.professionalLicense != null &&
+          member.professionalLicense!.isNotEmpty)
+        member.professionalLicense!,
+    ];
+
+    final initials = member.displayName.trim().isNotEmpty
+        ? member.displayName
+              .trim()
+              .split(RegExp(r'\s+'))
+              .take(2)
+              .map((p) => p[0].toUpperCase())
+              .join()
+        : 'P';
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      leading: CircleAvatar(
+        radius: 19,
+        backgroundColor: colorScheme.tertiaryContainer,
+        child: Text(
+          initials,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: colorScheme.onTertiaryContainer,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      title: Text(
+        member.displayName,
+        style: theme.textTheme.titleSmall,
+      ),
+      subtitle: Text(
+        subtitleParts.join(' • '),
+        style: theme.textTheme.bodySmall?.copyWith(color: dogmeColors.inkMuted),
+      ),
     );
   }
 }

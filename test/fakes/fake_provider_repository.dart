@@ -556,6 +556,16 @@ class FakeProviderRepository extends ProviderRepository {
       filtered = filtered.where((p) => p.type == query.providerType).toList();
     }
 
+    if (query.minRating != null && query.minRating! > 0) {
+      filtered = filtered
+          .where((p) => p.averageRating >= query.minRating!)
+          .toList();
+    }
+
+    if (query.urgent && query.availableOnly) {
+      filtered = filtered.where((p) => p.isAvailableNow).toList();
+    }
+
     return Result.ok(
       ProviderSearchPage(
         items: filtered,

@@ -16,6 +16,38 @@ enum ProviderType {
   }
 }
 
+/// Profissional da equipe visível publicamente em estabelecimentos (`organization`).
+class PublicProviderMemberModel {
+  const PublicProviderMemberModel({
+    required this.id,
+    required this.displayName,
+    required this.role,
+    this.professionalLicense,
+    this.avatarUrl,
+  });
+
+  final String id;
+  final String displayName;
+  final String role;
+  final String? professionalLicense;
+  final String? avatarUrl;
+
+  factory PublicProviderMemberModel.fromJson(Map<String, dynamic> json) {
+    String? clean(dynamic raw) {
+      if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+      return null;
+    }
+
+    return PublicProviderMemberModel(
+      id: (json['id'] ?? '').toString(),
+      displayName: (json['display_name'] ?? '').toString(),
+      role: (json['role'] ?? 'staff').toString(),
+      professionalLicense: clean(json['professional_license']),
+      avatarUrl: clean(json['avatar_url']),
+    );
+  }
+}
+
 /// Fornecedor retornado por `ProviderResource`.
 class ProviderModel {
   const ProviderModel({
@@ -24,7 +56,8 @@ class ProviderModel {
     required this.tenantId,
     required this.type,
     required this.businessName,
-    required this.businessDocument,
+    this.displayName,
+    this.businessDocument = '',
     required this.status,
     this.description,
     this.avatarUrl,
@@ -34,6 +67,8 @@ class ProviderModel {
     this.responseRate = 0.0,
     this.isSponsored = false,
     this.isNew = false,
+    this.isAvailableNow = false,
+    this.isUnlocked = false,
     this.isFavorited = false,
     this.distanceKm,
     this.createdAt,
@@ -41,6 +76,7 @@ class ProviderModel {
     this.services = const [],
     this.locations = const [],
     this.documents = const [],
+    this.teamMembers = const [],
   });
 
   final String id;
@@ -48,6 +84,7 @@ class ProviderModel {
   final String tenantId;
   final ProviderType type;
   final String businessName;
+  final String? displayName;
   final String businessDocument;
   final String status;
   final String? description;
@@ -58,6 +95,8 @@ class ProviderModel {
   final double responseRate;
   final bool isSponsored;
   final bool isNew;
+  final bool isAvailableNow;
+  final bool isUnlocked;
   final bool isFavorited;
   final double? distanceKm;
   final DateTime? createdAt;
@@ -65,6 +104,13 @@ class ProviderModel {
   final List<ProviderServiceModel> services;
   final List<ProviderLocationModel> locations;
   final List<ProviderDocumentModel> documents;
+  final List<PublicProviderMemberModel> teamMembers;
+
+  /// Nome exibido ao tutor (já mascarado pela API para individuais pré-desbloqueio).
+  String get publicDisplayName {
+    final preferred = displayName?.trim() ?? '';
+    return preferred.isNotEmpty ? preferred : businessName;
+  }
 
   ProviderModel copyWith({bool? isFavorited}) {
     return ProviderModel(
@@ -73,6 +119,7 @@ class ProviderModel {
       tenantId: tenantId,
       type: type,
       businessName: businessName,
+      displayName: displayName,
       businessDocument: businessDocument,
       status: status,
       description: description,
@@ -83,6 +130,8 @@ class ProviderModel {
       responseRate: responseRate,
       isSponsored: isSponsored,
       isNew: isNew,
+      isAvailableNow: isAvailableNow,
+      isUnlocked: isUnlocked,
       isFavorited: isFavorited ?? this.isFavorited,
       distanceKm: distanceKm,
       createdAt: createdAt,
@@ -90,6 +139,7 @@ class ProviderModel {
       services: services,
       locations: locations,
       documents: documents,
+      teamMembers: teamMembers,
     );
   }
 
@@ -163,12 +213,21 @@ class ProviderModel {
               .toList()
         : const <ProviderDocumentModel>[];
 
+    final rawTeam = json['team_members'];
+    final teamMembers = rawTeam is List
+        ? rawTeam
+              .whereType<Map<String, dynamic>>()
+              .map(PublicProviderMemberModel.fromJson)
+              .toList()
+        : const <PublicProviderMemberModel>[];
+
     return ProviderModel(
       id: (json['id'] ?? '').toString(),
       userId: (json['user_id'] ?? '').toString(),
       tenantId: (json['tenant_id'] ?? '').toString(),
       type: ProviderType.fromApi(json['type'] as String?),
       businessName: (json['business_name'] ?? '').toString(),
+      displayName: nullableString(json['display_name']),
       businessDocument: (json['business_document'] ?? '').toString(),
       status: (json['status'] ?? 'under_review').toString(),
       description: nullableString(json['description']),
@@ -179,6 +238,8 @@ class ProviderModel {
       responseRate: parseDouble(json['response_rate']),
       isSponsored: json['is_sponsored'] == true,
       isNew: json['is_new'] == true,
+      isAvailableNow: json['is_available_now'] == true,
+      isUnlocked: json['is_unlocked'] == true,
       isFavorited: json['is_favorited'] == true,
       distanceKm: parseNullableDouble(json['distance_km']),
       createdAt: tryParseDate(json['created_at']),
@@ -186,6 +247,7 @@ class ProviderModel {
       services: services,
       locations: locations,
       documents: documents,
+      teamMembers: teamMembers,
     );
   }
 }
@@ -198,6 +260,10 @@ class ProviderSearchQuery {
     this.catalogServiceId,
     this.modality,
     this.providerType,
+    this.petId,
+    this.minRating,
+    this.urgent = false,
+    this.availableOnly = false,
     this.latitude,
     this.longitude,
     this.radiusKm,
@@ -212,6 +278,10 @@ class ProviderSearchQuery {
   final String? catalogServiceId;
   final ServiceModality? modality;
   final ProviderType? providerType;
+  final String? petId;
+  final double? minRating;
+  final bool urgent;
+  final bool availableOnly;
   final double? latitude;
   final double? longitude;
   final double? radiusKm;
@@ -244,6 +314,7 @@ class ProviderSearchQuery {
       params['catalog_service_id'] = trimmedService;
     }
 
+    final isRemote = modality == ServiceModality.remote;
     if (modality != null) {
       params['modality'] = modality!.apiValue;
     }
@@ -252,7 +323,24 @@ class ProviderSearchQuery {
       params['filter[type]'] = providerType!.apiValue;
     }
 
-    if (latitude != null && longitude != null) {
+    final trimmedPet = petId?.trim() ?? '';
+    if (trimmedPet.isNotEmpty) {
+      params['pet_id'] = trimmedPet;
+    }
+
+    if (minRating != null && minRating! > 0) {
+      params['min_rating'] = minRating!.toString();
+    }
+
+    if (urgent) {
+      params['urgent'] = '1';
+      if (availableOnly) {
+        params['available_only'] = '1';
+      }
+    }
+
+    // Serviços remotos não usam localização.
+    if (!isRemote && latitude != null && longitude != null) {
       params['lat'] = latitude!.toString();
       params['lng'] = longitude!.toString();
       if (radiusKm != null && radiusKm! > 0) {
@@ -261,7 +349,7 @@ class ProviderSearchQuery {
     }
 
     final trimmedSort = sort?.trim() ?? '';
-    if (trimmedSort.isNotEmpty) {
+    if (trimmedSort.isNotEmpty && !(isRemote && trimmedSort == 'distance')) {
       params['sort'] = trimmedSort;
     }
 
@@ -655,6 +743,19 @@ class ProviderLocationModel {
   final double? longitude;
 
   bool get isActive => status == 'active';
+
+  /// Localização segura pré-desbloqueio: apenas bairro e cidade (sem rua, número, CEP ou telefone).
+  String get publicLocationLabel {
+    final parts = <String>[
+      if (neighborhood != null && neighborhood!.trim().isNotEmpty)
+        neighborhood!.trim(),
+      if (city.trim().isNotEmpty) city.trim(),
+    ];
+    if (parts.isNotEmpty) {
+      return parts.join(', ');
+    }
+    return state.trim();
+  }
 
   String get formattedAddress {
     final parts = <String>[
