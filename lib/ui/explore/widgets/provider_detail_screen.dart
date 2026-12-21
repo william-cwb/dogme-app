@@ -1,6 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/services/api/model/provider_models.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/themes/colors.dart';
@@ -414,6 +416,22 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                   ),
                                 ),
                               ],
+                            ),
+                          ),
+                        ],
+                        if (provider.services.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          FilledButton.icon(
+                            key: const ValueKey(
+                              'provider_detail_request_button',
+                            ),
+                            onPressed: () => GoRouter.maybeOf(context)?.push(
+                              Routes.exploreProviderRequest(provider.id),
+                              extra: provider,
+                            ),
+                            icon: const Icon(Icons.send_rounded),
+                            label: Text(
+                              strings.providerDetailRequestServiceButton,
                             ),
                           ),
                         ],

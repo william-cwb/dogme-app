@@ -1957,6 +1957,250 @@ class AppStrings {
     enUs: 'Owner',
   );
 
+  String get serviceRequestsTitle => _t(
+    esMx: 'Solicitudes',
+    ptBr: 'Solicitações',
+    enUs: 'Requests',
+  );
+
+  String get serviceRequestsEmptyTitle => _t(
+    esMx: 'Aún no tienes solicitudes',
+    ptBr: 'Você ainda não tem solicitações',
+    enUs: 'No service requests yet',
+  );
+
+  String get serviceRequestsEmptySubtitle => _t(
+    esMx:
+        'Crea una publicación, solicita una urgencia o elige un proveedor en Explorar.',
+    ptBr:
+        'Crie uma publicação, peça uma urgência ou escolha um fornecedor em Explorar.',
+    enUs:
+        'Create a publication, request urgent help, or pick a provider in Explore.',
+  );
+
+  String get serviceRequestsNewButton => _t(
+    esMx: 'Nueva solicitud',
+    ptBr: 'Nova solicitação',
+    enUs: 'New request',
+  );
+
+  String get serviceRequestCreateTitle => _t(
+    esMx: 'Solicitar servicio',
+    ptBr: 'Solicitar serviço',
+    enUs: 'Request service',
+  );
+
+  String get serviceRequestHiringModeLabel => _t(
+    esMx: 'Tipo de contratación',
+    ptBr: 'Forma de contratação',
+    enUs: 'Hiring mode',
+  );
+
+  String get serviceRequestModeDirect => _t(
+    esMx: 'Búsqueda directa',
+    ptBr: 'Busca direta',
+    enUs: 'Direct search',
+  );
+
+  String get serviceRequestModePublication => _t(
+    esMx: 'Publicación',
+    ptBr: 'Publicação',
+    enUs: 'Publication',
+  );
+
+  String get serviceRequestModeUrgent => _t(
+    esMx: 'Urgente',
+    ptBr: 'Urgente',
+    enUs: 'Urgent',
+  );
+
+  String get serviceRequestScheduledBadge => _t(
+    esMx: 'Programada',
+    ptBr: 'Programada',
+    enUs: 'Scheduled',
+  );
+
+  String get serviceRequestUrgentSwitchTitle => _t(
+    esMx: 'Lo necesito para hoy (Urgente)',
+    ptBr: 'Preciso para hoje (Urgente)',
+    enUs: 'I need it today (Urgent)',
+  );
+
+  String get serviceRequestUrgentSwitchSubtitle => _t(
+    esMx: 'Se envía de inmediato, sin fecha ni hora programada.',
+    ptBr: 'Enviada de imediato, sem agendamento de dia e hora.',
+    enUs: 'Sent immediately, without scheduled date or time.',
+  );
+
+  String get serviceRequestScheduledSwitchSubtitle => _t(
+    esMx: 'Solicitud programada: elige el día y la hora deseados.',
+    ptBr: 'Solicitação programada: escolha o dia e a hora desejados.',
+    enUs: 'Scheduled request: choose your preferred date and time.',
+  );
+
+  String get serviceRequestModalityEither => _t(
+    esMx: 'A domicilio o en local',
+    ptBr: 'Em domicílio ou no local',
+    enUs: 'At home or on site',
+  );
+
+  String get serviceRequestPetSection => _t(
+    esMx: 'Mascota',
+    ptBr: 'Pet',
+    enUs: 'Pet',
+  );
+
+  String get serviceRequestSinglePetHint => _t(
+    esMx:
+        'Cada solicitud incluye una sola mascota. Para dos mascotas, crea dos solicitudes.',
+    ptBr:
+        'Cada solicitação inclui um único pet. Para dois pets, crie duas solicitações.',
+    enUs:
+        'Each request includes a single pet. For two pets, create two requests.',
+  );
+
+  String get serviceRequestNoPetsHint => _t(
+    esMx: 'Registra una mascota primero para crear una solicitud.',
+    ptBr: 'Cadastre um pet primeiro para criar uma solicitação.',
+    enUs: 'Register a pet first to create a request.',
+  );
+
+  String get serviceRequestServiceSection => _t(
+    esMx: 'Servicio',
+    ptBr: 'Serviço',
+    enUs: 'Service',
+  );
+
+  String get serviceRequestModalitySection => _t(
+    esMx: 'Modalidad',
+    ptBr: 'Modalidade',
+    enUs: 'Modality',
+  );
+
+  String get serviceRequestDateTimeSection => _t(
+    esMx: 'Día y hora',
+    ptBr: 'Dia e hora',
+    enUs: 'Date & time',
+  );
+
+  String get serviceRequestDateLabel => _t(
+    esMx: 'Seleccionar fecha',
+    ptBr: 'Selecionar data',
+    enUs: 'Select date',
+  );
+
+  String get serviceRequestTimeLabel => _t(
+    esMx: 'Seleccionar hora',
+    ptBr: 'Selecionar hora',
+    enUs: 'Select time',
+  );
+
+  String get serviceRequestUrgentNoScheduleHint => _t(
+    esMx: 'En modo urgencia la atención es inmediata, sin fecha programada.',
+    ptBr: 'No modo urgência o atendimento é imediato, sem agendamento de dia e hora.',
+    enUs: 'In urgent mode service is immediate, without scheduled date/time.',
+  );
+
+  String get serviceRequestAddressSection => _t(
+    esMx: 'Dirección de atención',
+    ptBr: 'Endereço de atendimento',
+    enUs: 'Service address',
+  );
+
+  String get serviceRequestAddAddressButton => _t(
+    esMx: 'Nueva dirección',
+    ptBr: 'Novo endereço',
+    enUs: 'New address',
+  );
+
+  String get serviceRequestNoAddressesHint => _t(
+    esMx: 'Agrega una dirección para servicios a domicilio.',
+    ptBr: 'Adicione um endereço para serviços em domicílio.',
+    enUs: 'Add an address for at-home services.',
+  );
+
+  String get serviceRequestDescriptionSection => _t(
+    esMx: 'Describe lo que necesitas',
+    ptBr: 'Descreva o que você precisa',
+    enUs: 'Describe what you need',
+  );
+
+  String get serviceRequestDescriptionHint => _t(
+    esMx: 'Detalles del servicio, cuidados especiales o comportamiento de tu mascota...',
+    ptBr: 'Detalhes do serviço, cuidados especiais ou comportamento do seu pet...',
+    enUs: 'Service details, special care, or pet behavior...',
+  );
+
+  String get serviceRequestDescriptionValidation => _t(
+    esMx: 'Escribe al menos 5 caracteres describiendo lo que necesitas.',
+    ptBr: 'Escreva ao menos 5 caracteres descrevendo o que você precisa.',
+    enUs: 'Write at least 5 characters describing what you need.',
+  );
+
+  String get serviceRequestSubmitButton => _t(
+    esMx: 'Enviar solicitud',
+    ptBr: 'Enviar solicitação',
+    enUs: 'Send request',
+  );
+
+  String get serviceRequestCreatedMessage => _t(
+    esMx: '¡Solicitud enviada con éxito!',
+    ptBr: 'Solicitação enviada com sucesso!',
+    enUs: 'Service request sent successfully!',
+  );
+
+  String get serviceRequestCancelButton => _t(
+    esMx: 'Cancelar solicitud',
+    ptBr: 'Cancelar solicitação',
+    enUs: 'Cancel request',
+  );
+
+  String get fieldRequired => _t(
+    esMx: 'Campo obligatorio.',
+    ptBr: 'Campo obrigatório.',
+    enUs: 'Required field.',
+  );
+
+  String get saveButton => _t(
+    esMx: 'Guardar',
+    ptBr: 'Salvar',
+    enUs: 'Save',
+  );
+
+  String get serviceRequestCancelConfirmTitle => _t(
+    esMx: '¿Cancelar solicitud?',
+    ptBr: 'Cancelar solicitação?',
+    enUs: 'Cancel request?',
+  );
+
+  String get serviceRequestCancelConfirmBody => _t(
+    esMx: 'Esta acción cancelará tu solicitud abierta.',
+    ptBr: 'Esta ação cancelará sua solicitação em aberto.',
+    enUs: 'This action will cancel your open request.',
+  );
+
+  String get serviceRequestCancelledMessage => _t(
+    esMx: 'Solicitud cancelada.',
+    ptBr: 'Solicitação cancelada.',
+    enUs: 'Request cancelled.',
+  );
+
+  String get providerDetailRequestServiceButton => _t(
+    esMx: 'Solicitar servicio',
+    ptBr: 'Solicitar serviço',
+    enUs: 'Request service',
+  );
+
+  String serviceRequestStatusLabel(String status) => switch (status) {
+    'open' => _t(esMx: 'Abierta', ptBr: 'Aberta', enUs: 'Open'),
+    'matched' => _t(esMx: 'Aceptada', ptBr: 'Aceita', enUs: 'Matched'),
+    'in_progress' => _t(esMx: 'En curso', ptBr: 'Em andamento', enUs: 'In progress'),
+    'completed' => _t(esMx: 'Finalizada', ptBr: 'Concluída', enUs: 'Completed'),
+    'cancelled' => _t(esMx: 'Cancelada', ptBr: 'Cancelada', enUs: 'Cancelled'),
+    'expired' => _t(esMx: 'Expirada', ptBr: 'Expirada', enUs: 'Expired'),
+    _ => status,
+  };
+
   String get exploreEmptyTitle => _t(
     esMx: 'No se encontraron proveedores',
     ptBr: 'Nenhum fornecedor encontrado',

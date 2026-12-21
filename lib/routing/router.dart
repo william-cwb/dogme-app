@@ -6,6 +6,7 @@ import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/notifications/notification_repository.dart';
 import '../data/repositories/pets/pet_repository.dart';
 import '../data/repositories/providers/provider_repository.dart';
+import '../data/repositories/service_requests/service_request_repository.dart';
 import '../data/services/api/model/provider_models.dart';
 import '../ui/auth/forgot_password/view_models/forgot_password_viewmodel.dart';
 import '../ui/auth/forgot_password/widgets/forgot_password_screen.dart';
@@ -42,6 +43,9 @@ import '../ui/provider/manage/view_models/provider_manage_viewmodel.dart';
 import '../ui/provider/manage/widgets/provider_manage_screen.dart';
 import '../ui/provider/register/view_models/provider_register_viewmodel.dart';
 import '../ui/provider/register/widgets/provider_register_screen.dart';
+import '../ui/requests/view_models/service_request_create_viewmodel.dart';
+import '../ui/requests/widgets/service_request_create_screen.dart';
+import '../ui/requests/widgets/service_requests_screen.dart';
 import 'routes.dart';
 
 /// Índices das branches do [StatefulShellRoute.indexedStack].
@@ -162,6 +166,30 @@ GoRouter router(
                         ),
                       );
                     },
+                    routes: [
+                      GoRoute(
+                        path: 'request',
+                        builder: (context, state) {
+                          final providerId =
+                              state.pathParameters['providerId']!;
+                          final initialProvider = state.extra is ProviderModel
+                              ? state.extra! as ProviderModel
+                              : null;
+                          return ServiceRequestCreateScreen(
+                            viewModel: ServiceRequestCreateViewModel(
+                              authRepository: context.read<AuthRepository>(),
+                              petRepository: context.read<PetRepository>(),
+                              providerRepository: context
+                                  .read<ProviderRepository>(),
+                              serviceRequestRepository: context
+                                  .read<ServiceRequestRepository>(),
+                              directProvider: initialProvider,
+                              directProviderId: providerId,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -236,23 +264,36 @@ GoRouter router(
             ],
           ),
 
-          // Branch 2 — Proprietário de Pet: Reservas
+          // Branch 2 — Proprietário de Pet: Solicitações / Reservas
           StatefulShellBranch(
             navigatorKey: bookingsNavigatorKey,
             routes: [
               GoRoute(
                 path: Routes.bookings,
-                pageBuilder: (context, state) {
-                  final strings = AppStrings.of(context);
-                  return NoTransitionPage<void>(
-                    key: state.pageKey,
-                    child: PlaceholderSectionScreen(
-                      title: strings.navBookings,
-                      description: strings.bookingsScreenDescription,
-                      icon: Icons.calendar_today_rounded,
-                    ),
-                  );
-                },
+                pageBuilder: (context, state) => NoTransitionPage<void>(
+                  key: state.pageKey,
+                  child: const ServiceRequestsScreen(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) {
+                      final initialUrgent =
+                          state.uri.queryParameters['urgent'] == '1';
+                      return ServiceRequestCreateScreen(
+                        viewModel: ServiceRequestCreateViewModel(
+                          authRepository: context.read<AuthRepository>(),
+                          petRepository: context.read<PetRepository>(),
+                          providerRepository: context
+                              .read<ProviderRepository>(),
+                          serviceRequestRepository: context
+                              .read<ServiceRequestRepository>(),
+                          initialUrgent: initialUrgent,
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

@@ -9,10 +9,13 @@ import '../data/repositories/pets/pet_repository.dart';
 import '../data/repositories/pets/pet_repository_remote.dart';
 import '../data/repositories/providers/provider_repository.dart';
 import '../data/repositories/providers/provider_repository_remote.dart';
+import '../data/repositories/service_requests/service_request_repository.dart';
+import '../data/repositories/service_requests/service_request_repository_remote.dart';
 import '../data/services/api/auth_api_client.dart';
 import '../data/services/api/notification_api_client.dart';
 import '../data/services/api/pet_api_client.dart';
 import '../data/services/api/provider_api_client.dart';
+import '../data/services/api/service_request_api_client.dart';
 import '../data/services/secure_storage_service.dart';
 import '../ui/core/localization/locale_controller.dart';
 import '../ui/core/role/user_role_mode_controller.dart';
@@ -62,6 +65,14 @@ List<SingleChildWidget> get providersRemote {
         );
       },
     ),
+    Provider<ServiceRequestApiClient>(
+      create: (context) {
+        final localeController = context.read<LocaleController>();
+        return ServiceRequestApiClient(
+          localeProvider: () => localeController.localeCode,
+        );
+      },
+    ),
     Provider<SecureStorageService>(
       create: (_) => SecureStorageService(),
     ),
@@ -86,6 +97,12 @@ List<SingleChildWidget> get providersRemote {
     ChangeNotifierProvider<ProviderRepository>(
       create: (context) => ProviderRepositoryRemote(
         apiClient: context.read<ProviderApiClient>(),
+        secureStorageService: context.read<SecureStorageService>(),
+      ),
+    ),
+    ChangeNotifierProvider<ServiceRequestRepository>(
+      create: (context) => ServiceRequestRepositoryRemote(
+        apiClient: context.read<ServiceRequestApiClient>(),
         secureStorageService: context.read<SecureStorageService>(),
       ),
     ),

@@ -557,6 +557,7 @@ class CatalogServiceOption {
     required this.subcategoryId,
     required this.name,
     this.description,
+    this.acceptsUrgency = false,
     this.documentTypes = const [],
   });
 
@@ -564,6 +565,7 @@ class CatalogServiceOption {
   final String subcategoryId;
   final String name;
   final String? description;
+  final bool acceptsUrgency;
   final List<CatalogDocumentTypeModel> documentTypes;
 
   factory CatalogServiceOption.fromJson(Map<String, dynamic> json) {
@@ -584,6 +586,7 @@ class CatalogServiceOption {
       subcategoryId: (json['subcategory_id'] ?? '').toString(),
       name: (json['name'] ?? '').toString(),
       description: desc,
+      acceptsUrgency: json['accepts_urgency'] == true,
       documentTypes: docs,
     );
   }

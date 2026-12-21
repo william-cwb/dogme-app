@@ -10,12 +10,15 @@ abstract final class Routes {
   static const home = '/';
   static String exploreProvider(String providerId) =>
       '/explore/providers/$providerId';
+  static String exploreProviderRequest(String providerId) =>
+      '/explore/providers/$providerId/request';
   static const pets = '/pets';
   static const petCreate = '/pets/new';
   static String petEdit(String petId) => '/pets/$petId/edit';
   static String petInvite(String petId) => '/pets/$petId/invite';
   static String petVaccines(String petId) => '/pets/$petId/vaccines';
   static const bookings = '/bookings';
+  static const bookingCreate = '/bookings/new';
 
   // Rotas de Fornecedor / Prestador
   static const providerRegister = '/provider/register';
