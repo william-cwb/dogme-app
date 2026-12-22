@@ -93,6 +93,17 @@ class UserAddressModel {
     return parts.join(' · ');
   }
 
+  /// Resumo público (bairro · cidade - UF), usado na visão pré-desbloqueio.
+  String get publicLocationLabel {
+    final parts = <String>[
+      if (neighborhood != null && neighborhood!.trim().isNotEmpty)
+        neighborhood!.trim(),
+      if (city.trim().isNotEmpty)
+        state.trim().isNotEmpty ? '$city - $state' : city,
+    ];
+    return parts.join(' · ');
+  }
+
   factory UserAddressModel.fromJson(Map<String, dynamic> json) {
     String? clean(dynamic raw) {
       if (raw is String && raw.trim().isNotEmpty) return raw.trim();
@@ -182,8 +193,11 @@ class ServiceRequestModel {
     this.cancelledAt,
     this.createdAt,
     this.petName,
+    this.petSize,
     this.catalogServiceName,
     this.providerDisplayName,
+    this.ownerDisplayName,
+    this.isUnlocked = false,
     this.userAddress,
   });
 
@@ -203,8 +217,11 @@ class ServiceRequestModel {
   final DateTime? cancelledAt;
   final DateTime? createdAt;
   final String? petName;
+  final String? petSize;
   final String? catalogServiceName;
   final String? providerDisplayName;
+  final String? ownerDisplayName;
+  final bool isUnlocked;
   final UserAddressModel? userAddress;
 
   bool get canBeCancelled => status == 'open';
@@ -231,6 +248,9 @@ class ServiceRequestModel {
     final providerMap = json['provider'] is Map<String, dynamic>
         ? json['provider'] as Map<String, dynamic>
         : null;
+    final ownerMap = json['owner'] is Map<String, dynamic>
+        ? json['owner'] as Map<String, dynamic>
+        : null;
     final addressMap = json['user_address'] is Map<String, dynamic>
         ? json['user_address'] as Map<String, dynamic>
         : null;
@@ -254,10 +274,14 @@ class ServiceRequestModel {
       cancelledAt: parseDate(json['cancelled_at']),
       createdAt: parseDate(json['created_at']),
       petName: clean(petMap?['name']),
+      petSize: clean(petMap?['pet_size']),
       catalogServiceName: clean(catalogMap?['name']),
       providerDisplayName:
           clean(providerMap?['display_name']) ??
           clean(providerMap?['business_name']),
+      ownerDisplayName:
+          clean(ownerMap?['display_name']) ?? clean(ownerMap?['name']),
+      isUnlocked: json['is_unlocked'] == true,
       userAddress: addressMap != null
           ? UserAddressModel.fromJson(addressMap)
           : null,

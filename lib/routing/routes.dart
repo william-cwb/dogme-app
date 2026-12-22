@@ -23,6 +23,7 @@ abstract final class Routes {
   // Rotas de Fornecedor / Prestador
   static const providerRegister = '/provider/register';
   static const providerDashboard = '/provider/dashboard';
+  static const providerRequests = '/provider/requests';
   static const providerSchedule = '/provider/schedule';
   static const providerServices = '/provider/services';
 

@@ -95,6 +95,39 @@ class ServiceRequestApiClient extends BaseApiClient {
     );
   }
 
+  Future<Result<List<ServiceRequestModel>>> fetchProviderServiceRequests({
+    required String token,
+    required String providerId,
+    ServiceRequestHiringMode? hiringMode,
+    bool? isUrgent,
+    String? status,
+  }) {
+    return requestJson<List<ServiceRequestModel>>(
+      method: 'GET',
+      path: '/providers/$providerId/service-requests',
+      token: token,
+      queryParameters: {
+        'per_page': '50',
+        if (hiringMode != null) 'hiring_mode': hiringMode.apiValue,
+        if (isUrgent != null) 'is_urgent': isUrgent ? '1' : '0',
+        if (status != null && status.isNotEmpty) 'status': status,
+      },
+      onSuccess: (body, _) {
+        final map = tryDecodeMap(body);
+        final rawList = map?['data'] ?? tryDecodeList(body);
+        if (rawList is! List) {
+          return const Result.error('Respuesta inválida del servidor.');
+        }
+        return Result.ok(
+          rawList
+              .whereType<Map<String, dynamic>>()
+              .map(ServiceRequestModel.fromJson)
+              .toList(),
+        );
+      },
+    );
+  }
+
   Future<Result<ServiceRequestModel>> createServiceRequest({
     required String token,
     required CreateServiceRequestInput input,

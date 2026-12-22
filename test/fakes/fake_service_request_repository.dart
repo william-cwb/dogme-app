@@ -5,22 +5,33 @@ import 'package:dogme_app/utils/result.dart';
 class FakeServiceRequestRepository extends ServiceRequestRepository {
   FakeServiceRequestRepository({
     List<ServiceRequestModel>? initialRequests,
+    List<ServiceRequestModel>? initialProviderRequests,
     List<UserAddressModel>? initialAddresses,
     this.createError,
     this.cancelError,
+    this.providerLoadError,
   }) : _requests = List<ServiceRequestModel>.from(initialRequests ?? const []),
+       _providerRequests = List<ServiceRequestModel>.from(
+         initialProviderRequests ?? const [],
+       ),
        _addresses = List<UserAddressModel>.from(initialAddresses ?? const []);
 
   final List<ServiceRequestModel> _requests;
+  final List<ServiceRequestModel> _providerRequests;
   final List<UserAddressModel> _addresses;
   final List<CreateServiceRequestInput> createdInputs = [];
   final List<CreateUserAddressRequest> createdAddresses = [];
   String? createError;
   String? cancelError;
+  String? providerLoadError;
   int _seq = 0;
 
   @override
   List<ServiceRequestModel> get requests => List.unmodifiable(_requests);
+
+  @override
+  List<ServiceRequestModel> get providerRequests =>
+      List.unmodifiable(_providerRequests);
 
   @override
   List<UserAddressModel> get addresses => List.unmodifiable(_addresses);
@@ -67,6 +78,27 @@ class FakeServiceRequestRepository extends ServiceRequestRepository {
     String? status,
   }) async {
     var items = List<ServiceRequestModel>.from(_requests);
+    if (hiringMode != null) {
+      items = items.where((r) => r.hiringMode == hiringMode).toList();
+    }
+    if (isUrgent != null) {
+      items = items.where((r) => r.isUrgent == isUrgent).toList();
+    }
+    if (status != null && status.isNotEmpty) {
+      items = items.where((r) => r.status == status).toList();
+    }
+    return Result.ok(items);
+  }
+
+  @override
+  Future<Result<List<ServiceRequestModel>>> loadProviderServiceRequests({
+    required String providerId,
+    ServiceRequestHiringMode? hiringMode,
+    bool? isUrgent,
+    String? status,
+  }) async {
+    if (providerLoadError != null) return Result.error(providerLoadError!);
+    var items = List<ServiceRequestModel>.from(_providerRequests);
     if (hiringMode != null) {
       items = items.where((r) => r.hiringMode == hiringMode).toList();
     }
@@ -146,6 +178,7 @@ class FakeServiceRequestRepository extends ServiceRequestRepository {
   @override
   void clear() {
     _requests.clear();
+    _providerRequests.clear();
     _addresses.clear();
     notifyListeners();
   }

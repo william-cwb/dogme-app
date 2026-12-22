@@ -47,6 +47,19 @@ abstract final class NotificationRouter {
         typeLower.contains('provider') ||
         contextLower.contains('provider');
 
+    // Solicitações de serviço
+    if (data.containsKey('service_request_id') ||
+        typeLower.contains('servicerequest') ||
+        contextLower == 'service_request') {
+      return NotificationTarget(
+        route: isProviderContext ? Routes.providerRequests : Routes.bookings,
+        requiredRoleMode: isProviderContext
+            ? AppRoleMode.provider
+            : AppRoleMode.petOwner,
+        extra: notification,
+      );
+    }
+
     // Agendamentos / Reservas
     if (data.containsKey('booking_id') ||
         data.containsKey('appointment_id') ||

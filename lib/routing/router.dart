@@ -43,6 +43,7 @@ import '../ui/provider/manage/view_models/provider_manage_viewmodel.dart';
 import '../ui/provider/manage/widgets/provider_manage_screen.dart';
 import '../ui/provider/register/view_models/provider_register_viewmodel.dart';
 import '../ui/provider/register/widgets/provider_register_screen.dart';
+import '../ui/provider/requests/widgets/provider_service_requests_screen.dart';
 import '../ui/requests/view_models/service_request_create_viewmodel.dart';
 import '../ui/requests/widgets/service_request_create_screen.dart';
 import '../ui/requests/widgets/service_requests_screen.dart';
@@ -54,8 +55,9 @@ abstract final class AppShellBranch {
   static const pets = 1;
   static const bookings = 2;
   static const providerDashboard = 3;
-  static const providerSchedule = 4;
-  static const menu = 5;
+  static const providerRequests = 4;
+  static const providerSchedule = 5;
+  static const menu = 6;
 }
 
 /// Configuração principal do [GoRouter] com nested navigation via
@@ -73,6 +75,9 @@ GoRouter router(
   );
   final providerDashboardNavigatorKey = GlobalKey<NavigatorState>(
     debugLabel: 'shellProviderDashboard',
+  );
+  final providerRequestsNavigatorKey = GlobalKey<NavigatorState>(
+    debugLabel: 'shellProviderRequests',
   );
   final providerScheduleNavigatorKey = GlobalKey<NavigatorState>(
     debugLabel: 'shellProviderSchedule',
@@ -319,7 +324,21 @@ GoRouter router(
             ],
           ),
 
-          // Branch 4 — Fornecedor: Agenda
+          // Branch 4 — Fornecedor: Pedidos de serviço
+          StatefulShellBranch(
+            navigatorKey: providerRequestsNavigatorKey,
+            routes: [
+              GoRoute(
+                path: Routes.providerRequests,
+                pageBuilder: (context, state) => NoTransitionPage<void>(
+                  key: state.pageKey,
+                  child: const ProviderServiceRequestsScreen(),
+                ),
+              ),
+            ],
+          ),
+
+          // Branch 5 — Fornecedor: Agenda
           StatefulShellBranch(
             navigatorKey: providerScheduleNavigatorKey,
             routes: [

@@ -506,6 +506,10 @@ class _NotificationCard extends StatelessWidget {
   IconData _iconFor(AppNotification notification) {
     final typeLower = notification.type.toLowerCase();
     final data = notification.data;
+    if (data.containsKey('service_request_id') ||
+        typeLower.contains('servicerequest')) {
+      return Icons.inbox_rounded;
+    }
     if (data.containsKey('booking_id') ||
         typeLower.contains('booking') ||
         typeLower.contains('appointment')) {

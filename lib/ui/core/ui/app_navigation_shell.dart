@@ -77,6 +77,13 @@ class AppNavigationShell extends StatelessWidget {
           selectedIcon: Icons.dashboard_rounded,
         ),
         _NavDestinationItem(
+          keyName: 'nav_tab_provider_requests',
+          branchIndex: AppShellBranch.providerRequests,
+          label: strings.navProviderRequests,
+          icon: Icons.inbox_outlined,
+          selectedIcon: Icons.inbox_rounded,
+        ),
+        _NavDestinationItem(
           keyName: 'nav_tab_provider_schedule',
           branchIndex: AppShellBranch.providerSchedule,
           label: strings.navProviderSchedule,

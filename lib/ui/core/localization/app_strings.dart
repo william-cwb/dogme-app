@@ -2621,4 +2621,64 @@ class AppStrings {
     ptBr: 'Este campo é obrigatório.',
     enUs: 'This field is required.',
   );
+
+  String get navProviderRequests => _t(
+    esMx: 'Solicitudes',
+    ptBr: 'Pedidos',
+    enUs: 'Requests',
+  );
+
+  String get providerRequestsTitle => _t(
+    esMx: 'Pedidos de servicio',
+    ptBr: 'Pedidos de serviço',
+    enUs: 'Service requests',
+  );
+
+  String get providerRequestsEmptyTitle => _t(
+    esMx: 'Aún no hay pedidos',
+    ptBr: 'Nenhum pedido por enquanto',
+    enUs: 'No requests yet',
+  );
+
+  String get providerRequestsEmptySubtitle => _t(
+    esMx:
+        'Cuando lleguen solicitudes directas o publicaciones compatibles con tus servicios, aparecerán aquí.',
+    ptBr:
+        'Quando chegarem solicitações diretas ou publicações compatíveis com seus serviços, elas aparecerão aqui.',
+    enUs:
+        'When direct requests or publications matching your services arrive, they will appear here.',
+  );
+
+  String get providerRequestsOwnerLabel => _t(
+    esMx: 'Dueño',
+    ptBr: 'Tutor',
+    enUs: 'Owner',
+  );
+
+  String get providerRequestsUrgentNowLabel => _t(
+    esMx: 'Para hoy · Inmediato',
+    ptBr: 'Para hoje · Imediato',
+    enUs: 'For today · Immediate',
+  );
+
+  String get providerRequestsPrivacyNotice => _t(
+    esMx:
+        'Los datos de contacto del dueño y la dirección exacta se mostrarán después de desbloquear la solicitud.',
+    ptBr:
+        'Os dados de contato do tutor e o endereço exato ficam visíveis após o desbloqueio da solicitação.',
+    enUs:
+        'Owner contact details and exact address are revealed after unlocking the request.',
+  );
+
+  String get providerRequestsDetailTitle => _t(
+    esMx: 'Detalle del pedido',
+    ptBr: 'Detalhes do pedido',
+    enUs: 'Request details',
+  );
+
+  String get providerRequestsRegionLabel => _t(
+    esMx: 'Zona aproximada',
+    ptBr: 'Região aproximada',
+    enUs: 'Approximate area',
+  );
 }

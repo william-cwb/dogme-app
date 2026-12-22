@@ -14,10 +14,15 @@ class ServiceRequestRepositoryRemote extends ServiceRequestRepository {
   final SecureStorageService _secureStorageService;
 
   List<ServiceRequestModel> _requests = const [];
+  List<ServiceRequestModel> _providerRequests = const [];
   List<UserAddressModel> _addresses = const [];
 
   @override
   List<ServiceRequestModel> get requests => List.unmodifiable(_requests);
+
+  @override
+  List<ServiceRequestModel> get providerRequests =>
+      List.unmodifiable(_providerRequests);
 
   @override
   List<UserAddressModel> get addresses => List.unmodifiable(_addresses);
@@ -97,6 +102,30 @@ class ServiceRequestRepositoryRemote extends ServiceRequestRepository {
   }
 
   @override
+  Future<Result<List<ServiceRequestModel>>> loadProviderServiceRequests({
+    required String providerId,
+    ServiceRequestHiringMode? hiringMode,
+    bool? isUrgent,
+    String? status,
+  }) async {
+    final token = await _readToken();
+    if (token == null) return const Result.error('Sesión expirada.');
+
+    final result = await _apiClient.fetchProviderServiceRequests(
+      token: token,
+      providerId: providerId,
+      hiringMode: hiringMode,
+      isUrgent: isUrgent,
+      status: status,
+    );
+    if (result case Ok<List<ServiceRequestModel>>(:final value)) {
+      _providerRequests = value;
+      notifyListeners();
+    }
+    return result;
+  }
+
+  @override
   Future<Result<ServiceRequestModel>> createServiceRequest(
     CreateServiceRequestInput input,
   ) async {
@@ -137,6 +166,7 @@ class ServiceRequestRepositoryRemote extends ServiceRequestRepository {
   @override
   void clear() {
     _requests = const [];
+    _providerRequests = const [];
     _addresses = const [];
     notifyListeners();
   }
